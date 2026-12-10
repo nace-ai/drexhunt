@@ -75,8 +75,7 @@ list of files, six a search on average.
 | NDCG@10 | 0.56 | 0.35 | 0.30 | 0.16 |
 
 A drexbite search sent the decision model (`drex-latest`) about 160k input tokens, $0.006 at $0.04 per 1M input
-tokens with output free. It took a median of 7 s on SWE-bench and 8 s on CodeScaleBench, once the index was built.
-The other three run locally and free.
+tokens with output free. The other three run locally and free.
 
 - drexbite is 0.2.0, measured on 10 December 2026. Semble, BM25 and grep were measured on 17 November 2026, on the same
   questions and checkouts.
