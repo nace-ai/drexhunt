@@ -12,6 +12,8 @@ listing and no grep, and the agent gets the exact line ranges to read.
 
 Building an index calls no model. Each search refreshes the index first, rereading only the files that changed.
 
+A question that is a command or a path, or a folder that holds mostly documents, is refused before System 1 is asked.
+
 ## Install
 
 ```bash
@@ -61,6 +63,7 @@ The engine asks through `drexbite.decisions.Decider`: `name`, `max_state_tokens`
 | `locate/` | The engine: the index (`index`, `cards`, `grouping`, `tree`, `symbols`, `processors`, `lexical`), the walk (`search`), the questions it asks (`questions`) and how a ranking reads (`report`) |
 | `decisions.py` | The `/systemone` questions and answers, and the `Decider` protocol |
 | `systemone.py` | A Decider for any `/systemone` endpoint |
+| `checks.py` | What a search is given, checked before any ask: a question, and a folder of code; where the repositories are |
 | `standalone.py`, `cli.py`, `mcp.py` | The command line and the MCP server |
 
 Nothing in the package imports Intern; a test checks this.

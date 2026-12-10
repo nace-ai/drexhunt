@@ -1,6 +1,6 @@
 [project]
 name = "drexbite"
-version = "0.1.0"
+version = "0.2.0"
 description = "Search a repository by asking a decision model about a tree of cards"
 readme = "README.md"
 license = "LicenseRef-Nace-AI-Open-RAIL-M"

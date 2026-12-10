@@ -13,6 +13,7 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
+from drexbite.checks import mostly_documents, not_a_question
 from drexbite.conventions import PROJECT_DIR
 from drexbite.decisions import Decider
 from drexbite.locate import index as wi
@@ -49,10 +50,20 @@ def fresh_index(root: Path, *, quiet: bool = False, clean: bool = False) -> wi.I
 async def search_code(
     question: str, root: Path, decider: Decider, *, scope: str | None = None, quiet: bool = False
 ) -> str:
-    """Where in the repository at ``root`` a question's subject is defined or would be changed, ranked."""
+    """Where in the repository at ``root`` a question's subject is defined or would be changed, ranked; what to do
+    instead, with no System 1 ask, for a question that is a command or a path (`checks.not_a_question`) or a folder
+    of documents (`checks.mostly_documents`)."""
     from drexbite.locate.search import search
 
     root = await asyncio.to_thread(root.resolve)
+    if refused := not_a_question(question, root):
+        return f"Not searched: {refused[0]}; {refused[1]}"
+    where = root / scope if scope else root
+    if await asyncio.to_thread(mostly_documents, where):
+        return (
+            f"Not searched: {scope or root.name} holds mostly documents (PDFs, Word, spreadsheets, Parquet), which "
+            "drexbite cannot read; it searches code and text only."
+        )
     index = await asyncio.to_thread(fresh_index, root, quiet=quiet)
     asked = decider.usage.asks
     result = await search(index, root, question, decider, CODE, scope=scope, lexical=True)
