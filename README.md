@@ -30,7 +30,7 @@ else stays closed. At the bottom, drexbite ranks the places it found and gives e
 - **It doesn't bite what it can't chew.** A command (`git log -5`), a path (`src/app.py`) or a folder of PDFs is
   refused with a hint, before any model is asked.
 
-Here is the real run behind the animation, on this repository (29 files, 23 asks, about 3 seconds):
+Here is the real run behind the animation, on this repository (29 files, 23 asks):
 
 ```console
 $ drexbite search "Where does a search decide which branches to keep and which to close unopened?"
