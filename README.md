@@ -43,42 +43,49 @@ Places for: Where does a search decide which branches to keep and which to close
 
 ## 📊 Bite force
 
-How often the first result, or one of the first few, is the right place, against three searches that call no model:
-[Semble](https://github.com/MinishLab/semble), BM25 and grep. No agent is in the loop. Each search gets a question,
-and the files it ranks are checked against the known answer.
+How often the first result, or one of the first few, is the right place. drexbite is measured against
+[jevgrep](https://github.com/dzhng/jevgrep), which also asks a decision model, and three searches that call no
+model: [Semble](https://github.com/MinishLab/semble), BM25 and grep. No agent is in the loop. Each search gets a
+question, and the files it ranks are checked against the known answer.
 
 **[SWE-bench Verified](https://www.swebench.com/), 100 issues across 11 Python repositories.** The question is the
 issue. The answer is the files the fix changed, and the right function is one that holds a changed line.
 
-| | drexbite | Semble | BM25 | grep |
-|---|---|---|---|---|
-| **Right file first** | **0.86** | 0.37 | 0.18 | 0.10 |
-| Right file in the top 3 | 0.89 | 0.60 | 0.37 | 0.22 |
-| Right file in the top 5 | 0.89 | 0.70 | 0.49 | 0.27 |
-| Right file in the top 10 | 0.92 | 0.78 | 0.57 | 0.40 |
-| Every changed file in the top 10 | 0.85 | 0.71 | 0.50 | 0.31 |
-| NDCG@10 | 0.86 | 0.55 | 0.35 | 0.21 |
-| **Right function first** | **0.63** | 0.12 | 0.13 | 0.13 |
-| Right function in the top 5 | 0.82 | 0.20 | 0.30 | 0.22 |
-| Right function in the top 10 | 0.85 | 0.28 | 0.36 | 0.30 |
+| | drexbite | jevgrep | Semble | BM25 | grep |
+|---|---|---|---|---|---|
+| **Right file first** | **0.86** | 0.80 | 0.37 | 0.18 | 0.10 |
+| Right file in the top 3 | 0.89 | 0.90 | 0.60 | 0.37 | 0.22 |
+| Right file in the top 5 | 0.89 | 0.91 | 0.70 | 0.49 | 0.27 |
+| Right file in the top 10 | 0.92 | 0.94 | 0.78 | 0.57 | 0.40 |
+| Every changed file in the top 10 | 0.85 | 0.87 | 0.71 | 0.50 | 0.31 |
+| NDCG@10 | 0.86 | 0.85 | 0.55 | 0.35 | 0.21 |
+| **Right function first** | **0.63** | 0.35 | 0.12 | 0.13 | 0.13 |
+| Right function in the top 5 | 0.82 | 0.78 | 0.20 | 0.30 | 0.22 |
+| Right function in the top 10 | 0.85 | 0.81 | 0.28 | 0.36 | 0.30 |
+| Model cost a search | $0.006 | $0.09 | none | none | none |
 
 **[CodeScaleBench](https://github.com/sourcegraph/CodeScaleBench), 54 searches over 42 of its tasks**, one search for
 each repository that holds files of a task's oracle. The question is the task statement. The answer is the oracle's
 list of files, six a search on average.
 
-| | drexbite | Semble | BM25 | grep |
-|---|---|---|---|---|
-| **An oracle file first** | **0.65** | 0.28 | 0.30 | 0.11 |
-| An oracle file in the top 5 | 0.78 | 0.65 | 0.52 | 0.39 |
-| An oracle file in the top 10 | 0.81 | 0.72 | 0.69 | 0.46 |
-| Share of the oracle's files in the top 10 | 0.54 | 0.39 | 0.36 | 0.20 |
-| NDCG@10 | 0.56 | 0.35 | 0.30 | 0.16 |
+| | drexbite | jevgrep | Semble | BM25 | grep |
+|---|---|---|---|---|---|
+| **An oracle file first** | **0.65** | 0.54 | 0.28 | 0.30 | 0.11 |
+| An oracle file in the top 5 | 0.78 | 0.80 | 0.65 | 0.52 | 0.39 |
+| An oracle file in the top 10 | 0.81 | 0.83 | 0.72 | 0.69 | 0.46 |
+| Share of the oracle's files in the top 10 | 0.54 | 0.52 | 0.39 | 0.36 | 0.20 |
+| NDCG@10 | 0.56 | 0.52 | 0.35 | 0.30 | 0.16 |
+| Model cost a search | $0.006 | $0.11 | none | none | none |
 
-A drexbite search sent the decision model (`drex-latest`) about 160k input tokens, $0.006 at $0.04 per 1M input
-tokens with output free. The other three run locally and free.
+A drexbite search sent its decision model (`drex-latest`) about 160k input tokens, $0.006 at $0.04 per 1M input
+tokens with output free. A jevgrep search sent its model (`typesafe/jev-1.13`) 2.2M input tokens on SWE-bench
+and 2.7M on CodeScaleBench, as OpenRouter billed them. Semble, BM25 and grep run locally and free.
 
-- drexbite is 0.2.0, measured on 10 December 2026. Semble, BM25 and grep were measured on 17 November 2026, on the same
-  questions and checkouts.
+- drexbite is 0.2.0 and jevgrep 0.8.5, both measured on 10 December 2026. Semble, BM25 and grep were measured on
+  17 November 2026, on the same questions and checkouts.
+- jevgrep is `jg "question" root` with its defaults, through OpenRouter. Its ranking is the file list it prints
+  first, and its functions are the source excerpts it hands over. Seven of its 54 CodeScaleBench searches stopped at
+  one of its own default limits and are scored on what they printed.
 - Semble is 0.7.3 with its defaults, over source code.
 - BM25 is drexbite's own keyword stage, before the decision model judges anything.
 - grep is the question's keywords through ripgrep, files ranked by how many of them they contain, as Semble's own
