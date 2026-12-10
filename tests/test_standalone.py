@@ -73,3 +73,40 @@ def test_nothing_in_the_package_imports_intern_or_decision_search():
     )
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
     assert done.stdout.strip() == "[]"
+
+
+@pytest.mark.parametrize(
+    ("question", "said"),
+    [
+        ("git log --oneline", "is a command"),
+        ("pkg", "is a folder, not a question"),
+        ("pkg/billing.py", "is a file, not a question"),
+        ("pkg/missing.py", "does not exist here"),
+    ],
+)
+async def test_a_command_or_a_path_given_as_the_question_is_refused_without_asking(
+    repo: Path, endpoint: Endpoint, question: str, said: str
+):
+    found = await search_code(question, repo, client(endpoint), quiet=True)
+    assert found.startswith("Not searched: ") and said in found
+    assert not endpoint.requests and not (repo / ".intern").exists()
+
+
+async def test_a_folder_of_documents_is_not_searched(tmp_path: Path, endpoint: Endpoint):
+    root = tmp_path / "client"
+    root.mkdir()
+    for name in ("invoice.pdf", "budget.xlsx", "contract.docx"):
+        (root / name).write_bytes(b"\0")
+    (root / "notes.md").write_text("# Notes\n")
+    found = await search_code("what is the total due in March", root, client(endpoint), quiet=True)
+    assert found.startswith("Not searched: ") and "documents" in found and not endpoint.requests
+
+
+def test_a_folder_of_repositories_names_them_and_a_repository_does_not(tmp_path: Path):
+    from drexbite.checks import beside
+
+    for name in ("api", "web"):
+        subprocess.run(["git", "init", "-q", str(tmp_path / name)], check=True)
+    (tmp_path / "notes").mkdir()
+    assert beside(tmp_path) == (tmp_path.resolve(), ["api", "web"])
+    assert beside(tmp_path / "api") == ((tmp_path / "api").resolve(), None)
