@@ -9,6 +9,7 @@ what each one's `.gitignore` keeps out (`beside`).
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -53,11 +54,17 @@ def mostly_documents(path: Path) -> bool:
 
 
 def in_git_work_tree(path: Path) -> bool:
+    return work_tree(path) is not None
+
+
+def work_tree(path: Path) -> Path | None:
+    """The top of the git work tree ``path`` (a folder or a file) is in, or None outside one."""
+    folder = path if path.is_dir() else path.parent
     try:
-        done = subprocess.run(["git", "rev-parse", "--is-inside-work-tree"], cwd=path, capture_output=True, timeout=30)
+        done = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=folder, capture_output=True, timeout=30)
     except (OSError, subprocess.TimeoutExpired):
-        return False
-    return done.returncode == 0 and done.stdout.strip() == b"true"
+        return None
+    return Path(os.fsdecode(done.stdout.strip())) if done.returncode == 0 else None
 
 
 def repositories(path: Path) -> list[str]:
