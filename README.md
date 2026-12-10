@@ -1,3 +1,7 @@
+<p align="center">
+  <a href="https://nace.ai"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/nace-logo-white.svg"><img src="docs/assets/nace-logo-black.svg" alt="Nace" height="40"></picture></a>
+</p>
+
 # Drexbite 🦖
 
 **Drexbite your code so your agent doesn't have to.**
@@ -94,9 +98,13 @@ and 2.7M on CodeScaleBench, as OpenRouter billed them. Semble, BM25 and grep run
 
 ## 🍖 Feed it
 
+[Sign in to the Nace console](https://console.nace.ai/dashboard) and create a key under **API Keys** in the
+dashboard. New accounts are created when you sign in and get $5 of signup balance, as the
+[Quickstart](https://console.nace.ai/docs/drex/quickstart) explains.
+
 ```bash
 uv tool install "drexbite[mcp] @ git+https://github.com/nace-ai/drexbite"
-export SYSTEM1_API_KEY=...           # a key for the Nace console, or DREX_API_KEY
+export SYSTEM1_API_KEY="nace_sk_..."   # your Nace console key; DREX_API_KEY also works
 drexbite search "where are failed tool calls retried"
 ```
 
@@ -232,20 +240,6 @@ print(asyncio.run(search_code("where is the invoice total computed", Path("."), 
 The engine asks System 1 through `drexbite.decisions.Decider`, which has `name`, `max_state_tokens`, `usage` and
 `ask(purpose, state, questions)`. Pass your own Decider to use another client.
 
-## 🦴 Inside the jaw
-
-| Module | What it is |
-|---|---|
-| `locate/` | The engine: the index (`index`, `cards`, `grouping`, `tree`, `symbols`, `processors`, `lexical`), the walk (`search`), the questions it asks (`questions`) and how a ranking reads (`report`) |
-| `decisions.py` | The `/systemone` questions and answers, and the `Decider` protocol |
-| `systemone.py` | A Decider for any `/systemone` endpoint |
-| `checks.py` | What a search is given, checked before any ask: a question, and a folder of code; where the repositories are |
-| `standalone.py`, `cli.py`, `mcp.py` | The command line and the MCP server |
-| `skills/drexbite/` | The agent skill |
-| `pi/` | The pi extension: the `drexbite` tool and how it draws the walk (`view.ts`) |
-
-Nothing in the package imports Intern, and a test checks this.
-
 ## 🛠️ Development
 
 ```bash
@@ -255,6 +249,10 @@ npm test    # the pi view
 ```
 
 To try the pi extension from a checkout, run `pi -e ./pi/index.ts` with `DREXBITE_BIN=.venv/bin/drexbite`.
+
+## 💬 Support
+
+For questions or support, reach out in the Nace Discord: https://discord.com/invite/nace-ai
 
 ## 📜 License
 
