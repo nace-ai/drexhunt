@@ -14,7 +14,7 @@ ask it in words, and it returns the few places that answer, each with the exact 
 _drexbite searching its own source. The animation and its scores are scripted, but the five places it hands over are
 the ones a real `drexbite search` returned for this question._
 
-## How it bites
+## 🦷 How it bites
 
 drexbite turns a repository into a tree of cards: folders, groups of files that import each other, files, and then
 their classes and functions. A search walks that tree from the top, a bite at a time. At each level, a small, fast
@@ -41,7 +41,7 @@ Places for: Where does a search decide which branches to keep and which to close
    read src/drexbite/locate/tree.py offset=301 limit=200
 ```
 
-## Feed it
+## 🍖 Feed it
 
 ```bash
 uv tool install "drexbite[mcp] @ git+https://github.com/nace-ai/drexbite"
@@ -70,7 +70,7 @@ judges along the way: folder and file summaries, names of classes and functions,
 opens. Every request names drexbite and its version in `X-Nace-Client` and `User-Agent`. Point `SYSTEM1_BASE_URL` at
 an endpoint you trust with your code.
 
-## Give your agent teeth
+## 🔌 Give your agent teeth
 
 `drexbite mcp` serves a `drexbite` tool over stdio, for the repository it starts in. The tool takes a `question` and an
 optional `scope`. For example, in Claude Code:
@@ -97,7 +97,7 @@ print(asyncio.run(search_code("where is the invoice total computed", Path("."), 
 The engine asks System 1 through `drexbite.decisions.Decider`, which has `name`, `max_state_tokens`, `usage` and
 `ask(purpose, state, questions)`. Pass your own Decider to use another client.
 
-## Inside the jaw
+## 🦴 Inside the jaw
 
 | Module | What it is |
 |---|---|
@@ -109,13 +109,13 @@ The engine asks System 1 through `drexbite.decisions.Decider`, which has `name`,
 
 Nothing in the package imports Intern, and a test checks this.
 
-## Development
+## 🛠️ Development
 
 ```bash
 uv sync --all-extras
 uv run ruff check && uv run ruff format --check && uv run pyright && uv run pytest
 ```
 
-## License
+## 📜 License
 
 The Nace AI Open RAIL-M license: see [LICENSE](LICENSE).
