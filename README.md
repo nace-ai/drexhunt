@@ -41,6 +41,51 @@ Places for: Where does a search decide which branches to keep and which to close
    read src/drexbite/locate/tree.py offset=301 limit=200
 ```
 
+## 📊 Bite force
+
+How often the first result, or one of the first few, is the right place, against three searches that call no model:
+[Semble](https://github.com/MinishLab/semble), BM25 and grep. No agent is in the loop. Each search gets a question,
+and the files it ranks are checked against the known answer.
+
+**[SWE-bench Verified](https://www.swebench.com/), 100 issues across 11 Python repositories.** The question is the
+issue. The answer is the files the fix changed, and the right function is one that holds a changed line.
+
+| | drexbite | Semble | BM25 | grep |
+|---|---|---|---|---|
+| **Right file first** | **0.86** | 0.37 | 0.18 | 0.10 |
+| Right file in the top 3 | 0.89 | 0.60 | 0.37 | 0.22 |
+| Right file in the top 5 | 0.89 | 0.70 | 0.49 | 0.27 |
+| Right file in the top 10 | 0.92 | 0.78 | 0.57 | 0.40 |
+| Every changed file in the top 10 | 0.85 | 0.71 | 0.50 | 0.31 |
+| NDCG@10 | 0.86 | 0.55 | 0.35 | 0.21 |
+| **Right function first** | **0.63** | 0.12 | 0.13 | 0.13 |
+| Right function in the top 5 | 0.82 | 0.20 | 0.30 | 0.22 |
+| Right function in the top 10 | 0.85 | 0.28 | 0.36 | 0.30 |
+
+**[CodeScaleBench](https://github.com/sourcegraph/CodeScaleBench), 54 searches over 42 of its tasks**, one search for
+each repository that holds files of a task's oracle. The question is the task statement. The answer is the oracle's
+list of files, six a search on average.
+
+| | drexbite | Semble | BM25 | grep |
+|---|---|---|---|---|
+| **An oracle file first** | **0.65** | 0.28 | 0.30 | 0.11 |
+| An oracle file in the top 5 | 0.78 | 0.65 | 0.52 | 0.39 |
+| An oracle file in the top 10 | 0.81 | 0.72 | 0.69 | 0.46 |
+| Share of the oracle's files in the top 10 | 0.54 | 0.39 | 0.36 | 0.20 |
+| NDCG@10 | 0.56 | 0.35 | 0.30 | 0.16 |
+
+A drexbite search sent the decision model (`drex-latest`) about 160k input tokens, $0.006 at $0.04 per 1M input
+tokens with output free. It took a median of 7 s on SWE-bench and 8 s on CodeScaleBench, once the index was built.
+The other three run locally and free.
+
+- drexbite is 0.2.0, measured on 10 December 2026. Semble, BM25 and grep were measured on 17 November 2026, on the same
+  questions and checkouts.
+- Semble is 0.7.3 with its defaults, over source code.
+- BM25 is drexbite's own keyword stage, before the decision model judges anything.
+- grep is the question's keywords through ripgrep, files ranked by how many of them they contain, as Semble's own
+  benchmark runs it.
+- Every search gets the question cut at 4,000 characters.
+
 ## 🍖 Feed it
 
 ```bash
