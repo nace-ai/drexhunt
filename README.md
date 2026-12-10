@@ -1,6 +1,6 @@
-# drexbite 🦖
+# Drexbite 🦖
 
-**drexbite bites your code so your agent doesn't have to.**
+**Drexbite your code so your agent doesn't have to.**
 
 Ask an agent where something happens in a repository, and it usually starts with `grep`. That can return hundreds of
 hits, so it opens a dozen files and spends tens of thousands of tokens on code it didn't need. drexbite skips that:
