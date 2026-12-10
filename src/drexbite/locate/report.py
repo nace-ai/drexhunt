@@ -1,8 +1,11 @@
 """What a search's ranking reads as: one entry per file, its best place, the call that opens it and, for the first
-ones, its text. `decision_code`, `decision_files` and the command line show a ranking this way."""
+ones, its text; a file that is not source is labelled by its path (`test`, `fixture`, `example`, `docs`, `config`),
+the AGENTS.md files over the returned files are named, and a search some of whose asks went unanswered says so.
+`decision_code`, `decision_files` and the command line show a ranking this way."""
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -21,6 +24,23 @@ WHOLE_FILE = 60
 READ_MARGIN = 15
 READ_LIMIT = 200
 MORE_SHOWN = 3
+ERROR_CHARS = 300
+GUIDE = "AGENTS.md"
+#: Path rules for what a file is, first match wins; source code gets no label. Names, not contents: a guess an agent
+#: can check at a glance, so it can skip what it does not need.
+LABELS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("fixture", re.compile(r"(^|/)(fixtures?|__fixtures__|testdata|test_data|__snapshots__|snapshots)/")),
+    (
+        "test",
+        re.compile(
+            r"(^|/)(tests?|__tests__|spec)/|(^|/)(test_[^/]*|conftest\.py)$"
+            r"|_test\.(py|go)$|_spec\.rb$|\.(test|spec)\.[cm]?[jt]sx?$|Tests?\.(java|kt|cs)$"
+        ),
+    ),
+    ("example", re.compile(r"(^|/)(examples?|samples?|demos?)/")),
+    ("docs", re.compile(r"(^|/)(docs?|documentation)/|\.(md|mdx|rst|adoc)$|(^|/)(README|CHANGELOG|LICENSE)[^/]*$")),
+    ("config", re.compile(r"\.(toml|ya?ml|json|ini|cfg|conf|lock)$|(^|/)(Dockerfile|Makefile|\.env[^/]*)$")),
+)
 
 
 def report(
@@ -33,16 +53,21 @@ def report(
     asks: int,
     inline: tuple[int, ...] = (),
     files_shown: int = FILES_SHOWN,
+    *,
+    code: bool = False,
 ) -> str:
     """The ranking of ``question`` (searched within ``scope``, as given) over ``root``'s index, paths as seen from
-    ``cwd``; ``asks``: what the search asked System 1, said when it found nothing."""
+    ``cwd``; ``asks``: what the search asked System 1, said when it found nothing. With ``code`` (a code search), each
+    place carries its file's `label` and the ranking names the AGENTS.md files over it (`guides`); in a corpus of
+    documents both would be noise."""
     kept = survivors([(str(n), p.score) for n, p in enumerate(result.places) if p.score > 0], GAP, PLACES_SHOWN)
     places = [result.places[int(n)] for n, _ in kept]
     files = [(p, s) for p, s in result.files if s > 0][:files_shown]
+    unanswered = incomplete(result)
     if not places and not files:
         where = f"under {scope}" if scope else "in the working directory"
         walked = walked_text(result.walk, asks)
-        return f"Nothing {where} looks related. {walked} Try grep or find."
+        return f"Nothing {where} looks related. {walked} Try grep or find." + unanswered
     weak = (
         f"\n(No folder scored {MIN_PROB} or more for this question; the walk entered the best ones anyway, so "
         "these places are weak.)"
@@ -56,12 +81,44 @@ def report(
     for place in places:
         firsts.setdefault((place.path, place.table), place)
     for n, ((where, score, hint), best) in enumerate(zip(entries(places, index), firsts.values(), strict=True), 1):
-        lines.append(f"{n}. {prefix}{where}  [{score:.2f}]\n   {hint.replace('read ', 'read ' + prefix, 1)}")
+        tag = f", {kind}" if code and (kind := label(best.path)) else ""
+        lines.append(f"{n}. {prefix}{where}  [{score:.2f}{tag}]\n   {hint.replace('read ', 'read ' + prefix, 1)}")
         if n <= len(inline) and (text := excerpt(index, best, inline[n - 1])):
             lines.append(text)
     if files:
         lines.append("Files: " + ", ".join(f"{prefix}{p} {s:.2f}" for p, s in files))
-    return "\n".join(lines) + weak
+    if code and (found := guides([p.path for p in places] + [p for p, _ in files], index)):
+        lines.append(f"{GUIDE} over these files, to read before changing them: " + ", ".join(prefix + g for g in found))
+    return "\n".join(lines) + weak + unanswered
+
+
+def label(path: str) -> str:
+    """What a file is by its path (`LABELS`), or "" for source code."""
+    return next((name for name, rule in LABELS if rule.search(path)), "")
+
+
+def guides(paths: list[str], index: Index) -> list[str]:
+    """The indexed AGENTS.md files in the root and in every folder above a returned file, shallowest first."""
+    folders = {""}
+    for path in paths:
+        parts = path.split("/")[:-1]
+        folders.update("/".join(parts[:n]) + "/" for n in range(1, len(parts) + 1))
+    found = [f"{folder}{GUIDE}" for folder in folders if f"{folder}{GUIDE}" in index.files]
+    return sorted(found, key=lambda g: (g.count("/"), g))
+
+
+def incomplete(result: SearchResult) -> str:
+    """The line a search some of whose asks System 1 never answered ends with: how many, of which kind, and the
+    first error, so a missing place reads as unknown rather than as a no; "" for a complete search."""
+    if not result.failed:
+        return ""
+    failed = sum(result.failed.values())
+    kinds = ", ".join(f"{n} {kind}" for kind, n in sorted(result.failed.items(), key=lambda x: (-x[1], x[0])))
+    error = result.error if len(result.error) <= ERROR_CHARS else result.error[:ERROR_CHARS] + "..."
+    return (
+        f"\nIncomplete: System 1 did not answer {failed} of {failed + result.asked} asks ({kinds}); the cards in them "
+        f"went unjudged, so a place may be missing. First error: {error}"
+    )
 
 
 def walked_text(walk: Walk | None, asks: int) -> str:

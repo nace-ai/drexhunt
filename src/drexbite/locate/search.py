@@ -14,8 +14,10 @@ the walk (`Walk`) so an empty answer can say how far it got. With `lexical`, the
 the frontier; they are judged like any other. The kept files have every chunk judged (of a file with more than
 CHUNKS_MAX, the ones nearest the question's words), the best chunks have their text read, and the top files are
 shown side by side for one choice asked in three orders. Every ask goes through `Decider.ask`, which retries a
-failing System 1 and stops the run if it stays down; nothing stands in for an answer (a keyword heuristic scored
-below grep on every real-size tree). The state is the question and the cards judged, never the run's context. Given
+failing System 1; nothing stands in for an answer (a keyword heuristic scored below grep on every real-size tree). An
+ask it still could not answer leaves its cards unjudged, and the walk goes on without them: the result counts those
+asks by kind (`SearchResult.failed`), so it reads as incomplete, never as a no. A refused key, or a search none of
+whose asks was answered, stops the run. The state is the question and the cards judged, never the run's context. Given
 a trace sink, the cascade reports every node it judges as it goes (`trace.py`), for a view to draw; the scores are
 the same.
 
@@ -32,7 +34,16 @@ from typing import TYPE_CHECKING, Literal
 
 from pydantic import BaseModel, Field
 
-from drexbite.decisions import Answer, ChoiceAnswer, ChoiceQuestion, Decider, NoulAnswer, NoulQuestion, Question
+from drexbite.decisions import (
+    Answer,
+    ChoiceAnswer,
+    ChoiceQuestion,
+    Decider,
+    NoulAnswer,
+    NoulQuestion,
+    Question,
+    Unavailable,
+)
 from drexbite.locate.index import DERIVED_DIR, pages_of
 from drexbite.locate.lexical import Hit, Lexical
 from drexbite.locate.trace import Ranked, Tracer, TraceSink
@@ -166,6 +177,11 @@ class SearchResult(BaseModel):
     files: list[tuple[str, float]] = []
     places: list[Place] = []
     walk: Walk | None = None
+    asked: int = Field(default=0, description="Asks System 1 answered.")
+    failed: dict[str, int] = Field(
+        default_factory=dict, description="Asks System 1 never answered, by kind (`HTTP 503`, `timeout`, ...)."
+    )
+    error: str = Field(default="", description="The first unanswered ask's error.")
 
 
 def survivors(scored: list[tuple[str, float]], gap: float, keep_max: int) -> list[tuple[str, float]]:
@@ -218,26 +234,42 @@ class Cascade:
         """Files judged because the question's words steered there; on top of FILE_BUDGET, not out of it."""
         self.tracer = Tracer(trace, question, decisions)
         """Watches the search for a view; does nothing without a sink."""
+        self.answered = 0
+        self.failed: list[Unavailable] = []
+        """The asks System 1 never answered: their cards went unjudged."""
 
     # -- asking -----------------------------------------------------------------------------------------------
 
     def state(self, what: str, body: str) -> str:
         return f"Question:\n{self.question}\n\n{what}:\n{body}"
 
-    async def noul(self, purpose: str, what: str, body: str, question: str) -> float:
-        """One judgment on one card: the card is the whole state."""
-        answers = await self.decisions.ask(purpose, self.state(what, body), {"q": NoulQuestion(instructions=question)})
+    async def ask(self, purpose: str, state: str, questions: dict[str, Question]) -> dict[str, Answer]:
+        """System 1's answers, or none for an ask it could not answer (kept in `failed`); a refused key stops the
+        search, as no other ask could be answered."""
+        try:
+            answers = await self.decisions.ask(purpose, state, questions)
+        except Unavailable as e:
+            if e.kind == "refused":
+                raise
+            self.failed.append(e)
+            return {}
+        self.answered += 1
+        return answers
+
+    async def noul(self, purpose: str, what: str, body: str, question: str) -> float | None:
+        """One judgment on one card: the card is the whole state. None when it went unanswered."""
+        answers = await self.ask(purpose, self.state(what, body), {"q": NoulQuestion(instructions=question)})
         self.tracer.asked(1)
-        return _noul(answers["q"])
+        return _noul(answers["q"]) if "q" in answers else None
 
     async def nouls(self, purpose: str, what: str, cards: list[tuple[str, str]], template: str) -> dict[str, float]:
         """One noul per card, up to CARDS_PER_STATE cards a state, all states in flight at once."""
 
         async def one(batch: list[tuple[str, str]]) -> dict[str, float]:
             questions: dict[str, Question] = {i: NoulQuestion(instructions=template.format(id=i)) for i, _ in batch}
-            answers = await self.decisions.ask(purpose, self.state(what, _cards(batch)), questions)
+            answers = await self.ask(purpose, self.state(what, _cards(batch)), questions)
             self.tracer.asked(len(batch))
-            return {i: _noul(answers[i]) for i, _ in batch}
+            return {i: _noul(answers[i]) if i in answers else 0.0 for i, _ in batch}  # unanswered: unjudged, not kept
 
         room = int(self.decisions.max_state_tokens * CHARS_PER_TOKEN) - len(self.state(what, ""))
         batches: list[list[tuple[str, str]]] = []
@@ -257,12 +289,12 @@ class Cascade:
     async def choice(self, purpose: str, what: str, body: str, options: dict[str, str]) -> dict[str, float]:
         """Probabilities over ``options`` and NONE."""
         criteria = options | {NONE: "none of these"}
-        answers = await self.decisions.ask(
+        answers = await self.ask(
             purpose,
             self.state(what, body),
             {"q": ChoiceQuestion(instructions=self.asks.compare, criteria=criteria)},
         )
-        answer = answers["q"]
+        answer = answers.get("q")
         self.tracer.asked(1)
         if not isinstance(answer, ChoiceAnswer):
             return {}
@@ -518,12 +550,13 @@ class Cascade:
             self.tracer.node(_cid(path, ids[i]), score=p, state="scored")
         return [(ids[i], p) for i, p in scores.items()]
 
-    async def score_leaf(self, path: str, chunk: Chunk) -> float:
+    async def score_leaf(self, path: str, chunk: Chunk) -> float | None:
+        """The text's score; None when its ask went unanswered, and the part ranks as one whose text was not read."""
         self.tracer.node(_cid(path, chunk), state="reading")
         p = await self.noul(
             "workspace.leaf", f"Text from {path}, {chunk.title}", self.text(path, chunk), self.asks.leaf
         )
-        self.tracer.node(_cid(path, chunk), read=p, state="read")
+        self.tracer.node(_cid(path, chunk), read=p, state="read" if p is not None else "scored")
         return p
 
     def text(self, path: str, chunk: Chunk | None) -> str:
@@ -558,9 +591,16 @@ class Cascade:
             return SearchResult(question=self.question, walk=Walk(start=scope or ".", in_scope=0))
         self.tracer.start(scope, FOLDER_BUDGET, FILE_BUDGET)
         try:
-            return await self._run(within, scope)
+            result = await self._run(within, scope)
         finally:
             await self.tracer.finish()
+        if self.failed and not self.answered:
+            raise self.failed[0]  # nothing was judged: an empty ranking would read as a no
+        result.asked = self.answered
+        for e in self.failed:
+            result.failed[e.kind] = result.failed.get(e.kind, 0) + 1
+        result.error = str(self.failed[0]) if self.failed else ""
+        return result
 
     async def chunks(
         self, within: set[str], scope: str | None
@@ -602,7 +642,7 @@ class Cascade:
         result.walk = self.walk
         self.tracer.enter("read")
         leaf_p = await asyncio.gather(*(self.score_leaf(p, c) for p, c, _ in leaf_set))
-        leaf = {(p, c.key): lp for (p, c, _), lp in zip(leaf_set, leaf_p, strict=True)}
+        leaf = {(p, c.key): lp for (p, c, _), lp in zip(leaf_set, leaf_p, strict=True) if lp is not None}
 
         def score(p: str, c: Chunk, sp: float) -> float:
             fp = self.file_p.get(p, 0.0)

@@ -19,7 +19,9 @@ if TYPE_CHECKING:
 DESCRIPTION = (
     "Find the places in this repository where a question's subject is defined, done or would be changed (symbols, "
     "sections, config keys), ranked, each with the read call that opens it. The decision model judges the code, so the "
-    "question's words need not be in it. Use it to find code before you browse or grep; grep is for an exact name."
+    "question's words need not be in it. Use it to find code before you browse or grep; grep is for an exact name. "
+    "Read the places it returns before searching again. A result that ends with 'Incomplete:' had asks System 1 did "
+    "not answer: what it did not judge is unknown, not absent."
 )
 Scope = Annotated[str | None, Field(description="Only under this folder or file, relative to the repository.")]
 

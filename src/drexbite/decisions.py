@@ -34,6 +34,15 @@ class NoulQuestion(BaseModel):
 Question = Annotated[ChoiceQuestion | ScoreQuestion | NoulQuestion, Field(discriminator="type")]
 
 
+class Unavailable(Exception):
+    """System 1 did not answer an ask, or every model refused the key. ``kind`` says how, for a count an agent can
+    read: `HTTP 503`, `timeout`, `connection`, `unusable answer`, or `refused` (the key: no other ask can succeed)."""
+
+    def __init__(self, message: str, kind: str = "error") -> None:
+        super().__init__(message)
+        self.kind = kind
+
+
 class ChoiceAnswer(BaseModel):
     type: Literal["choice"] = "choice"
     choice: str
