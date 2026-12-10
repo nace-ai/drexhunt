@@ -1,10 +1,10 @@
-<p align="center">
-  <a href="https://nace.ai"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/nace-logo-white.svg"><img src="docs/assets/nace-logo-black.svg" alt="Nace" height="40"></picture></a>
-</p>
+<a href="https://nace.ai"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.png">
+  <img src="docs/assets/hero-light.png" alt="Drexbite, by Nace.AI. Drexbite your code so your agent doesn't have to: ask in words where something happens in a repository, and get back the few places that answer, each with the lines to read. As a CLI, an MCP server, and for pi, Claude Code and Codex. On SWE-bench Verified, 100 issues, right file first: drexbite 0.86, jevgrep 0.80, Semble 0.37; right function first: drexbite 0.63, jevgrep 0.35, Semble 0.12. Model cost a search: drexbite $0.006, jevgrep $0.09.">
+</picture></a>
 
-# Drexbite 🦖
-
-**Drexbite your code so your agent doesn't have to.**
+[How it bites](#-how-it-bites) · [Bite force](#-bite-force) · [Feed it](#-feed-it) ·
+[Give your agent teeth](#-give-your-agent-teeth) · [Support](#-support)
 
 Ask an agent where something happens in a repository, and it usually starts with `grep`. That can return hundreds of
 hits, so it opens a dozen files and spends tens of thousands of tokens on code it didn't need. drexbite skips that:

@@ -1,0 +1,86 @@
+<!doctype html>
+<!--
+  The README hero. Render both themes at 2x from the repository root:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1280,560 \
+      --screenshot=docs/assets/hero-dark.png "file://$PWD/docs/assets/src/hero.html?theme=dark"
+  and the same with theme=light to docs/assets/hero-light.png.
+  Numbers are the README's Bite force table (SWE-bench Verified); change them together.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg: #12120f; --grid: rgba(255, 255, 255, 0.035); --text: #eeede6; --muted: #a09f97; --faint: #6d6c65;
+    --accent: #2fe0b0; --bar: #3a3a34; --card: #181814; --line: #2b2b26; --chip: #1c1c18;
+    --logo: url(../nace-logo-white.svg);
+  }
+  .light {
+    --bg: #faf9f5; --grid: rgba(0, 0, 0, 0.045); --text: #151512; --muted: #57564f; --faint: #8b8a82;
+    --accent: #0c9c78; --bar: #dcdad1; --card: #ffffff; --line: #e2e0d7; --chip: #f3f2ec;
+    --logo: url(../nace-logo-black.svg);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 560px; overflow: hidden; }
+  body {
+    background: var(--bg);
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 64px 64px; background-position: -1px -1px;
+    color: var(--text); font-family: -apple-system, Inter, "Helvetica Neue", sans-serif;
+    display: flex; align-items: center; gap: 64px; padding: 0 72px;
+  }
+  .mono { font-family: "SF Mono", ui-monospace, Menlo, monospace; }
+  .left { flex: 1 1 0; }
+  .brand { display: flex; align-items: center; gap: 14px; font-size: 17px; letter-spacing: 0.18em; color: var(--muted); }
+  .cube { width: 40px; height: 42px; background: var(--logo) center / contain no-repeat; }
+  h1 { font-family: ui-serif, "New York", Georgia, serif; font-weight: 400; font-size: 112px; line-height: 1; letter-spacing: -0.02em; margin: 26px 0 22px; }
+  .tag { text-wrap: balance; font-size: 28px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; }
+  .sub { text-wrap: pretty; font-size: 21px; line-height: 1.5; color: var(--muted); margin-top: 14px; }
+  .chips { display: flex; gap: 10px; margin-top: 30px; }
+  .chip { font-size: 16px; padding: 9px 14px; border: 1px solid var(--line); background: var(--chip); border-radius: 4px; color: var(--text); }
+  .card { width: 476px; flex: none; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 28px 30px 24px; }
+  .eyebrow { font-size: 14px; letter-spacing: 0.14em; color: var(--accent); }
+  .metric { font-size: 17px; font-weight: 600; margin: 22px 0 12px; }
+  .row { display: grid; grid-template-columns: 92px 1fr 46px; align-items: center; gap: 12px; height: 30px; font-size: 16px; }
+  .row .name { color: var(--muted); }
+  .row .val { text-align: right; color: var(--muted); }
+  .track { height: 12px; }
+  .fill { height: 100%; border-radius: 2px; background: var(--bar); }
+  .row.us .name, .row.us .val { color: var(--text); font-weight: 600; }
+  .row.us .fill { background: var(--accent); }
+  .foot { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 16px; font-size: 16px; color: var(--muted); }
+  .foot .eyebrow { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+  .foot b { color: var(--text); font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="left">
+    <div class="brand mono"><div class="cube"></div>NACE.AI</div>
+    <h1>Drexbite</h1>
+    <div class="tag">Drexbite your code so your agent doesn't have to.</div>
+    <div class="sub">Ask in words where something happens in a repository, and get back the few places that answer, each with the lines to read.</div>
+    <div class="chips mono"><span class="chip">CLI</span><span class="chip">MCP server</span><span class="chip">pi</span><span class="chip">Claude Code</span><span class="chip">Codex</span></div>
+  </div>
+  <div class="card" id="card">
+    <div class="eyebrow mono">SWE-BENCH VERIFIED · 100 ISSUES</div>
+  </div>
+<script>
+  if (new URLSearchParams(location.search).get("theme") === "light") document.body.classList.add("light");
+  const metrics = [
+    ["Right file first", [["drexbite", 0.86], ["jevgrep", 0.80], ["Semble", 0.37]]],
+    ["Right function first", [["drexbite", 0.63], ["jevgrep", 0.35], ["Semble", 0.12]]],
+  ];
+  const card = document.getElementById("card");
+  for (const [title, rows] of metrics) {
+    card.insertAdjacentHTML("beforeend", `<div class="metric">${title}</div>`);
+    for (const [name, v] of rows) {
+      card.insertAdjacentHTML("beforeend",
+        `<div class="row mono ${name === "drexbite" ? "us" : ""}"><span class="name">${name}</span>` +
+        `<span class="track"><div class="fill" style="width:${v * 100}%"></div></span><span class="val">${v.toFixed(2)}</span></div>`);
+    }
+  }
+  card.insertAdjacentHTML("beforeend",
+    `<div class="foot mono"><div class="eyebrow">MODEL COST A SEARCH</div><b>drexbite $0.006</b> · jevgrep $0.09</div>`);
+</script>
+</body>
+</html>
