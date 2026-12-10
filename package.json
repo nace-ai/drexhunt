@@ -1,0 +1,21 @@
+{
+  "name": "drexbite",
+  "version": "0.3.0",
+  "private": true,
+  "description": "drexbite for pi: a drexbite tool that draws the search as it walks, and the skill. The search is the Python command (uv tool install).",
+  "keywords": ["pi-package", "pi", "skills", "code-search"],
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nace-ai/drexbite.git"
+  },
+  "type": "module",
+  "files": ["pi/", "!pi/*.test.ts", "skills/", "LICENSE"],
+  "scripts": {
+    "test": "node --test pi/*.test.ts"
+  },
+  "pi": {
+    "extensions": ["./pi/index.ts"],
+    "skills": ["./skills"]
+  }
+}

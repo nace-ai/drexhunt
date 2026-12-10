@@ -51,11 +51,16 @@ class Endpoint:
 
     def __init__(self) -> None:
         self.requests: list[dict[str, Any]] = []
+        self.failing: dict[str, int] = {}
+        """The status a request with this `X-Nace-Purpose` (or any, for `*`) is answered with instead."""
 
     def transport(self) -> httpx.MockTransport:
         def handle(request: httpx.Request) -> httpx.Response:
             body = json.loads(request.content)
             self.requests.append(body)
+            purpose = request.headers.get("x-nace-purpose", "")
+            if status := self.failing.get(purpose) or self.failing.get("*"):
+                return httpx.Response(status, json={"error": {"message": f"no answer to {purpose}"}})
             usage = {"cost": 0.0001 * len(body["questions"])}
             return httpx.Response(200, json={"answers": answers(body["state"], body["questions"]), "usage": usage})
 

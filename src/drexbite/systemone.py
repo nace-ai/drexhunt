@@ -35,12 +35,30 @@ from nace_sdk import AsyncNaceClient, RetryPolicy
 from pydantic import BaseModel, TypeAdapter
 
 from drexbite import NAME, __version__
-from drexbite.decisions import Answer, ChoiceAnswer, ChoiceQuestion, Question, ScoreQuestion
+from drexbite.decisions import Answer, ChoiceAnswer, ChoiceQuestion, Question, ScoreQuestion, Unavailable
 
 DEFAULT_BASE_URL = "https://console.nace.ai"
 DEFAULT_MODEL = "drex-latest"
 CLIENT = f"{NAME}/{__version__}"
 """Who asks, as Drex records it (`X-Nace-Client`, and appended to `User-Agent`): the package's name and version."""
+AGENT_HEADER = "X-Nace-Agent"
+"""The coding agent the command runs under, for Drex's Agent column (`agent_of`): the channel stays drexbite."""
+#: The variables coding agents set, as `@vercel/detect-agent` reads them after `AI_AGENT` (which pi sets).
+AGENT_ENV: tuple[tuple[str, str], ...] = (
+    ("CURSOR_TRACE_ID", "cursor"),
+    ("CURSOR_AGENT", "cursor-cli"),
+    ("GEMINI_CLI", "gemini"),
+    ("CODEX_SANDBOX", "codex"),
+    ("CODEX_CI", "codex"),
+    ("CODEX_THREAD_ID", "codex"),
+    ("ANTIGRAVITY_AGENT", "antigravity"),
+    ("AUGMENT_AGENT", "augment-cli"),
+    ("OPENCODE_CLIENT", "opencode"),
+    ("CLAUDECODE", "claude"),
+    ("CLAUDE_CODE", "claude"),
+    ("COPILOT_CLI", "github-copilot"),
+    ("COPILOT_AGENT_SESSION_ID", "github-copilot"),
+)
 PURPOSE_HEADER = "X-Nace-Purpose"
 SUBJECT_HEADER = "X-Nace-Subject"
 TURN_HEADER = "X-Nace-Turn"
@@ -66,16 +84,14 @@ MEDIA_DATA_URL = re.compile(
 _ANSWER: TypeAdapter[Answer] = TypeAdapter(Answer)
 
 
-class Unavailable(Exception):
-    """System 1 did not answer an ask, or every model refused the key."""
-
-
 class Usage(BaseModel):
-    """What this client's asks have added up to: answered asks, failed ones, and the tokens and cost the endpoint
-    reported."""
+    """What this client's asks have added up to: answered asks, failed ones, the requests that failed by kind
+    (`failure_kind`; after the client's own retries, whether a later model or attempt answered the ask or not), and
+    the tokens and cost the endpoint reported."""
 
     asks: int = 0
     failed: int = 0
+    errors: dict[str, int] = {}
     input_tokens: int = 0
     output_tokens: int = 0
     cost_usd: float = 0.0
@@ -107,6 +123,17 @@ def without_media(text: str) -> str:
     return MEDIA_DATA_URL.sub(lambda m: f"[base64 data URL of type {m[1]}, {len(m[2])} characters]", text)
 
 
+def failure_kind(error: BaseException) -> str:
+    """How a request failed, as a count reads it: `HTTP 503`, `timeout`, `connection` or `unusable answer`."""
+    if isinstance(error, nace_sdk.NaceAPITimeoutError):
+        return "timeout"
+    if isinstance(error, nace_sdk.NaceAPIConnectionError):
+        return "connection"
+    if isinstance(error, nace_sdk.NaceAPIError) and not isinstance(error, nace_sdk.NaceAPIResponseValidationError):
+        return f"HTTP {error.status}"
+    return "unusable answer"  # a reply that did not parse, or did not answer its questions
+
+
 def fits(question: Question, answer: Answer) -> bool:
     if isinstance(question, ChoiceQuestion):
         return (
@@ -131,6 +158,15 @@ def reported_cost(usage: Mapping[str, Any]) -> float:
     if usage.get("is_byok") is True and isinstance(details, Mapping):
         cost += dollars(details.get("upstream_inference_cost"))
     return cost
+
+
+def agent_of(env: Mapping[str, str]) -> str | None:
+    """The coding agent ``env`` is a process of, by `AI_AGENT` or the variable it sets; None outside one."""
+    name = env.get("AI_AGENT", "").strip() or next((agent for var, agent in AGENT_ENV if env.get(var)), "")
+    if env.get("OPENCODE") == "1" and not name:
+        name = "opencode"
+    name = re.sub(r"[^A-Za-z0-9._@+-]", "", name)[:64]  # a header value Drex keeps
+    return name or None
 
 
 def api_root(base_url: str) -> str:
@@ -168,9 +204,10 @@ def connect(
     timeout_s: float = 10.0,
     retry_window_s: float = RETRY_WINDOW_S,
     transport: httpx.AsyncBaseTransport | None = None,
+    agent: str | None = None,
 ) -> AsyncNaceClient:
     """nace-sdk's client for an endpoint of its own: it retries a failing request for up to `retry_window_s` and
-    spaces its requests once the endpoint refused some."""
+    spaces its requests once the endpoint refused some; ``agent`` names the coding agent it runs under."""
     pacer = _Pacer()
     http = httpx.AsyncClient(
         transport=transport,
@@ -186,6 +223,7 @@ def connect(
         timeout=httpx.Timeout(timeout_s),
         retry=RetryPolicy(max_retries=1_000, backoff_initial=1.0, backoff_max=30.0, timeout=retry_window_s),
         client_info=CLIENT,
+        headers={AGENT_HEADER: agent} if agent else None,
     )
 
 
@@ -231,6 +269,7 @@ class SystemOne:
         env = os.environ if env is None else env
         key = env.get("SYSTEM1_API_KEY") or env.get("DREX_API_KEY") or env.get("NACE_API_KEY") or ""
         models = [m.strip() for m in env.get("SYSTEM1_MODEL", DEFAULT_MODEL).split(",") if m.strip()]
+        kwargs.setdefault("agent", agent_of(env))
         return cls.on_its_own(env.get("SYSTEM1_BASE_URL") or DEFAULT_BASE_URL, key, models, **kwargs)
 
     @classmethod
@@ -244,13 +283,19 @@ class SystemOne:
         max_state_tokens: int = 32_768,
         retry_window_s: float = RETRY_WINDOW_S,
         transport: httpx.AsyncBaseTransport | None = None,
+        agent: str | None = None,
     ) -> SystemOne:
         """For any `/systemone` endpoint, by base URL, key and models (the first, then its fallbacks). A missing key
         fails at the first ask, so a command line can still say what to set."""
         if not models:
             raise ValueError("name at least one decision model")
         client = connect(
-            base_url, api_key or "unset", timeout_s=timeout_s, retry_window_s=retry_window_s, transport=transport
+            base_url,
+            api_key or "unset",
+            timeout_s=timeout_s,
+            retry_window_s=retry_window_s,
+            transport=transport,
+            agent=agent,
         )
         return cls(
             client,
@@ -291,10 +336,15 @@ class SystemOne:
                 return answers
             except (nace_sdk.NaceError, ValueError, TypeError, KeyError) as e:
                 error = e
+                kind = failure_kind(e)
+                self.usage.errors[kind] = self.usage.errors.get(kind, 0) + 1
                 refusals += isinstance(e, nace_sdk.NaceAPIError) and e.status in REFUSED_STATUSES
         if refusals == len(self._models):
-            raise Unavailable(f"System 1 ({self.name}) refused the key: {error}")
-        raise Unavailable(f"System 1 ({self.name}) did not answer {purpose}: {type(error).__name__}: {error}")
+            raise Unavailable(f"System 1 ({self.name}) refused the key: {error}", kind="refused")
+        raise Unavailable(
+            f"System 1 ({self.name}) did not answer {purpose}: {type(error).__name__}: {error}",
+            kind=failure_kind(error) if error is not None else "error",
+        )
 
     async def _decide(
         self, purpose: str, state: str, questions: dict[str, Question], at: dict[str, str], timeout_s: float | None
@@ -346,7 +396,9 @@ class SystemOne:
                     break
             else:
                 missing = ", ".join(sorted(set(questions) - set(kept)))
-                raise Unavailable(f"System 1 ({self.name}) gave no usable answer for {missing} to {purpose}")
+                raise Unavailable(
+                    f"System 1 ({self.name}) gave no usable answer for {missing} to {purpose}", kind="unusable answer"
+                )
         except Unavailable:
             self.usage.failed += 1
             raise

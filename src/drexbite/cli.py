@@ -1,21 +1,33 @@
 """`drexbite`: code search on the command line.
 
-    drexbite search "where are failed tool calls retried" [--root DIR] [--scope SUBDIR]
+    drexbite search "where are failed tool calls retried" [--root DIR] [--scope SUBDIR] [--jsonl]
+    drexbite files [DIR] [--scope SUBDIR] [--list]   what a search can send; no key, no request
     drexbite index [DIR] [--clean]
     drexbite mcp [--root DIR]          an MCP server over stdio (the `mcp` extra)
+    drexbite skill [--agent NAME] [--global] [--yes]   the agent skill, into Claude Code, Codex, pi and others
 
 System 1 is any `/systemone` endpoint (`drexbite.systemone`): `SYSTEM1_API_KEY` (or `DREX_API_KEY`), and optionally
 `SYSTEM1_BASE_URL` (default the Nace console) and `SYSTEM1_MODEL` (default `drex-latest`; fallbacks after commas).
-Exit codes: 0 found (or nothing found, said so), 1 System 1 did not answer, 2 a usage or setup problem.
+Exit codes: 0 found (or nothing found, said so); 1 System 1 did not answer some asks (the ranking printed says it is
+incomplete) or any; 2 a usage or setup problem. A walk that stopped at its budgets is complete: it exits 0.
+
+With `--jsonl`, stdout is one JSON object a line, for a harness that draws the search: `{"type": "index"}` while the
+index builds, `{"type": "trace"}` as the walk goes (`locate/trace.py`), then `{"type": "result"}` with the text an
+agent reads, or `{"type": "error"}`.
 """
 
 from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import os
+import shutil
+import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 from drexbite import NAME, __version__
 
@@ -24,6 +36,12 @@ NO_KEY = (
     f"{NAME}: System 1 needs a key: set SYSTEM1_API_KEY (or DREX_API_KEY) for SYSTEM1_BASE_URL "
     "(default https://console.nace.ai/v1)"
 )
+#: `drexbite skill` installs the skill this package ships (`skills/`, in the wheel as `drexbite/skills`) with the
+#: skills CLI (vercel-labs/skills), pinned, its npm lifecycle scripts off: it knows where each agent keeps its skills.
+#: The skill is copied, not linked, so it outlives an upgrade or removal of the package.
+SKILLS_CLI = "skills@1.10.1"
+#: Index progress lines in `--jsonl`: about this many a build.
+INDEX_EVENTS = 50
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -35,11 +53,28 @@ def _parser() -> argparse.ArgumentParser:
     search.add_argument("question")
     search.add_argument("--root", type=Path, default=Path.cwd(), help="The repository searched (default: cwd).")
     search.add_argument("--scope", help="Only under this folder or file, relative to the root.")
+    search.add_argument("--jsonl", action="store_true", help="JSON lines on stdout: the walk as it goes, the result.")
+    files = commands.add_parser(
+        "files",
+        help="what a search can send: the files indexed and what is left out (no key, no request)",
+        description="Count the files a search can judge and the paths each filter leaves out. Sends nothing.",
+    )
+    files.add_argument("path", nargs="?", type=Path, default=Path.cwd())
+    files.add_argument("--scope", help="Only under this folder, relative to the root.")
+    files.add_argument("--list", action="store_true", help="List every file indexed.")
     index = commands.add_parser("index", help="build or refresh a repository's index", description="Build or refresh.")
     index.add_argument("path", nargs="?", type=Path, default=Path.cwd())
     index.add_argument("--clean", action="store_true", help="Delete the index first and build from nothing.")
     mcp = commands.add_parser("mcp", help=f"serve the {NAME} tool over MCP (stdio)")
     mcp.add_argument("--root", type=Path, default=Path.cwd(), help="The repository searched (default: cwd).")
+    skill = commands.add_parser(
+        "skill",
+        help="install the agent skill (Claude Code, Codex, pi, OpenCode, Cursor, ...)",
+        description=f"Install the {NAME} skill with the skills CLI ({SKILLS_CLI}, through npx; Node.js 22.20+).",
+    )
+    skill.add_argument("--agent", action="append", default=[], help="Only this agent (repeatable), e.g. claude-code.")
+    skill.add_argument("--global", dest="everywhere", action="store_true", help="For the user, not this project.")
+    skill.add_argument("--yes", action="store_true", help="Ask nothing.")
     return parser
 
 
@@ -47,13 +82,23 @@ def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     from drexbite.locate.index import TooManyFiles
 
-    if args.command == "index":
-        from drexbite.standalone import fresh_index
-
+    if args.command == "skill":
+        return _skill(args.agent, args.everywhere, args.yes)
+    if args.command in ("index", "files"):
         root = args.path.resolve()
         if not root.is_dir():
             print(f"{NAME}: {args.path} is not a directory", file=sys.stderr)
             return EXIT_USAGE
+        if args.command == "files":
+            from drexbite.standalone import files_text
+
+            if args.scope and not (root / args.scope).is_dir():
+                print(f"{NAME}: {args.scope} is not a folder under {root}", file=sys.stderr)
+                return EXIT_USAGE
+            print(files_text(root, args.scope, listed=args.list))
+            return EXIT_OK
+        from drexbite.standalone import fresh_index
+
         try:
             built = fresh_index(root, clean=args.clean)
         except TooManyFiles as e:
@@ -73,29 +118,97 @@ def main(argv: list[str] | None = None) -> int:
         from drexbite.mcp import serve
 
         return serve(root)
-    return asyncio.run(_search(args.question, root, args.scope))
+    return asyncio.run(_search(args.question, root, args.scope, args.jsonl))
 
 
-async def _search(question: str, root: Path, scope: str | None) -> int:
+async def _search(question: str, root: Path, scope: str | None, jsonl: bool) -> int:
     from drexbite.locate.index import TooManyFiles
     from drexbite.standalone import search_code
     from drexbite.systemone import SystemOne, Unavailable
 
+    emit = _emitter() if jsonl else None
     decider = SystemOne.from_env()
     try:
-        found = await search_code(question, root, decider, scope=scope)
+        found = await search_code(
+            question,
+            root,
+            decider,
+            scope=scope,
+            trace=(lambda t: emit({"type": "trace", **t.model_dump(mode="json")})) if emit else None,
+            progress=_index_events(emit) if emit else None,
+        )
     except Unavailable as e:
-        print(f"{NAME}: {e}", file=sys.stderr)
-        return EXIT_UNANSWERED
+        return _failed(emit, f"{NAME}: {e}", EXIT_UNANSWERED)
     except TooManyFiles as e:
-        print(f"{NAME}: {e}; give a --scope with fewer files, or git-ignore what is not worth searching",
-              file=sys.stderr)  # fmt: skip
-        return EXIT_USAGE
+        return _failed(emit, f"{NAME}: {e}; search a subfolder as --root, or git-ignore what is not worth searching",
+                       EXIT_USAGE)  # fmt: skip
     finally:
         await decider.aclose()
-    print(found)
-    print(f"({decider.usage.asks} asks, ${decider.usage.cost_usd:.4f})", file=sys.stderr)
-    return EXIT_OK
+    usage = decider.usage
+    code = EXIT_UNANSWERED if usage.failed else EXIT_OK
+    if emit:
+        emit({"type": "result", "text": found, "exit": code, **usage.model_dump()})
+    else:
+        print(found)
+    failures = f"; failed requests: {kinds(usage.errors)}" if usage.errors else ""
+    print(f"({usage.asks} asks, ${usage.cost_usd:.4f}{failures})", file=sys.stderr)
+    return code
+
+
+def kinds(counts: dict[str, int]) -> str:
+    """`2 timeout, 1 HTTP 503`: the commonest first."""
+    return ", ".join(f"{n} {kind}" for kind, n in sorted(counts.items(), key=lambda x: (-x[1], x[0])))
+
+
+def _emitter() -> Callable[[dict[str, Any]], None]:
+    def emit(event: dict[str, Any]) -> None:
+        print(json.dumps(event), flush=True)
+
+    return emit
+
+
+def _index_events(emit: Callable[[dict[str, Any]], None]) -> Callable[[int, int], None]:
+    def progress(done: int, total: int) -> None:
+        if done == total or done % max(1, total // INDEX_EVENTS) == 0:
+            emit({"type": "index", "done": done, "total": total})
+
+    return progress
+
+
+def _failed(emit: Callable[[dict[str, Any]], None] | None, message: str, code: int) -> int:
+    if emit:
+        emit({"type": "error", "text": message, "exit": code})
+    print(message, file=sys.stderr)
+    return code
+
+
+def skills_dir() -> Path:
+    """The folder holding the skill: in the installed package, or the checkout's `skills/` in a development install."""
+    here = Path(__file__).resolve().parent
+    return next(d for d in (here / "skills", here.parents[1] / "skills") if (d / NAME / "SKILL.md").is_file())
+
+
+def _skill(agents: list[str], everywhere: bool, yes: bool) -> int:
+    source = skills_dir()
+    npx = shutil.which("npx")
+    if npx is None:
+        print(
+            f"{NAME}: installing the skill needs npx (Node.js 22.20 or newer). Without it, copy {source / NAME} into "
+            "your agent's skills folder (.claude/skills/ for Claude Code, .agents/skills/ for Codex and pi).",
+            file=sys.stderr,
+        )
+        return EXIT_USAGE
+    command = [npx, "--yes", "--ignore-scripts", SKILLS_CLI, "add", str(source), "--skill", NAME, "--copy"]
+    for agent in agents:
+        command += ["--agent", agent]
+    if everywhere:
+        command.append("--global")
+    if yes:
+        command.append("--yes")
+    try:
+        return subprocess.run(command, check=False).returncode
+    except KeyboardInterrupt:
+        return 130
 
 
 if __name__ == "__main__":

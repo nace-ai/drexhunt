@@ -1,6 +1,6 @@
 [project]
 name = "drexbite"
-version = "0.2.0"
+version = "0.3.0"
 description = "Search a repository by asking a decision model about a tree of cards"
 readme = "README.md"
 license = "LicenseRef-Nace-AI-Open-RAIL-M"
@@ -46,6 +46,10 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/drexbite"]
+
+# The agent skill, which `drexbite skill` installs from the package: the copy that matches the command.
+[tool.hatch.build.targets.wheel.force-include]
+"skills" = "drexbite/skills"
 
 [dependency-groups]
 dev = [

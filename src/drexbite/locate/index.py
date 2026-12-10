@@ -31,6 +31,7 @@ import re
 import subprocess
 import sys
 import time
+from collections import Counter
 from collections.abc import Callable, Iterator
 from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wait
 from concurrent.futures.process import BrokenProcessPool
@@ -182,22 +183,85 @@ def _load(path: Path, home: Path) -> Index | None:
     return index if index.version == VERSION else None
 
 
-def walk(root: Path) -> Iterator[tuple[str, os.stat_result]]:
+#: Why `walk` and `inventory` leave a path out, as `drexbite files` counts them.
+SKIP_IGNORED = "git-ignored (a folder counts once)"
+SKIP_FOLDER = "in a folder no search reads (.git, node_modules, .venv, dist, ...)"
+SKIP_HIDDEN = "hidden (the name starts with a dot)"
+SKIP_EMPTY = "empty, or not a regular file"
+SKIP_BINARY = "binary (images, PDFs, archives, ...): no text to read"
+SKIP_LARGE = "over the size limit"
+
+
+def walk(root: Path, skipped: Counter[str] | None = None) -> Iterator[tuple[str, os.stat_result]]:
     """Every regular file under ``root`` the index may hold, as (relative posix path, stat), in a sorted walk's
     order. In a git work tree these are the files git sees, tracked or untracked but not ignored: what .gitignore
-    keeps out of git (build output, data, scratch, other checkouts) is neither indexed nor searched."""
-    listed = _git_files(root)
-    for rel in listed if listed else _walk_files(root):
+    keeps out of git (build output, data, scratch, other checkouts) is neither indexed nor searched. ``skipped``
+    counts what is left out, by reason (`SKIP_*`), but not what git ignores."""
+    skipped = Counter() if skipped is None else skipped
+    listed = _git_files(root, skipped)
+    for rel in listed if listed else _walk_files(root, skipped):
         if rel.rsplit("/", 1)[-1].startswith("."):
+            skipped[SKIP_HIDDEN] += 1
             continue
         try:
             stat = (root / rel).stat()
         except OSError:
+            skipped[SKIP_EMPTY] += 1
             continue
         # An empty file has nothing to index (placeholders by the hundred); a pipe or device is not a file to read.
         # How large a file may be is its processor's call (`_processor_for`).
         if S_ISREG(stat.st_mode) and stat.st_size > 0:
             yield rel, stat
+        else:
+            skipped[SKIP_EMPTY] += 1
+
+
+class Inventory(BaseModel):
+    """What an index of a root would hold, and what is left out: `inventory`."""
+
+    git: bool = Field(description="A git work tree: only the files git sees are walked.")
+    walked: int = Field(default=0, description="Files the walk found, which MAX_FILES bounds.")
+    files: list[tuple[str, int]] = Field(default_factory=list, description="The files indexed, with their bytes.")
+    skipped: dict[str, int] = Field(default_factory=dict, description="Paths left out, by reason (`SKIP_*`).")
+
+
+def inventory(root: Path, scope: str | None = None, processors: Processors = default_processors) -> Inventory:
+    """The files under ``root`` (within ``scope``) an index holds, as paths relative to ``root``, and what each filter
+    leaves out. Reads only the first bytes of a file with no known suffix, to tell text from binary; writes nothing and
+    sends nothing."""
+    root = root.resolve()
+    scope = scope.strip("/") if scope and scope.strip("/") not in ("", ".") else None
+    base = root / scope if scope else root
+    skipped: Counter[str] = Counter()
+    available = processors(root, root / PROJECT_DIR)
+    ignored = _git_ignored(base)
+    if ignored:
+        skipped[SKIP_IGNORED] = ignored
+    found = Inventory(git=ignored is not None)
+    for rel, stat in walk(base, skipped):
+        found.walked += 1
+        if _processor_for(base / rel, available, stat.st_size) is not None:
+            found.files.append((f"{scope}/{rel}" if scope else rel, stat.st_size))
+        elif _processor_for(base / rel, available) is not None:
+            skipped[SKIP_LARGE] += 1
+        else:
+            skipped[SKIP_BINARY] += 1
+    found.skipped = dict(skipped)
+    return found
+
+
+def _git_ignored(root: Path) -> int | None:
+    """How many paths git ignores under ``root``, a folder counted once; None outside a git work tree."""
+    try:
+        done = subprocess.run(
+            ["git", "ls-files", "-z", "--others", "--ignored", "--exclude-standard", "--directory"],
+            cwd=root,
+            capture_output=True,
+            timeout=GIT_TIMEOUT_S,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return sum(1 for p in done.stdout.split(b"\0") if p) if done.returncode == 0 else None
 
 
 def sample(root: Path, limit: int = SAMPLE_FILES) -> list[str]:
@@ -207,7 +271,7 @@ def sample(root: Path, limit: int = SAMPLE_FILES) -> list[str]:
     return [rel for rel, _ in itertools.islice(walk(root), limit)]
 
 
-def _git_files(root: Path) -> list[str] | None:
+def _git_files(root: Path, skipped: Counter[str]) -> list[str] | None:
     """What git lists under ``root`` (relative posix paths, in `_walk_files`' order, without SKIP_DIRS), or None
     outside a work tree. Empty when ``root`` itself is ignored, and the caller then walks it."""
     try:
@@ -223,17 +287,22 @@ def _git_files(root: Path) -> list[str] | None:
         return None
     skip = SKIP_DIRS | {PROJECT_DIR}
     rels = {os.fsdecode(p) for p in done.stdout.split(b"\0") if p}  # a conflicted file is listed once per stage
-    rels = [rel for rel in rels if not skip.intersection(rel.split("/")[:-1])]
+    kept = [rel for rel in rels if not skip.intersection(rel.split("/")[:-1])]
+    skipped[SKIP_FOLDER] += len(rels) - len(kept)
+    rels = kept
     # os.walk's order with sorted names: a folder's files, then each subfolder in turn.
     return sorted(rels, key=lambda rel: [(1, part) for part in rel.split("/")[:-1]] + [(0, rel.rsplit("/", 1)[-1])])
 
 
-def _walk_files(root: Path) -> Iterator[str]:
+def _walk_files(root: Path, skipped: Counter[str]) -> Iterator[str]:
     for folder, dirs, files in os.walk(root):
         if CACHE_TAG in files and folder != str(root):
+            skipped[SKIP_FOLDER] += 1  # a cache folder: counted once, as its files are not walked
             dirs[:] = []
             continue
-        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and d != PROJECT_DIR)
+        kept = sorted(d for d in dirs if d not in SKIP_DIRS and d != PROJECT_DIR)
+        skipped[SKIP_FOLDER] += len(dirs) - len(kept)
+        dirs[:] = kept
         for name in sorted(files):
             yield (Path(folder) / name).relative_to(root).as_posix()
 

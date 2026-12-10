@@ -108,30 +108,114 @@ System 1 can be any `/systemone` endpoint. By default it's the Nace console's `d
 Other commands:
 
 - `drexbite search "…" --scope src/billing` searches one folder or file.
+- `drexbite search "…" --jsonl` prints the walk as JSON lines as it goes, then the result, for a harness that draws
+  the search.
+- `drexbite files` shows what a search can send, without a key or a request (below).
 - `drexbite index` builds or refreshes the index ahead of time, and `drexbite index --clean` rebuilds it from
   nothing.
+- `drexbite skill` installs the agent skill (see [Give your agent teeth](#-give-your-agent-teeth)).
 
 The index lives in `.intern/` at the repository's root, where Intern keeps its own, so Intern and any other agent
 working in the same repository share one index.
+
+### Reading a ranking
+
+```text
+Places for: where is the invoice total computed
+1. pkg/billing.py  def invoice_total(lines) (1-3)  [0.91]
+   read pkg/billing.py offset=1 limit=18
+2. tests/test_billing.py  def test_invoice_total() (4-9)  [0.40, test]
+   read tests/test_billing.py offset=1 limit=20
+Files: pkg/billing.py 0.91, tests/test_billing.py 0.40
+AGENTS.md over these files, to read before changing them: AGENTS.md, pkg/AGENTS.md
+```
+
+- The number in brackets is System 1's estimate that the place holds what the question asks for.
+- A label after it says what the file is, by its path: `test`, `fixture`, `example`, `docs` or `config`. Source code
+  has no label.
+- The last line names the `AGENTS.md` files in the root and in the folders above the returned files.
+- When System 1 did not answer some asks (an HTTP error, a timeout, a lost connection), the ranking still prints and
+  ends with `Incomplete: System 1 did not answer 3 of 41 asks (2 timeout, 1 HTTP 503); …`, followed by the first
+  error. The cards in those asks went unjudged, so a place may be missing.
+
+Exit codes:
+
+| Code | Meaning |
+|---|---|
+| 0 | The search finished: places found, or nothing found and the output says so. A walk that stopped at its budgets still exits 0. |
+| 1 | System 1 did not answer some asks (the ranking says `Incomplete`), or answered none (no ranking; the error is on stderr). |
+| 2 | A usage or setup problem: no key, not a directory, too many files. |
+
+The cost goes to stderr as `(<asks> asks, $<cost>)`, followed by any failed requests by kind.
 
 ### What leaves your machine
 
 The index stays on your machine. A search sends the decision model the question, plus the cards and passages it
 judges along the way: folder and file summaries, names of classes and functions, and the text of the parts it
-opens. Every request names drexbite and its version in `X-Nace-Client` and `User-Agent`. Point `SYSTEM1_BASE_URL` at
-an endpoint you trust with your code.
+opens. Point `SYSTEM1_BASE_URL` at an endpoint you trust with your code.
+
+To see what a search can draw from before it runs, use `drexbite files`. It needs no key and sends nothing:
+
+```console
+$ drexbite files
+Files for: /home/me/drexbite (a git work tree: the files git sees)
+Indexed, what a search can judge: 38 files, 522.6 KiB. A search sends System 1 the question and, of these, only the cards it judges (folder and file summaries, names of classes and functions) and the text of the parts it opens. Nothing was sent to make this list.
+By folder:
+- (not in a subfolder) 5 files, 259.6 KiB
+- src/ 20 files, 215.2 KiB
+- pi/ 3 files, 20.2 KiB
+- tests/ 4 files, 20.1 KiB
+- skills/ 1 file, 4.5 KiB
+- .codex-plugin/ 1 file, 1.2 KiB
+- .claude-plugin/ 2 files, 1.0 KiB
+- .github/ 1 file, 534 bytes
+- .agents/ 1 file, 340 bytes
+Left out:
+- 7 git-ignored (a folder counts once)
+- 2 binary (images, PDFs, archives, ...): no text to read
+- 1 empty, or not a regular file
+- 1 hidden (the name starts with a dot)
+End files.
+```
+
+`--scope src` counts one folder, and `--list` lists every file indexed.
+
+Every request names drexbite and its version in `X-Nace-Client` and `User-Agent`. When drexbite runs under a coding
+agent, `X-Nace-Agent` also names that agent (from `AI_AGENT`, or the variable the agent sets, such as `CLAUDECODE` or
+`CODEX_THREAD_ID`).
 
 ## 🔌 Give your agent teeth
 
+Install the command first ([Feed it](#-feed-it)), with `SYSTEM1_API_KEY` set where the agent runs. Then give the
+agent the skill. The skill tells the agent when to search, to read the returned places before searching again, and
+what to do with an incomplete result.
+
+| Agent | Install | What it adds |
+|---|---|---|
+| pi | `pi install git:github.com/nace-ai/drexbite` | A `drexbite` tool that draws the walk under the call as it runs, plus the skill |
+| Claude Code | `claude plugin marketplace add nace-ai/drexbite`, then `claude plugin install drexbite@drexbite` | The skill; the agent runs `drexbite search` |
+| Codex | `codex plugin marketplace add nace-ai/drexbite`, then `codex plugin add drexbite@drexbite` | The skill; the agent runs `drexbite search` |
+| Any other agent with skills (OpenCode, Cursor, Gemini CLI, ...) | `drexbite skill` | The skill, through the [skills CLI](https://github.com/vercel-labs/skills) (needs Node.js 22.20+) |
+
+`drexbite skill` installs the skill that ships with the installed command, so the two always match. It asks which
+agents to install for. Pass `--agent claude-code` (repeatable) to choose them, `--global` to install for your user
+instead of this project, and `--yes` to skip the questions.
+
+One repository serves every agent: `skills/drexbite/SKILL.md` is the skill, `.claude-plugin/` and `.codex-plugin/`
+(with `.agents/plugins/`) are the Claude Code and Codex plugin manifests, and `package.json` with `pi/` is the pi
+package. Only pi gets its own code, because only pi lets a tool draw its own output. Claude Code and Codex show the
+command's text.
+
+### Over MCP
+
 `drexbite mcp` serves a `drexbite` tool over stdio, for the repository it starts in. The tool takes a `question` and an
-optional `scope`. For example, in Claude Code:
+optional `scope`. It needs the `mcp` extra (`drexbite[mcp]`). For example, in Claude Code:
 
 ```bash
 claude mcp add drexbite -e SYSTEM1_API_KEY=$SYSTEM1_API_KEY -- drexbite mcp
 ```
 
-pi, Codex, Cursor and any other MCP client add it the same way. An agent without MCP can run `drexbite search`
-instead.
+Codex, Cursor and any other MCP client add it the same way.
 
 ### As a library
 
@@ -157,6 +241,8 @@ The engine asks System 1 through `drexbite.decisions.Decider`, which has `name`,
 | `systemone.py` | A Decider for any `/systemone` endpoint |
 | `checks.py` | What a search is given, checked before any ask: a question, and a folder of code; where the repositories are |
 | `standalone.py`, `cli.py`, `mcp.py` | The command line and the MCP server |
+| `skills/drexbite/` | The agent skill |
+| `pi/` | The pi extension: the `drexbite` tool and how it draws the walk (`view.ts`) |
 
 Nothing in the package imports Intern, and a test checks this.
 
@@ -165,7 +251,10 @@ Nothing in the package imports Intern, and a test checks this.
 ```bash
 uv sync --all-extras
 uv run ruff check && uv run ruff format --check && uv run pyright && uv run pytest
+npm test    # the pi view
 ```
+
+To try the pi extension from a checkout, run `pi -e ./pi/index.ts` with `DREXBITE_BIN=.venv/bin/drexbite`.
 
 ## 📜 License
 

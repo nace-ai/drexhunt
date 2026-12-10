@@ -69,3 +69,32 @@ async def test_a_rate_limit_or_one_model_refusing_is_still_answered():
     decider = client([429, 403], sent, ["drex-latest", "fallback"])
     answered = await decider.ask("test", "invoice total\n\ncard", QUESTIONS)
     assert isinstance(answered["q"], NoulAnswer) and sent == ["drex-latest", "drex-latest", "fallback"]
+
+
+async def test_the_coding_agent_it_runs_under_is_named_for_drex_s_agent_column():
+    from drexbite.systemone import agent_of
+
+    assert agent_of({}) is None
+    assert agent_of({"CLAUDECODE": "1"}) == "claude" and agent_of({"CODEX_THREAD_ID": "t"}) == "codex"
+    assert agent_of({"AI_AGENT": "pi", "CLAUDECODE": "1"}) == "pi"  # pi sets AI_AGENT, which comes first
+    assert agent_of({"AI_AGENT": "claude-code 2.1/agent\n"}) == "claude-code2.1agent"
+    seen: list[httpx.Headers] = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        seen.append(request.headers)
+        body = json.loads(request.content)
+        return httpx.Response(200, json={"answers": answers(body["state"], body["questions"]), "usage": {}})
+
+    env = {"SYSTEM1_API_KEY": "key", "CODEX_SANDBOX": "seatbelt"}
+    decider = SystemOne.from_env(env, transport=httpx.MockTransport(handle))
+    await decider.ask("test", "invoice total\n\ncard", QUESTIONS)
+    await decider.aclose()
+    assert seen[0]["x-nace-agent"] == "codex" and seen[0]["x-nace-client"].startswith("drexbite/")
+
+
+async def test_a_failed_ask_says_how_it_failed():
+    sent: list[str] = []
+    decider = client([422], sent, ["drex-latest"])
+    with pytest.raises(Unavailable) as failed:
+        await decider.ask("test", "invoice total\n\ncard", QUESTIONS)
+    assert failed.value.kind == "HTTP 422" and decider.usage.errors == {"HTTP 422": 1}
