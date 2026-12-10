@@ -1,86 +1,278 @@
 <!doctype html>
 <!--
-  The README hero. Render both themes at 2x from the repository root:
-    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1280,560 \
-      --screenshot=docs/assets/hero-dark.png "file://$PWD/docs/assets/src/hero.html?theme=dark"
-  and the same with theme=light to docs/assets/hero-light.png.
-  Numbers are the README's Bite force table (SWE-bench Verified); change them together.
+  The README hero: the Nace header and a drexbite search, animated. record_hero.py renders it to
+  docs/assets/drexbite-hero-{dark,light}.gif. Open it in a browser to watch it loop (?theme=light for the light one).
+
+  The walk is scripted and its scores are illustrative. The six places it hands over, their line ranges and the 23 asks
+  are a real `drexbite search` for QUESTION on this repository (0.3.0); the README shows that run. The numbers in the
+  footer are the README's Bite force table. Change them together.
 -->
 <html>
 <head>
 <meta charset="utf-8">
 <style>
   :root {
-    --bg: #12120f; --grid: rgba(255, 255, 255, 0.035); --text: #eeede6; --muted: #a09f97; --faint: #6d6c65;
-    --accent: #2fe0b0; --bar: #3a3a34; --card: #181814; --line: #2b2b26; --chip: #1c1c18;
-    --logo: url(../nace-logo-white.svg);
+    --bg: #12120f; --grid: rgba(255, 255, 255, 0.035); --text: #eeede6; --muted: #a09f97; --faint: #5f5e58;
+    --accent: #2fe0b0; --accent-bg: rgba(47, 224, 176, 0.08); --card: #191915; --line: #2d2d28; --edge: #34342e;
+    --chip: #1c1c18; --logo: url(../nace-logo-white.svg);
   }
   .light {
-    --bg: #faf9f5; --grid: rgba(0, 0, 0, 0.045); --text: #151512; --muted: #57564f; --faint: #8b8a82;
-    --accent: #0c9c78; --bar: #dcdad1; --card: #ffffff; --line: #e2e0d7; --chip: #f3f2ec;
-    --logo: url(../nace-logo-black.svg);
+    --bg: #faf9f5; --grid: rgba(0, 0, 0, 0.045); --text: #151512; --muted: #5a5952; --faint: #b4b2a9;
+    --accent: #0c9c78; --accent-bg: rgba(12, 156, 120, 0.07); --card: #ffffff; --line: #e0ded5; --edge: #d3d1c7;
+    --chip: #f3f2ec; --logo: url(../nace-logo-black.svg);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 1280px; height: 560px; overflow: hidden; }
+  html, body { width: 1200px; height: 780px; overflow: hidden; }
   body {
-    background: var(--bg);
+    background: var(--bg); color: var(--text); position: relative;
     background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-    background-size: 64px 64px; background-position: -1px -1px;
-    color: var(--text); font-family: -apple-system, Inter, "Helvetica Neue", sans-serif;
-    display: flex; align-items: center; gap: 64px; padding: 0 72px;
+    background-size: 60px 60px; background-position: -1px -1px;
+    font-family: -apple-system, "Helvetica Neue", sans-serif;
   }
   .mono { font-family: "SF Mono", ui-monospace, Menlo, monospace; }
-  .left { flex: 1 1 0; }
-  .brand { display: flex; align-items: center; gap: 14px; font-size: 17px; letter-spacing: 0.18em; color: var(--muted); }
-  .cube { width: 40px; height: 42px; background: var(--logo) center / contain no-repeat; }
-  h1 { font-family: ui-serif, "New York", Georgia, serif; font-weight: 400; font-size: 112px; line-height: 1; letter-spacing: -0.02em; margin: 26px 0 22px; }
-  .tag { text-wrap: balance; font-size: 28px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; }
-  .sub { text-wrap: pretty; font-size: 21px; line-height: 1.5; color: var(--muted); margin-top: 14px; }
-  .chips { display: flex; gap: 10px; margin-top: 30px; }
-  .chip { font-size: 16px; padding: 9px 14px; border: 1px solid var(--line); background: var(--chip); border-radius: 4px; color: var(--text); }
-  .card { width: 476px; flex: none; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 28px 30px 24px; }
-  .eyebrow { font-size: 14px; letter-spacing: 0.14em; color: var(--accent); }
-  .metric { font-size: 17px; font-weight: 600; margin: 22px 0 12px; }
-  .row { display: grid; grid-template-columns: 92px 1fr 46px; align-items: center; gap: 12px; height: 30px; font-size: 16px; }
-  .row .name { color: var(--muted); }
-  .row .val { text-align: right; color: var(--muted); }
-  .track { height: 12px; }
-  .fill { height: 100%; border-radius: 2px; background: var(--bar); }
-  .row.us .name, .row.us .val { color: var(--text); font-weight: 600; }
-  .row.us .fill { background: var(--accent); }
-  .foot { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 16px; font-size: 16px; color: var(--muted); }
-  .foot .eyebrow { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+  .abs { position: absolute; }
+
+  .brand { left: 56px; top: 40px; display: flex; align-items: center; gap: 12px; font-size: 15px; letter-spacing: 0.18em; color: var(--muted); }
+  .cube { width: 32px; height: 34px; background: var(--logo) center / contain no-repeat; }
+  h1 { left: 52px; top: 84px; font-family: ui-serif, "New York", Georgia, serif; font-weight: 400; font-size: 84px; line-height: 1; letter-spacing: -0.02em; }
+  .tag { left: 56px; top: 186px; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .sub { left: 700px; top: 92px; width: 444px; font-size: 18px; line-height: 1.5; color: var(--muted); }
+  .chips { left: 700px; top: 186px; display: flex; gap: 8px; }
+  .chip { font-size: 13px; padding: 6px 10px; border: 1px solid var(--line); background: var(--chip); border-radius: 4px; }
+
+  .ask { left: 56px; top: 236px; width: 1088px; height: 46px; border: 1px solid var(--line); background: var(--card); border-radius: 8px;
+         display: flex; align-items: center; gap: 18px; padding: 0 18px; }
+  .ask .label { font-size: 11px; letter-spacing: 0.14em; color: var(--muted); }
+  .ask .q { font-size: 17px; white-space: pre; }
+  .caret { display: inline-block; width: 2px; height: 19px; background: var(--accent); vertical-align: -3px; margin-left: 1px; }
+
+  svg.edges { left: 0; top: 0; }
+  .card { position: absolute; border: 1px solid var(--edge); background: var(--card); border-radius: 6px; padding: 6px 10px 9px;
+          transform: translate(-50%, 0); overflow: hidden; }
+  .card .n { font-size: 14px; white-space: nowrap; }
+  .card .d { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; }
+  .card .bar { position: absolute; left: 10px; right: 10px; bottom: 4px; height: 2px; background: var(--line); border-radius: 1px; }
+  .card .fill { height: 100%; width: 0; background: var(--muted); border-radius: 1px; }
+  .card.checking { border-style: dashed; border-color: var(--accent); }
+  .card.kept { border-color: var(--accent); background: var(--accent-bg); }
+  .card.kept .fill { background: var(--accent); }
+  .card.closed { border-style: dashed; }
+  .card .shut { font-size: 10px; color: var(--muted); margin-left: 6px; }
+  .bitten { -webkit-mask-composite: source-in; mask-composite: intersect; }
+
+  .jaw { position: absolute; width: 30px; height: 26px; transform: translate(-50%, -50%); pointer-events: none; }
+  .jaw path { fill: var(--accent); }
+
+  .tray { left: 56px; top: 632px; width: 1088px; height: 92px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent-bg); }
+  .tray .head { position: absolute; left: 16px; top: 10px; font-size: 13px; font-weight: 600; }
+  .tray .count { position: absolute; right: 16px; top: 11px; font-size: 12px; color: var(--muted); }
+  .bite { position: absolute; width: 168px; height: 42px; border: 1px solid var(--accent); background: var(--card); border-radius: 6px;
+          padding: 5px 10px 0 26px; transform-origin: 0 0; }
+  .bite::before { content: ""; position: absolute; left: 10px; top: 10px; width: 8px; height: 8px; border-radius: 2px; background: var(--accent); }
+  .bite .f { font-size: 12px; font-weight: 600; }
+  .bite .r { font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+  .foot { top: 742px; font-size: 12px; color: var(--muted); }
   .foot b { color: var(--text); font-weight: 600; }
 </style>
 </head>
 <body>
-  <div class="left">
-    <div class="brand mono"><div class="cube"></div>NACE.AI</div>
-    <h1>Drexbite</h1>
-    <div class="tag">Drexbite your code so your agent doesn't have to.</div>
-    <div class="sub">Ask in words where something happens in a repository, and get back the few places that answer, each with the lines to read.</div>
-    <div class="chips mono"><span class="chip">CLI</span><span class="chip">MCP server</span><span class="chip">pi</span><span class="chip">Claude Code</span><span class="chip">Codex</span></div>
-  </div>
-  <div class="card" id="card">
-    <div class="eyebrow mono">SWE-BENCH VERIFIED · 100 ISSUES</div>
-  </div>
+  <div class="abs brand mono"><div class="cube"></div>NACE.AI</div>
+  <h1 class="abs" id="title">Drexbite</h1>
+  <div class="abs tag">Drexbite your code so your agent doesn't have to.</div>
+  <div class="abs sub">Ask in words where something happens in a repository, and get back the few places that answer, each with the lines to read.</div>
+  <div class="abs chips mono"><span class="chip">CLI</span><span class="chip">MCP server</span><span class="chip">pi</span><span class="chip">Claude Code</span><span class="chip">Codex</span></div>
+
+  <div class="abs ask"><span class="label mono">QUESTION</span><span class="q" id="q"></span></div>
+  <svg class="abs edges" id="edges" width="1200" height="780"></svg>
+  <div id="cards"></div>
+  <div class="abs tray" id="tray"><div class="head">Handed to the agent</div><div class="count mono" id="count">23 asks · 6 line ranges · the rest of the repository stays unopened</div></div>
+  <div id="bites"></div>
+  <div id="jaws"></div>
+
+  <div class="abs foot mono" style="left:56px">Scripted walk · the places it hands over are the ones a real drexbite search returned</div>
+  <div class="abs foot mono" style="right:56px">SWE-bench Verified: right file first <b>0.86</b> · <b>$0.006</b> a search</div>
 <script>
-  if (new URLSearchParams(location.search).get("theme") === "light") document.body.classList.add("light");
-  const metrics = [
-    ["Right file first", [["drexbite", 0.86], ["jevgrep", 0.80], ["Semble", 0.37]]],
-    ["Right function first", [["drexbite", 0.63], ["jevgrep", 0.35], ["Semble", 0.12]]],
-  ];
-  const card = document.getElementById("card");
-  for (const [title, rows] of metrics) {
-    card.insertAdjacentHTML("beforeend", `<div class="metric">${title}</div>`);
-    for (const [name, v] of rows) {
-      card.insertAdjacentHTML("beforeend",
-        `<div class="row mono ${name === "drexbite" ? "us" : ""}"><span class="name">${name}</span>` +
-        `<span class="track"><div class="fill" style="width:${v * 100}%"></div></span><span class="val">${v.toFixed(2)}</span></div>`);
+const QUESTION = "Where does a search decide which branches to keep and which to close unopened?";
+// Rows: y of each level; a node: id, name, detail, level, x, parent, kept, score (illustrative).
+const ROWS = [306, 370, 440, 510, 576];
+const NODES = [
+  ["repo", "repository · 41 files", "", 0, 600, null, true, 1],
+  ["locate", "drexbite/locate/", "12 files", 1, 360, "repo", true, 0.86],
+  ["pkg", "drexbite/*.py", "8 files", 1, 690, "repo", true, 0.58],
+  ["tests", "tests/", "6 files", 1, 890, "repo", false, 0.14],
+  ["pi", "pi/", "3 files", 1, 1040, "repo", false, 0.05],
+  ["index", "Index", "5 files", 2, 112, "locate", false, 0.18],
+  ["walk", "Walk", "4 files", 2, 290, "locate", true, 0.91],
+  ["treeg", "Tree", "2 files", 2, 590, "locate", true, 0.62],
+  ["entry", "Search, CLI, MCP", "3 files", 2, 880, "pkg", true, 0.47],
+  ["sys1", "System 1", "4 files", 2, 1062, "pkg", false, 0.09],
+  ["report", "report.py", "", 3, 120, "walk", false, 0.21],
+  ["search", "search.py", "class Cascade", 3, 290, "walk", true, 0.94],
+  ["questions", "questions.py", "", 3, 450, "walk", false, 0.16],
+  ["tree", "tree.py", "class Node", 3, 610, "treeg", true, 0.55],
+  ["cards", "cards.py", "", 3, 760, "treeg", false, 0.11],
+  ["standalone", "standalone.py", "def search_code", 3, 920, "entry", true, 0.41],
+  ["cli", "cli.py", "", 3, 1070, "entry", false, 0.12],
+  ["survivors", "survivors", "", 4, 104, "search", true, 0.92],
+  ["open_node", "open_node", "", 4, 236, "search", true, 0.71],
+  ["descend", "descend", "", 4, 368, "search", true, 0.66],
+  ["chunks", "chunks", "", 4, 500, "search", true, 0.48],
+  ["build", "build", "", 4, 632, "tree", true, 0.52],
+  ["Node", "Node", "", 4, 764, "tree", false, 0.15],
+  ["search_code", "search_code", "", 4, 912, "standalone", true, 0.44],
+  ["files_text", "files_text", "", 4, 1052, "standalone", false, 0.08],
+].map(([id, name, detail, level, x, parent, kept, score]) => ({id, name, detail, level, x, parent, kept, score}));
+// When each level appears and when System 1's answers for it come back (s).
+const APPEAR = [2.3, 2.75, 3.75, 4.75, 5.75];
+const DECIDE = [2.45, 3.45, 4.45, 5.45, 6.45];
+const BITES = [
+  ["survivors", "search.py · 187–194", "survivors"],
+  ["open_node", "search.py · 366–379", "Cascade.open_node"],
+  ["descend", "search.py · 393–463", "Cascade.descend"],
+  ["chunks", "search.py · 605–637", "Cascade.chunks"],
+  ["build", "tree.py · 316–485", "build"],
+  ["search_code", "standalone.py · 58–86", "search_code"],
+];
+const TITLE_BITE = 0.55;  // when the jaw bites the wordmark
+const END = 13.5;         // one loop (s)
+
+const clamp = (v) => Math.max(0, Math.min(1, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+const ns = "http://www.w3.org/2000/svg";
+
+if (new URLSearchParams(location.search).get("theme") === "light") document.body.classList.add("light");
+const byId = Object.fromEntries(NODES.map((n) => [n.id, n]));
+const cardsEl = document.getElementById("cards"), edgesEl = document.getElementById("edges"), jawsEl = document.getElementById("jaws");
+
+function jaw(size) {
+  // Two rows of teeth that close on each other.
+  const el = document.createElement("div");
+  el.className = "jaw";
+  el.style.width = size + "px"; el.style.height = size * 0.9 + "px";
+  el.innerHTML = `<svg viewBox="0 0 30 27" width="100%" height="100%">
+    <path class="up" d="M2 1h26a1 1 0 0 1 1 1v4l-3.5 6-3.5-6-3.5 6-3.5-6-3.5 6-3.5-6-3.5 6L1 6V2a1 1 0 0 1 1-1z"/>
+    <path class="lo" d="M2 26h26a1 1 0 0 0 1-1v-4l-3.5-6-3.5 6-3.5-6-3.5 6-3.5-6-3.5 6-3.5-6-3.5 6L1 21v4a1 1 0 0 0 1 1z"/></svg>`;
+  jawsEl.appendChild(el);
+  return el;
+}
+
+for (const n of NODES) {
+  const el = document.createElement("div");
+  el.className = "card" + (n.level === 4 ? " mono" : "");
+  el.style.left = n.x + "px"; el.style.top = ROWS[n.level] + "px";
+  const nameCls = n.level >= 3 || n.level === 1 || n.level === 0 ? "n mono" : "n";
+  el.innerHTML = `<div class="${nameCls}">${n.name}<span class="shut"></span></div>` + (n.detail ? `<div class="d">${n.detail}</div>` : "") +
+    `<div class="bar"><div class="fill"></div></div>`;
+  if (n.level === 4) el.querySelector(".n").style.fontSize = "13px";
+  cardsEl.appendChild(el);
+  n.el = el; n.fill = el.querySelector(".fill"); n.shut = el.querySelector(".shut");
+  if (n.kept) n.jaw = jaw(26);
+}
+// Measure the cards, then draw an edge from each parent's bottom to the child's top.
+for (const n of NODES) {
+  const r = n.el.getBoundingClientRect();
+  n.top = r.top; n.bottom = r.bottom; n.cx = r.left + r.width / 2; n.right = r.right; n.w = r.width;
+  if (!n.parent) continue;
+  const p = byId[n.parent], mid = (p.bottom + n.top) / 2;
+  const d = `M${p.cx} ${p.bottom} V${mid} H${n.cx} V${n.top}`;
+  const base = document.createElementNS(ns, "path");
+  base.setAttribute("d", d); base.setAttribute("fill", "none"); base.setAttribute("stroke", "var(--edge)"); base.setAttribute("stroke-width", "1.2");
+  const lit = document.createElementNS(ns, "path");
+  lit.setAttribute("d", d); lit.setAttribute("fill", "none"); lit.setAttribute("stroke", "var(--accent)"); lit.setAttribute("stroke-width", "2");
+  lit.setAttribute("pathLength", "1"); lit.setAttribute("stroke-dasharray", "1 1");
+  edgesEl.append(base, lit);
+  n.base = base; n.lit = lit;
+}
+
+// The wordmark's bite: a mask cut at the top right of its last letter.
+const title = document.getElementById("title");
+const tr = title.getBoundingClientRect();
+const titleJaw = jaw(44);
+const TB = { x: tr.width - 4, y: 28 };  // in the h1's box
+titleJaw.style.left = tr.left + TB.x + "px"; titleJaw.style.top = tr.top + TB.y + "px";
+
+function biteMask(el, r, x, y) {
+  // Three overlapping circles, like teeth marks, cut out of el's box at (x, y).
+  if (r <= 0) { el.style.maskImage = el.style.webkitMaskImage = ""; el.classList.remove("bitten"); return; }
+  const c = (dx, dy, k) => `radial-gradient(circle ${r * k}px at ${x + dx}px ${y + dy}px, transparent 98%, #000 100%)`;
+  const m = [c(-r * 0.9, -r * 0.25, 0.8), c(0, 0, 1), c(r * 0.55, r * 0.85, 0.8)].join(",");
+  el.style.maskImage = el.style.webkitMaskImage = m;
+  el.classList.add("bitten");
+}
+
+function setJaw(el, t, at) {
+  // Opens above the spot, closes at `at`, then fades.
+  const vis = seg(t, at - 0.22, at - 0.12) * (1 - seg(t, at + 0.12, at + 0.3));
+  const open = 1 - ease(seg(t, at - 0.16, at));
+  el.style.opacity = vis;
+  el.querySelector(".up").setAttribute("transform", `translate(0 ${-6 * open})`);
+  el.querySelector(".lo").setAttribute("transform", `translate(0 ${6 * open})`);
+}
+
+const bitesEl = document.getElementById("bites");
+const tray = document.getElementById("tray"), count = document.getElementById("count");
+const bites = BITES.map(([id, file, range], i) => {
+  const el = document.createElement("div");
+  el.className = "bite";
+  el.innerHTML = `<div class="f">${file}</div><div class="r">${range}</div>`;
+  bitesEl.appendChild(el);
+  return { el, node: byId[id], x: 72 + i * 178, y: 670, at: 7.0 + i * 0.2 };
+});
+
+function render(t) {
+  // The loop's last half second fades the walk out, so it starts again from an empty tree.
+  const out = 1 - seg(t, END - 0.5, END);
+  // The question, typed.
+  const typed = Math.floor(QUESTION.length * seg(t, 0.9, 2.1));
+  const caret = t > 0.8 && t < 2.3 && (t < 2.1 || Math.floor(t * 4) % 2 === 0);
+  const q = document.getElementById("q");
+  q.innerHTML = QUESTION.slice(0, typed) + (caret ? '<span class="caret"></span>' : "");
+  q.style.opacity = out;
+  edgesEl.style.opacity = out;
+
+  setJaw(titleJaw, t, TITLE_BITE);
+  biteMask(title, 12 * ease(seg(t, TITLE_BITE - 0.02, TITLE_BITE + 0.1)) * out, TB.x, TB.y);
+
+  for (const n of NODES) {
+    const a = ease(seg(t, APPEAR[n.level], APPEAR[n.level] + 0.3)), at = DECIDE[n.level];
+    const decided = t >= at, dim = n.kept ? 0 : seg(t, at, at + 0.3);
+    n.el.style.opacity = a * (1 - 0.6 * dim) * out;
+    n.el.style.transform = `translate(-50%, ${(1 - a) * 8}px)`;
+    n.el.classList.toggle("checking", a > 0 && !decided);
+    n.el.classList.toggle("kept", decided && n.kept);
+    n.el.classList.toggle("closed", decided && !n.kept);
+    n.shut.textContent = decided && !n.kept ? "closed" : "";
+    n.fill.style.width = n.score * ease(seg(t, APPEAR[n.level] + 0.15, at)) * 100 + "%";
+    if (n.base) {
+      n.base.style.opacity = a * (n.kept || !decided ? 1 : 0.55);
+      n.base.setAttribute("stroke-dasharray", decided && !n.kept ? "3 4" : "none");
+      n.lit.setAttribute("stroke-dashoffset", n.kept ? 1 - ease(seg(t, at - 0.3, at)) : 1);
+    }
+    if (n.jaw) {
+      n.jaw.style.left = n.right - 4 + "px"; n.jaw.style.top = n.top + 3 + "px";
+      setJaw(n.jaw, t, at + 0.12);
+      biteMask(n.el, 8 * ease(seg(t, at + 0.1, at + 0.2)), n.w - 4, 3);
     }
   }
-  card.insertAdjacentHTML("beforeend",
-    `<div class="foot mono"><div class="eyebrow">MODEL COST A SEARCH</div><b>drexbite $0.006</b> · jevgrep $0.09</div>`);
+
+  const ta = ease(seg(t, 6.7, 7.0));
+  tray.style.opacity = ta * out; tray.style.transform = `translateY(${(1 - ta) * 8}px)`;
+  count.style.opacity = seg(t, 8.4, 8.8);
+  for (const b of bites) {
+    const p = ease(seg(t, b.at, b.at + 0.85));
+    const sx = b.node.right - 24, sy = b.node.top - 4;
+    b.el.style.opacity = seg(t, b.at, b.at + 0.08) * out;
+    b.el.style.left = sx + (b.x - sx) * p + "px";
+    b.el.style.top = sy + (b.y - sy) * p + "px";
+    b.el.style.transform = `scale(${0.4 + 0.6 * p})`;
+  }
+}
+window.render = render; window.END = END;
+const still = new URLSearchParams(location.search).get("t");
+if (still !== null) render(parseFloat(still));
+else { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % END); requestAnimationFrame(loop); })(); }
 </script>
 </body>
 </html>
