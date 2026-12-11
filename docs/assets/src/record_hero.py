@@ -23,16 +23,17 @@ CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacO
 WIDTH, HEIGHT = 1200, 780
 SCALE = 4 / 3  # the GIF is 1600 px wide, sharp at the README's width on a dense screen
 FPS = 20
-POSTER = 4.0  # the GIF starts this many seconds before the loop's end: the finished search, the frame shown when
-# motion is reduced
 
 
-def frames(page, end: float) -> list[tuple[Image.Image, int]]:
-    """Each distinct frame with how long it shows, in hundredths of a second, from the poster round the loop."""
+def frames(page, end: float, poster: float) -> list[tuple[Image.Image, int]]:
+    """Each distinct frame with how long it shows, in hundredths of a second.
+
+    The GIF starts `poster` seconds before the loop's end, on the finished search: the frame shown when motion is reduced.
+    """
     out: list[tuple[Image.Image, int]] = []
     step = 100 // FPS
     for i in range(int(end * FPS)):
-        page.evaluate(f"render({(end - POSTER + i / FPS) % end})")
+        page.evaluate(f"render({(end - poster + i / FPS) % end})")
         image = Image.open(io.BytesIO(page.screenshot())).convert("RGB")
         if out and ImageChops.difference(image, out[-1][0]).getbbox() is None:
             out[-1] = (out[-1][0], out[-1][1] + step)
@@ -48,7 +49,7 @@ def main() -> None:
             page = browser.new_page(viewport={"width": WIDTH, "height": HEIGHT}, device_scale_factor=SCALE)
             page.goto(f"{(HERE / 'hero.html').as_uri()}?theme={theme}&t=0")
             page.wait_for_timeout(300)
-            shots = frames(page, page.evaluate("window.END"))
+            shots = frames(page, page.evaluate("window.END"), page.evaluate("window.POSTER"))
             page.close()
             out = ASSETS / f"drexbite-hero-{theme}.gif"
             with tempfile.TemporaryDirectory() as tmp:
