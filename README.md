@@ -1,18 +1,14 @@
-# Drexbite 🦖
+<a href="https://nace.ai"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/drexbite-hero-dark.gif">
+  <img src="docs/assets/drexbite-hero-light.gif" alt="Drexbite, by Nace.AI: drexbite your code so your agent doesn't have to. Drex, a pixel T-rex, sits by the Drexbite wordmark while drexbite searches its own repository for where a search decides which branches to keep and which to close unopened. The search walks from the repository to folders, groups, files and functions. Along each level Drex hops over the branches that were kept, which stay whole, and devours the ones that were closed, a bite at a time. It hands the agent six line ranges: survivors, Cascade.open_node, Cascade.descend and Cascade.chunks in search.py, build in tree.py and search_code in standalone.py, after 23 asks. The walk is scripted; the places are the ones a real search returned. On SWE-bench Verified, drexbite puts the right file first for 0.86 of issues, at $0.006 a search.">
+</picture></a>
 
-**Drexbite your code so your agent doesn't have to.**
+[How it bites](#-how-it-bites) · [Bite force](#-bite-force) · [Quick start](#-feed-it) ·
+[Give your agent teeth](#-give-your-agent-teeth) · [Support](#-support)
 
 Ask an agent where something happens in a repository, and it usually starts with `grep`. That can return hundreds of
 hits, so it opens a dozen files and spends tens of thousands of tokens on code it didn't need. drexbite skips that:
 ask it in words, and it returns the few places that answer, each with the exact lines to read.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/drexbite-search-dark.gif">
-  <img src="docs/assets/drexbite-search-light.gif" alt="drexbite searches its own repository for where a search decides which branches to keep and which to close unopened. It walks from the repository to folders, groups, files and functions; the branches that don't hold the answer close without being opened. It hands the agent five line ranges: survivors, Cascade.open_node and Cascade.descend in search.py, and build and Node in tree.py.">
-</picture>
-
-_drexbite searching its own source. The animation and its scores are scripted, but the five places it hands over are
-the ones a real `drexbite search` returned for this question._
 
 ## 🦷 How it bites
 
@@ -30,15 +26,18 @@ else stays closed. At the bottom, drexbite ranks the places it found and gives e
 - **It doesn't bite what it can't chew.** A command (`git log -5`), a path (`src/app.py`) or a folder of PDFs is
   refused with a hint, before any model is asked.
 
-Here is the real run behind the animation, on this repository (29 files, 23 asks):
+Here is the real run behind the animation at the top, on this repository (41 files, 23 asks). The animation's walk
+and scores are scripted; the places it hands over are these:
 
 ```console
 $ drexbite search "Where does a search decide which branches to keep and which to close unopened?"
 Places for: Where does a search decide which branches to keep and which to close unopened?
-1. src/drexbite/locate/search.py  def survivors(scored: list[tuple[str, float]], gap: float, keep_max: int) -> list[tuple[str, float]] (171-178); 7 more here: async def Cascade.open_node(self, node: Node, within: set[str]) -> list[tuple[Node, float]] (334-347), async def Cascade.descend(self, within: set[str], hits: list[Hit] | None=None) -> None (361-431), class Cascade (188-681)  [0.91]
-   read src/drexbite/locate/search.py offset=156 limit=38
-2. src/drexbite/locate/tree.py  def build(paths: list[str], adj: Affinity) -> dict[str, Node] (316-485); 1 more here: class Node(BaseModel) (78-87)  [0.30]
+1. src/drexbite/locate/search.py  def survivors(scored: list[tuple[str, float]], gap: float, keep_max: int) -> list[tuple[str, float]] (187-194); 5 more here: async def Cascade.open_node(self, node: Node, within: set[str]) -> list[tuple[Node, float]] (366-379), async def Cascade.descend(self, within: set[str], hits: list[Hit] | None=None) -> None (393-463), async def Cascade.chunks(self, within: set[str], scope: str | None) -> tuple[list[tuple[str, Chunk, float]], dict[tuple[str, str], float], list[tuple[str, Chunk, float]]] (605-637)  [0.92]
+   read src/drexbite/locate/search.py offset=172 limit=38
+2. src/drexbite/locate/tree.py  def build(paths: list[str], adj: Affinity) -> dict[str, Node] (316-485)  [0.28]
    read src/drexbite/locate/tree.py offset=301 limit=200
+3. src/drexbite/standalone.py  async def search_code(question: str, root: Path, decider: Decider, *, scope: str | None=None, quiet: bool=False, trace: TraceSink | None=None, progress: wi.ProgressFn | None=None) -> str (58-86)  [0.23]
+   read src/drexbite/standalone.py offset=43 limit=59
 ```
 
 ## 📊 Bite force
@@ -94,9 +93,23 @@ and 2.7M on CodeScaleBench, as OpenRouter billed them. Semble, BM25 and grep run
 
 ## 🍖 Feed it
 
+The quick start, in three steps.
+
+**1. Get a Nace API key.** Sign in at [console.nace.ai/dashboard](https://console.nace.ai/dashboard), open
+**API Keys** and click **Create key**. The key is shown once, so copy it then. Signing in creates your account,
+and a new account gets $5 of signup balance, as the [Quickstart](https://console.nace.ai/docs/drex/quickstart)
+explains.
+
+**2. Install drexbite and give it the key:**
+
 ```bash
 uv tool install "drexbite[mcp] @ git+https://github.com/nace-ai/drexbite"
-export SYSTEM1_API_KEY=...           # a key for the Nace console, or DREX_API_KEY
+export SYSTEM1_API_KEY="nace_sk_..."   # the key from step 1; DREX_API_KEY also works
+```
+
+**3. Ask, from inside a repository:**
+
+```bash
 drexbite search "where are failed tool calls retried"
 ```
 
@@ -232,20 +245,6 @@ print(asyncio.run(search_code("where is the invoice total computed", Path("."), 
 The engine asks System 1 through `drexbite.decisions.Decider`, which has `name`, `max_state_tokens`, `usage` and
 `ask(purpose, state, questions)`. Pass your own Decider to use another client.
 
-## 🦴 Inside the jaw
-
-| Module | What it is |
-|---|---|
-| `locate/` | The engine: the index (`index`, `cards`, `grouping`, `tree`, `symbols`, `processors`, `lexical`), the walk (`search`), the questions it asks (`questions`) and how a ranking reads (`report`) |
-| `decisions.py` | The `/systemone` questions and answers, and the `Decider` protocol |
-| `systemone.py` | A Decider for any `/systemone` endpoint |
-| `checks.py` | What a search is given, checked before any ask: a question, and a folder of code; where the repositories are |
-| `standalone.py`, `cli.py`, `mcp.py` | The command line and the MCP server |
-| `skills/drexbite/` | The agent skill |
-| `pi/` | The pi extension: the `drexbite` tool and how it draws the walk (`view.ts`) |
-
-Nothing in the package imports Intern, and a test checks this.
-
 ## 🛠️ Development
 
 ```bash
@@ -255,6 +254,10 @@ npm test    # the pi view
 ```
 
 To try the pi extension from a checkout, run `pi -e ./pi/index.ts` with `DREXBITE_BIN=.venv/bin/drexbite`.
+
+## 💬 Support
+
+For questions or support, reach out in the Nace Discord: https://discord.com/invite/nace-ai
 
 ## 📜 License
 
