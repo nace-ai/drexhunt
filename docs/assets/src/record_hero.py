@@ -28,7 +28,8 @@ FPS = 20
 def frames(page, end: float, poster: float) -> list[tuple[Image.Image, int]]:
     """Each distinct frame with how long it shows, in hundredths of a second.
 
-    The GIF starts `poster` seconds before the loop's end, on the finished search: the frame shown when motion is reduced.
+    The GIF starts `poster` seconds before the loop's end, on the finished search: the frame shown when motion is
+    reduced.
     """
     out: list[tuple[Image.Image, int]] = []
     step = 100 // FPS
