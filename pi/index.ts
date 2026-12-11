@@ -30,7 +30,10 @@ export default function (pi: ExtensionAPI) {
 				description: "What to find, as a question in words: 'Where are failed tool calls retried?'",
 			}),
 			scope: Type.Optional(
-				Type.String({ description: "Only under this folder or file, relative to the working directory." }),
+				Type.String({
+					description:
+						"Only under this folder or file, relative to the working directory (a repository below it is searched on its own).",
+				}),
 			),
 		}),
 

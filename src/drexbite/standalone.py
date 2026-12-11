@@ -15,7 +15,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from drexbite.checks import mostly_documents, not_a_question
+from drexbite.checks import mostly_documents, not_a_question, work_tree
 from drexbite.conventions import PROJECT_DIR
 from drexbite.decisions import Decider
 from drexbite.locate import index as wi
@@ -68,7 +68,8 @@ async def search_code(
     """Where in the repository at ``root`` a question's subject is defined or would be changed, ranked; what to do
     instead, with no System 1 ask, for a question that is a command or a path (`checks.not_a_question`) or a folder
     of documents (`checks.mostly_documents`). ``trace`` gets the search as it runs (`locate/trace.py`), ``progress``
-    the index's build."""
+    the index's build. A ``scope`` in a git repository below ``root`` searches that repository with its own index, its
+    paths still as seen from ``root``."""
     from drexbite.locate.search import search
 
     root = await asyncio.to_thread(root.resolve)
@@ -80,10 +81,14 @@ async def search_code(
             f"Not searched: {scope or root.name} holds mostly documents (PDFs, Word, spreadsheets, Parquet), which "
             "drexbite cannot read; it searches code and text only."
         )
-    index = await asyncio.to_thread(fresh_index, root, quiet=quiet, progress=progress)
+    searched, within = root, scope
+    if scope and (top := await asyncio.to_thread(work_tree, where)) and top != root and top.is_relative_to(root):
+        inside = where.resolve().relative_to(top)
+        searched, within = top, inside.as_posix() if inside.parts else None
+    index = await asyncio.to_thread(fresh_index, searched, quiet=quiet, progress=progress)
     asked = decider.usage.asks
-    result = await search(index, root, question, decider, CODE, scope=scope, trace=trace, lexical=True)
-    return report(question, scope, result, index, root, root, decider.usage.asks - asked, INLINE, 0, code=True)
+    result = await search(index, searched, question, decider, CODE, scope=within, trace=trace, lexical=True)
+    return report(question, scope, result, index, searched, root, decider.usage.asks - asked, INLINE, 0, code=True)
 
 
 #: The folders `files_text` totals, largest first.

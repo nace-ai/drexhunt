@@ -52,7 +52,10 @@ def _parser() -> argparse.ArgumentParser:
     search = commands.add_parser("search", help=what, description=f"Find {what}, ranked.")
     search.add_argument("question")
     search.add_argument("--root", type=Path, default=Path.cwd(), help="The repository searched (default: cwd).")
-    search.add_argument("--scope", help="Only under this folder or file, relative to the root.")
+    search.add_argument(
+        "--scope",
+        help="Only under this folder or file, relative to the root (a repository below it is searched on its own).",
+    )
     search.add_argument("--jsonl", action="store_true", help="JSON lines on stdout: the walk as it goes, the result.")
     files = commands.add_parser(
         "files",

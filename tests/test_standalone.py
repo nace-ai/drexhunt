@@ -49,6 +49,16 @@ async def test_a_search_finds_where_the_question_s_subject_lives_and_finds_an_ed
     assert again.splitlines()[1].startswith("1. pkg/refunds.py")
 
 
+@pytest.mark.parametrize("scope", ["repo", "repo/pkg"])
+async def test_a_scope_in_a_repository_below_the_root_searches_that_repository_with_its_own_index(
+    repo: Path, endpoint: Endpoint, scope: str
+):
+    question = "where is the invoice total computed"
+    found = await search_code(question, repo.parent, client(endpoint), scope=scope, quiet=True)
+    assert found.splitlines()[1].startswith("1. repo/pkg/billing.py") and "read repo/pkg/billing.py" in found
+    assert (repo / ".intern" / "index.json").is_file() and not (repo.parent / ".intern").exists()
+
+
 def test_the_command_line_prints_the_ranking_and_says_what_to_set_without_a_key(
     repo: Path, endpoint: Endpoint, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ):
