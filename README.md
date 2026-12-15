@@ -1,6 +1,6 @@
 <a href="https://nace.ai"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/drexhunt-hero-dark.gif">
-  <img src="docs/assets/drexhunt-hero-light.gif" alt="Drexhunt, by Nace.AI: Drexhunt hunts your code so your agent doesn't have to. Drex, a pixel T-rex, sits by the Drexhunt wordmark while drexhunt searches its own repository for where a search decides which branches to keep and which to close unopened. The search walks from the repository to folders, groups, files and functions. Along each level Drex tracks the walk, leaving footprints: it leaps the branches that were kept, which give off their scent, and sniffs at the ones that were closed and leaves them. At the bottom a sight locks onto each kept function and Drex pounces on it. It catches six places for the agent: survivors, Cascade.open_node, Cascade._settle and Cascade.chunks in search.py, the How it hunts section of the README, and search_code in standalone.py, after 22 asks. The walk is scripted; the places are the ones a real search returned. On SWE-bench Verified, drexhunt puts the right file first for 0.86 of issues, at $0.006 a search.">
+  <img src="docs/assets/drexhunt-hero-light.gif" alt="Drexhunt, by Nace.AI: Drexhunt hunts your code so your agent doesn't have to. Drex, a pixel T-rex, sits by the Drexhunt wordmark while drexhunt searches its own repository for where a search decides which branches to keep and which to close unopened. The search walks from the repository to folders, groups, files and functions. Along each level Drex tracks the walk, leaving footprints: it leaps the branches that were kept, which give off their scent, and sniffs at the ones that were closed and leaves them. At the bottom a sight locks onto each kept function and Drex pounces on it. It catches six places for the agent: survivors, Cascade.open_node, Cascade._settle and Cascade.chunks in search.py, the How it hunts section of the README, and search_code in standalone.py, after 22 asks. The walk is scripted; the places are the ones a real search returned. On SWE-bench Verified, drexhunt puts the right file first for 0.87 of issues, at $0.006 a search.">
 </picture></a>
 
 [![Discord: nace-ai](https://img.shields.io/badge/-nace--ai-0c9c78?labelColor=12120f&style=flat-square&logo=discord&logoColor=white)](https://discord.com/invite/nace-ai)
@@ -51,20 +51,25 @@ How often the first result, or one of the first few, is the right place. drexhun
 model: [Semble](https://github.com/MinishLab/semble), BM25 and grep. No agent is in the loop. Each search gets a
 question, and the files it ranks are checked against the known answer.
 
+> **Run it yourself.** Everything behind these tables is in [`bench/`](bench/README.md): the scripts, the dataset
+> revisions they pin and the per-question scores. `bench/reproduce.sh` runs the whole benchmark from the public datasets and
+> compares your run with these tables question by question. [`bench/AGENTS.md`](bench/AGENTS.md) has the full
+> instructions for a complete reproduction, step by step, for you or your coding agent.
+
 **[SWE-bench Verified](https://www.swebench.com/), 100 issues across 11 Python repositories.** The question is the
 issue. The answer is the files the fix changed, and the right function is one that holds a changed line.
 
 | | drexhunt | jevgrep | Semble | BM25 | grep |
 |---|---|---|---|---|---|
-| **Right file first** | **0.86** | 0.80 | 0.37 | 0.18 | 0.10 |
-| Right file in the top 3 | 0.89 | 0.90 | 0.60 | 0.37 | 0.22 |
-| Right file in the top 5 | 0.89 | 0.91 | 0.70 | 0.49 | 0.27 |
-| Right file in the top 10 | 0.92 | 0.94 | 0.78 | 0.57 | 0.40 |
-| Every changed file in the top 10 | 0.85 | 0.87 | 0.71 | 0.50 | 0.31 |
-| NDCG@10 | 0.86 | 0.85 | 0.55 | 0.35 | 0.21 |
-| **Right function first** | **0.63** | 0.35 | 0.12 | 0.13 | 0.13 |
-| Right function in the top 5 | 0.82 | 0.78 | 0.20 | 0.30 | 0.22 |
-| Right function in the top 10 | 0.85 | 0.81 | 0.28 | 0.36 | 0.30 |
+| **Right file first** | **0.87** | 0.79 | 0.37 | 0.18 | 0.10 |
+| Right file in the top 3 | 0.91 | 0.91 | 0.60 | 0.37 | 0.22 |
+| Right file in the top 5 | 0.91 | 0.92 | 0.70 | 0.49 | 0.27 |
+| Right file in the top 10 | 0.93 | 0.94 | 0.78 | 0.57 | 0.40 |
+| Every changed file in the top 10 | 0.86 | 0.86 | 0.71 | 0.50 | 0.31 |
+| NDCG@10 | 0.87 | 0.84 | 0.55 | 0.35 | 0.21 |
+| **Right function first** | **0.64** | 0.34 | 0.12 | 0.13 | 0.13 |
+| Right function in the top 5 | 0.83 | 0.78 | 0.20 | 0.30 | 0.22 |
+| Right function in the top 10 | 0.89 | 0.80 | 0.28 | 0.36 | 0.30 |
 | Model cost a search | $0.006 | $0.09 | none | none | none |
 
 **[CodeScaleBench](https://github.com/sourcegraph/CodeScaleBench), 54 searches over 42 of its tasks**, one search for
@@ -73,22 +78,24 @@ list of files, six a search on average.
 
 | | drexhunt | jevgrep | Semble | BM25 | grep |
 |---|---|---|---|---|---|
-| **An oracle file first** | **0.65** | 0.54 | 0.28 | 0.30 | 0.11 |
-| An oracle file in the top 5 | 0.78 | 0.80 | 0.65 | 0.52 | 0.39 |
-| An oracle file in the top 10 | 0.81 | 0.83 | 0.72 | 0.69 | 0.46 |
-| Share of the oracle's files in the top 10 | 0.54 | 0.52 | 0.39 | 0.36 | 0.20 |
-| NDCG@10 | 0.56 | 0.52 | 0.35 | 0.30 | 0.16 |
+| **An oracle file first** | **0.65** | 0.56 | 0.28 | 0.30 | 0.11 |
+| An oracle file in the top 5 | 0.80 | 0.78 | 0.65 | 0.52 | 0.39 |
+| An oracle file in the top 10 | 0.87 | 0.83 | 0.72 | 0.69 | 0.46 |
+| Share of the oracle's files in the top 10 | 0.58 | 0.51 | 0.39 | 0.36 | 0.20 |
+| NDCG@10 | 0.58 | 0.52 | 0.35 | 0.30 | 0.16 |
 | Model cost a search | $0.006 | $0.11 | none | none | none |
 
-A drexhunt search sent its decision model (`drex-latest`) about 160k input tokens, $0.006 at $0.04 per 1M input
+A drexhunt search sent its decision model (`drex-max-v2`) about 150k input tokens, $0.006 at $0.04 per 1M input
 tokens with output free. A jevgrep search sent its model (`typesafe/jev-1.13`) 2.2M input tokens on SWE-bench
 and 2.7M on CodeScaleBench, as OpenRouter billed them. Semble, BM25 and grep run locally and free.
 
-- drexhunt is 0.2.0 (then named drexbite) and jevgrep 0.8.5, both measured on 10 December 2026. Semble, BM25 and
-  grep were measured on 17 November 2026, on the same questions and checkouts.
+- All five were measured on 15 December 2026: drexhunt 0.4.0 on `drex-max-v2`, the model `drex-latest` serves, and
+  jevgrep 0.8.5. Run three times, drexhunt's numbers moved by 0.01 at most. Semble, BM25 and grep call no model and
+  rank the same every run.
 - jevgrep is `jg "question" root` with its defaults, through OpenRouter. Its ranking is the file list it prints
-  first, and its functions are the source excerpts it hands over. Seven of its 54 CodeScaleBench searches stopped at
-  one of its own default limits and are scored on what they printed.
+  first, and its functions are the source excerpts it hands over. Each search starts with an empty cache. Ten of its
+  54 CodeScaleBench searches ended incomplete: four at its limit of 1,000 requests, three with no confident match
+  within its navigation budget, and three that skipped files over 1 MB. They are scored on what they printed.
 - Semble is 0.7.3 with its defaults, over source code.
 - BM25 is drexhunt's own keyword stage, before the decision model judges anything.
 - grep is the question's keywords through ripgrep, files ranked by how many of them they contain, as Semble's own
