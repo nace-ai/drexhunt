@@ -49,8 +49,12 @@ Places for: Where does a search decide which branches to keep and which to close
 How often the first result, or one of the first few, is the right place. drexhunt is measured against
 [jevgrep](https://github.com/dzhng/jevgrep), which also asks a decision model, and three searches that call no
 model: [Semble](https://github.com/MinishLab/semble), BM25 and grep. No agent is in the loop. Each search gets a
-question, and the files it ranks are checked against the known answer. [`bench/`](bench/README.md) runs it all again,
-from the public datasets, and compares a new run with these tables question by question.
+question, and the files it ranks are checked against the known answer.
+
+> **Run it yourself.** Everything behind these tables is in [`bench/`](bench/README.md): the scripts, the dataset
+> revisions they pin and the per-question scores. `bench/reproduce.sh` runs the whole benchmark from the public datasets and
+> compares your run with these tables question by question. [`bench/AGENTS.md`](bench/AGENTS.md) has the full
+> instructions for a complete reproduction, step by step, for you or your coding agent.
 
 **[SWE-bench Verified](https://www.swebench.com/), 100 issues across 11 Python repositories.** The question is the
 issue. The answer is the files the fix changed, and the right function is one that holds a changed line.
