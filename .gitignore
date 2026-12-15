@@ -7,3 +7,5 @@ dist/
 build/
 *.egg-info/
 .intern/
+# The bench's checkouts, indexes, tools and your own runs (bench/README.md)
+bench/work/

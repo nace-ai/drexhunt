@@ -1,0 +1,25 @@
+# What the README was measured with: one pin a line, then what it pins.
+c104f840cc67f8b6eec6f759ebc8b2693d585d4a swe-bench-verified
+21f6e82f0c7f53a1998662248ee5a117505e9b3f codescalebench
+9fad78c5ca13df58ab7b58c0918b8986c9f01efb sg-evals/envoy--v1.31.2
+d9596a37e1620efc399ac5ce4821e268985e7dcc sg-evals/data-plane-api--84e84367
+d17b464c6fcd3273e4b1f695890bf0af7d5b272d sg-evals/kubernetes--v1.32.0
+ec717ad39ff0121170f3ba835ead224cda5fea62 sg-evals/api--v0.32.0
+8e5772e5b95a59b265a3b48c5fe5a7d1e163cf69 sg-evals/client-go--v0.32.0
+7b5876467dc156dd3117dd0b3c15f994100e9597 sg-evals/grafana--26d36ec
+ba335deee507fe45d1aff7ce44a3618321afea86 sg-evals/grpc--957dba5e
+44ec24e07ee8516b9c8fa339444e5ba064fad63d sg-evals/grafana--v11.4.0
+aca5e3f4b4cb433aac991e2b228b500898aa30e7 sg-evals/beam--v2.62.0
+2e3aaf185d0ed9361efdbf04cd7cd1153477d912 sg-evals/cockroach--v24.3.0
+b394eab7f7a9ef928dbbcac1e27e0a0b1577894a sg-evals/jdk--742e735d
+8c97da945b5f09517d7c46841a43c196f87cc329 sg-evals/roslyn--v4.12.0
+ec08663c14bdbe68f4bb5ba3ae94723312eacc88 sg-evals/android-frameworks-base--d41da232
+17dae73b287c31f5cf3a70e48cf38a113a14f12a sg-evals/etcd-io-etcd
+674eda1c03a3187905f48afee0f15226aa62fdf3 sg-evals/django--674eda1c
+449050ec9ea290303692f0ec2b09fceb31308b9a sg-evals/envoy--d7809ba2
+ed42c2c6dbfaa324107c2dc719bc2bccbf1d8271 sg-evals/vscode--17baf841
+72904752e88f414cbc543dac5945b6c8dd7b34fa sg-evals/scikit-learn--cb7e82dd
+31d9200189f81283bf60e929ddc38fd68ac034e2 sg-evals/kafka--0753c489
+5f9b92d127d438c80fa41db9d0e65adc79dc2e9e sg-evals/grpc--v1.68.0
+7b346067ac405f9d59b2f8de0adbf90e019d8d61b6a339aadf80a686d72a9afa questions/swe-verified.jsonl
+a96a3a16d4e6681dd33c66ee937163490c24dd2e9aff3b80cea3237bf0dad7fa questions/csb.jsonl
