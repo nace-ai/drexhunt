@@ -52,6 +52,6 @@ test("a finished search shows the ranking, and an incomplete one says so", () =>
 
 test("an error is the one line drawn", () => {
 	const state = emptyState();
-	merge(state, { type: "error", text: "drexbite: System 1 did not answer", exit: 1 });
-	assert.deepEqual(render(state, 80, plain, false), ["✗ drexbite: System 1 did not answer"]);
+	merge(state, { type: "error", text: "drexhunt: System 1 did not answer", exit: 1 });
+	assert.deepEqual(render(state, 80, plain, false), ["✗ drexhunt: System 1 did not answer"]);
 });

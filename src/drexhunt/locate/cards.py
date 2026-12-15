@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 
-from drexbite.locate.processors import Chunk, Derivative
+from drexhunt.locate.processors import Chunk, Derivative
 
 #: Characters of a file card; outline lines past it are counted, not shown.
 FILE_CARD_CHARS = 2500

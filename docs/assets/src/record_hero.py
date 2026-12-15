@@ -1,4 +1,4 @@
-"""Render hero.html to the README's animated hero, docs/assets/drexbite-hero-{dark,light}.gif.
+"""Render hero.html to the README's animated hero, docs/assets/drexhunt-hero-{dark,light}.gif.
 
     uv run --with playwright --with pillow python docs/assets/src/record_hero.py
 
@@ -52,7 +52,7 @@ def main() -> None:
             page.wait_for_timeout(300)
             shots = frames(page, page.evaluate("window.END"), page.evaluate("window.POSTER"))
             page.close()
-            out = ASSETS / f"drexbite-hero-{theme}.gif"
+            out = ASSETS / f"drexhunt-hero-{theme}.gif"
             with tempfile.TemporaryDirectory() as tmp:
                 args = ["magick", "-loop", "0"]
                 for i, (image, delay) in enumerate(shots):

@@ -1,4 +1,4 @@
-"""drexbite on its own: a repository searched through the standalone System 1 client, on the command line and as a
+"""drexhunt on its own: a repository searched through the standalone System 1 client, on the command line and as a
 library, its index kept where Intern keeps it and refreshed after an edit."""
 
 from __future__ import annotations
@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from drexbite import cli
-from drexbite.standalone import search_code
-from drexbite.systemone import SystemOne
+from drexhunt import cli
+from drexhunt.standalone import search_code
+from drexhunt.systemone import SystemOne
 
 from .conftest import Endpoint
 
@@ -77,8 +77,8 @@ def test_the_command_line_prints_the_ranking_and_says_what_to_set_without_a_key(
 def test_nothing_in_the_package_imports_intern_or_decision_search():
     # Run apart, so nothing another test imported counts.
     code = (
-        "import importlib, pkgutil, sys, drexbite\n"
-        "names = [m.name for m in pkgutil.walk_packages(drexbite.__path__, 'drexbite.')]\n"
+        "import importlib, pkgutil, sys, drexhunt\n"
+        "names = [m.name for m in pkgutil.walk_packages(drexhunt.__path__, 'drexhunt.')]\n"
         "for name in names: importlib.import_module(name)\n"
         "print(sorted(m for m in sys.modules if m.split('.')[0] in ('intern', 'decision_search')))\n"
     )
@@ -114,7 +114,7 @@ async def test_a_folder_of_documents_is_not_searched(tmp_path: Path, endpoint: E
 
 
 def test_a_folder_of_repositories_names_them_and_a_repository_does_not(tmp_path: Path):
-    from drexbite.checks import beside
+    from drexhunt.checks import beside
 
     for name in ("api", "web"):
         subprocess.run(["git", "init", "-q", str(tmp_path / name)], check=True)
@@ -140,7 +140,7 @@ def test_an_ask_system_1_never_answers_leaves_the_ranking_marked_incomplete_and_
 async def test_a_search_none_of_whose_asks_is_answered_fails_rather_than_finding_nothing(
     repo: Path, endpoint: Endpoint
 ):
-    from drexbite.decisions import Unavailable
+    from drexhunt.decisions import Unavailable
 
     endpoint.failing["*"] = 422
     with pytest.raises(Unavailable, match="did not answer"):
@@ -195,7 +195,7 @@ def tested(repo: Path) -> Path:
 
 
 async def test_results_are_labelled_by_path_and_name_the_agents_md_over_them(tested: Path, endpoint: Endpoint):
-    from drexbite.locate.report import label
+    from drexhunt.locate.report import label
 
     found = await search_code("where is the invoice total computed", tested, client(endpoint), quiet=True)
     entries = {line.split()[1]: line for line in found.splitlines() if re.match(r"\d+\. ", line)}
@@ -219,8 +219,8 @@ def test_every_manifest_names_the_package_s_version_and_ships_the_skill():
     version = tomllib.loads((here / "pyproject.toml").read_text())["project"]["version"]
     for manifest in ("package.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json"):
         assert json.loads((here / manifest).read_text())["version"] == version, manifest
-    skill = (here / "skills" / "drexbite" / "SKILL.md").read_text()
-    assert skill.startswith("---\nname: drexbite\ndescription: ")
+    skill = (here / "skills" / "drexhunt" / "SKILL.md").read_text()
+    assert skill.startswith("---\nname: drexhunt\ndescription: ")
     assert cli.skills_dir() == here / "skills"
 
 
@@ -235,6 +235,6 @@ def test_skill_installs_the_shipped_copy_with_the_pinned_skills_cli(monkeypatch:
     monkeypatch.setattr(cli.subprocess, "run", run)
     assert cli.main(["skill", "--agent", "claude-code", "--agent", "codex", "--yes"]) == 0
     installs = ["/bin/npx", "--yes", "--ignore-scripts", cli.SKILLS_CLI, "add", str(cli.skills_dir()), "--skill"]
-    assert ran == [[*installs, "drexbite", "--copy", "--agent", "claude-code", "--agent", "codex", "--yes"]]
+    assert ran == [[*installs, "drexhunt", "--copy", "--agent", "claude-code", "--agent", "codex", "--yes"]]
     monkeypatch.setattr(cli.shutil, "which", lambda name: None)
     assert cli.main(["skill"]) == cli.EXIT_USAGE

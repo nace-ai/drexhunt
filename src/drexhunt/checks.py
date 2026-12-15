@@ -14,8 +14,8 @@ import re
 import subprocess
 from pathlib import Path
 
-from drexbite.conventions import IMAGE_SUFFIXES
-from drexbite.locate.index import DOCUMENT_SUFFIXES, sample
+from drexhunt.conventions import IMAGE_SUFFIXES
+from drexhunt.locate.index import DOCUMENT_SUFFIXES, sample
 
 #: A question that is a shell command: a program the agent runs, then no question mark.
 COMMAND = re.compile(r"(?:git|ls|cd|cat|grep|rg|pytest|python3?|pip)\s[^?]*")

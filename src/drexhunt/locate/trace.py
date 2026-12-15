@@ -4,7 +4,7 @@ of a file, the text of a part), its score, what the survivor rule did with it, a
 `Cascade` reports to a `Tracer`; the tracer gathers the changes and sends them as `SearchTrace`s a few times a
 second, at each phase and at the end, so a search of hundreds of asks is tens of traces, each with only the
 nodes that changed (an upsert by `id`). The code-search extension sends them as `ExtensionEvent`s of kind
-`search_trace` and its TUI view draws them (`extensions/code_search/view.py`); `drexbite search --jsonl` prints
+`search_trace` and its TUI view draws them (`extensions/code_search/view.py`); `drexhunt search --jsonl` prints
 them as JSON lines, which the pi extension draws (`pi/view.ts`). The tracer only watches: the
 scores and the ranking are the same with it or without it.
 """
@@ -21,7 +21,7 @@ from typing import TYPE_CHECKING, Literal
 from pydantic import BaseModel, Field, ValidationError
 
 if TYPE_CHECKING:
-    from drexbite.decisions import Decider
+    from drexhunt.decisions import Decider
 
 KIND = "search_trace"
 """The `kind` of the extension events that carry a trace."""

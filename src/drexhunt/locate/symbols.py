@@ -13,7 +13,7 @@ from functools import cache
 from importlib.util import find_spec
 from typing import TYPE_CHECKING, ClassVar, NamedTuple
 
-from drexbite.locate.processors import Chunk, ChunkKind, Derivative, window_chunks, windows
+from drexhunt.locate.processors import Chunk, ChunkKind, Derivative, window_chunks, windows
 
 if TYPE_CHECKING:
     from pathlib import Path

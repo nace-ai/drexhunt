@@ -1,4 +1,4 @@
-"""The `Decider` drexbite asks System 1 through, over nace-sdk's client (`nace_sdk.AsyncNaceClient`), in Intern
+"""The `Decider` drexhunt asks System 1 through, over nace-sdk's client (`nace_sdk.AsyncNaceClient`), in Intern
 and on its own alike: only the client differs.
 
 On its own it is `AsyncNaceClient` for any `/systemone` endpoint (the Nace console's drex models, OpenRouter's
@@ -34,15 +34,15 @@ import nace_sdk
 from nace_sdk import AsyncNaceClient, RetryPolicy
 from pydantic import BaseModel, TypeAdapter
 
-from drexbite import NAME, __version__
-from drexbite.decisions import Answer, ChoiceAnswer, ChoiceQuestion, Question, ScoreQuestion, Unavailable
+from drexhunt import NAME, __version__
+from drexhunt.decisions import Answer, ChoiceAnswer, ChoiceQuestion, Question, ScoreQuestion, Unavailable
 
 DEFAULT_BASE_URL = "https://console.nace.ai"
 DEFAULT_MODEL = "drex-latest"
 CLIENT = f"{NAME}/{__version__}"
 """Who asks, as Drex records it (`X-Nace-Client`, and appended to `User-Agent`): the package's name and version."""
 AGENT_HEADER = "X-Nace-Agent"
-"""The coding agent the command runs under, for Drex's Agent column (`agent_of`): the channel stays drexbite."""
+"""The coding agent the command runs under, for Drex's Agent column (`agent_of`): the channel stays drexhunt."""
 #: The variables coding agents set, as `@vercel/detect-agent` reads them after `AI_AGENT` (which pi sets).
 AGENT_ENV: tuple[tuple[str, str], ...] = (
     ("CURSOR_TRACE_ID", "cursor"),

@@ -1,19 +1,19 @@
-// drexbite in pi: a `drexbite` tool that runs `drexbite search --jsonl` and draws the walk under the call as it
-// goes (view.ts). The search itself is the Python command, installed apart (README: "Give your agent teeth").
+// drexhunt in pi: a `drexhunt` tool that runs `drexhunt search --jsonl` and draws the walk under the call as it
+// goes (view.ts). The search itself is the Python command, installed apart (README: "Take your agent hunting").
 import { spawn } from "node:child_process";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { truncateToWidth } from "@earendil-works/pi-tui";
 import { Type } from "typebox";
 import { type Color, emptyState, merge, render, type State } from "./view.ts";
 
-const INSTALL = 'uv tool install "drexbite @ git+https://github.com/nace-ai/drexbite"';
+const INSTALL = 'uv tool install "drexhunt @ git+https://github.com/nace-ai/drexhunt"';
 /** Stderr kept for an error message: the last of it. */
 const STDERR_CHARS = 4000;
 
 export default function (pi: ExtensionAPI) {
 	pi.registerTool({
-		name: "drexbite",
-		label: "drexbite",
+		name: "drexhunt",
+		label: "drexhunt",
 		description:
 			"Find where in the repository a question's subject is defined, done, or would be changed, asked in words: " +
 			"System 1 walks the repository as a tree of cards and returns a few ranked places, each with the read call " +
@@ -21,9 +21,9 @@ export default function (pi: ExtensionAPI) {
 			"filename: use grep for those.",
 		promptSnippet: "Find where in the repository something is defined, done, or would be changed, asked in words",
 		promptGuidelines: [
-			"Use drexbite to start code discovery (where something happens, or where a change would go) before grep, broad file reads or git history; use grep instead of drexbite for an exact symbol, string or filename.",
-			"After drexbite returns, read its places with the read calls it gives before searching again; do not rerun drexbite with a reworded question the places already answer.",
-			"When a drexbite result ends with 'Incomplete:', treat what it did not judge as unknown, check with grep or read where it matters, and say so when you report it.",
+			"Use drexhunt to start code discovery (where something happens, or where a change would go) before grep, broad file reads or git history; use grep instead of drexhunt for an exact symbol, string or filename.",
+			"After drexhunt returns, read its places with the read calls it gives before searching again; do not rerun drexhunt with a reworded question the places already answer.",
+			"When a drexhunt result ends with 'Incomplete:', treat what it did not judge as unknown, check with grep or read where it matters, and say so when you report it.",
 		],
 		parameters: Type.Object({
 			question: Type.String({
@@ -38,7 +38,7 @@ export default function (pi: ExtensionAPI) {
 		}),
 
 		async execute(_toolCallId, params, signal, onUpdate, ctx) {
-			const command = process.env.DREXBITE_BIN || "drexbite";
+			const command = process.env.DREXHUNT_BIN || "drexhunt";
 			const args = ["search", params.question, "--root", ctx.cwd, "--jsonl"];
 			const scope = params.scope?.replace(/^@/, "").trim();
 			if (scope) args.push("--scope", scope);
@@ -78,7 +78,7 @@ export default function (pi: ExtensionAPI) {
 					signal?.removeEventListener("abort", abort);
 					reject(
 						error.code === "ENOENT"
-							? new Error(`drexbite is not installed: install it with ${INSTALL}, or set DREXBITE_BIN`)
+							? new Error(`drexhunt is not installed: install it with ${INSTALL}, or set DREXHUNT_BIN`)
 							: error,
 					);
 				});
@@ -88,17 +88,17 @@ export default function (pi: ExtensionAPI) {
 				});
 			});
 
-			if (signal?.aborted) throw new Error("drexbite: cancelled");
+			if (signal?.aborted) throw new Error("drexhunt: cancelled");
 			if (text === undefined) {
 				// No result: a usage problem (exit 2: no key, not a directory) or System 1 answered nothing (exit 1).
-				throw new Error(state.error || stderr.trim() || `drexbite exited ${code}`);
+				throw new Error(state.error || stderr.trim() || `drexhunt exited ${code}`);
 			}
 			return { content: [{ type: "text", text }], details: state };
 		},
 
 		renderCall(args, theme) {
 			const scope = args.scope ? theme.fg("muted", `  in ${args.scope}`) : "";
-			return line(theme.fg("toolTitle", theme.bold("drexbite ")) + theme.fg("text", args.question ?? "") + scope);
+			return line(theme.fg("toolTitle", theme.bold("drexhunt ")) + theme.fg("text", args.question ?? "") + scope);
 		},
 
 		renderResult(result, { expanded, isPartial }, theme, context) {

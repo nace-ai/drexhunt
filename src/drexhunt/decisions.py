@@ -1,9 +1,9 @@
-"""The questions drexbite asks System 1, the answers it gets, and who answers them (`Decider`).
+"""The questions drexhunt asks System 1, the answers it gets, and who answers them (`Decider`).
 
 The three question types and their answers are the `/systemone` wire format, field for field as Intern sends them
 (`intern.ext.decisions`): choice (pick one named option), score (a place on an ordered scale) and noul (the
 probability a statement about the state is true). The engine asks through a `Decider` and never answers a question
-itself. There is one, `drexbite.systemone.SystemOne`, over nace-sdk's client: on its own the client of any
+itself. There is one, `drexhunt.systemone.SystemOne`, over nace-sdk's client: on its own the client of any
 `/systemone` endpoint, and inside Intern the session's, with its model, failover, prices and cost total.
 """
 

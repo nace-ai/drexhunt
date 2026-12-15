@@ -1,25 +1,25 @@
 <a href="https://nace.ai"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/drexbite-hero-dark.gif">
-  <img src="docs/assets/drexbite-hero-light.gif" alt="Drexbite, by Nace.AI: drexbite your code so your agent doesn't have to. Drex, a pixel T-rex, sits by the Drexbite wordmark while drexbite searches its own repository for where a search decides which branches to keep and which to close unopened. The search walks from the repository to folders, groups, files and functions. Along each level Drex hops over the branches that were kept, which stay whole, and devours the ones that were closed, a bite at a time. It hands the agent six line ranges: survivors, Cascade.open_node, Cascade.descend and Cascade.chunks in search.py, build in tree.py and search_code in standalone.py, after 23 asks. The walk is scripted; the places are the ones a real search returned. On SWE-bench Verified, drexbite puts the right file first for 0.86 of issues, at $0.006 a search.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/drexhunt-hero-dark.gif">
+  <img src="docs/assets/drexhunt-hero-light.gif" alt="Drexhunt, by Nace.AI: Drexhunt hunts your code so your agent doesn't have to. Drex, a pixel T-rex, sits by the Drexhunt wordmark while drexhunt searches its own repository for where a search decides which branches to keep and which to close unopened. The search walks from the repository to folders, groups, files and functions. Along each level Drex tracks the walk, leaving footprints: it leaps the branches that were kept, which give off their scent, and sniffs at the ones that were closed and leaves them. At the bottom a sight locks onto each kept function and Drex pounces on it. It catches six places for the agent: survivors, Cascade.open_node, Cascade._settle and Cascade.chunks in search.py, the How it hunts section of the README, and search_code in standalone.py, after 22 asks. The walk is scripted; the places are the ones a real search returned. On SWE-bench Verified, drexhunt puts the right file first for 0.86 of issues, at $0.006 a search.">
 </picture></a>
 
 [![Discord: nace-ai](https://img.shields.io/badge/-nace--ai-0c9c78?labelColor=12120f&style=flat-square&logo=discord&logoColor=white)](https://discord.com/invite/nace-ai)
 [![X: @NaceAI](https://img.shields.io/badge/-%40NaceAI-0c9c78?labelColor=12120f&style=flat-square&logo=x&logoColor=white)](https://x.com/NaceAI)
 [![LinkedIn: Nace AI](https://img.shields.io/badge/-Nace_AI-0c9c78?labelColor=12120f&style=flat-square&logo=data:image/svg%2Bxml;base64,PHN2ZyByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU%2BTGlua2VkSW48L3RpdGxlPjxwYXRoIGZpbGw9IndoaXRlIiBkPSJNMjAuNDQ3IDIwLjQ1MmgtMy41NTR2LTUuNTY5YzAtMS4zMjgtLjAyNy0zLjAzNy0xLjg1Mi0zLjAzNy0xLjg1MyAwLTIuMTM2IDEuNDQ1LTIuMTM2IDIuOTM5djUuNjY3SDkuMzUxVjloMy40MTR2MS41NjFoLjA0NmMuNDc3LS45IDEuNjM3LTEuODUgMy4zNy0xLjg1IDMuNjAxIDAgNC4yNjcgMi4zNyA0LjI2NyA1LjQ1NXY2LjI4NnpNNS4zMzcgNy40MzNjLTEuMTQ0IDAtMi4wNjMtLjkyNi0yLjA2My0yLjA2NSAwLTEuMTM4LjkyLTIuMDYzIDIuMDYzLTIuMDYzIDEuMTQgMCAyLjA2NC45MjUgMi4wNjQgMi4wNjMgMCAxLjEzOS0uOTI1IDIuMDY1LTIuMDY0IDIuMDY1em0xLjc4MiAxMy4wMTlIMy41NTVWOWgzLjU2NHYxMS40NTJ6TTIyLjIyNSAwSDEuNzcxQy43OTIgMCAwIC43NzQgMCAxLjcyOXYyMC41NDJDMCAyMy4yMjcuNzkyIDI0IDEuNzcxIDI0aDIwLjQ1MUMyMy4yIDI0IDI0IDIzLjIyNyAyNCAyMi4yNzFWMS43MjlDMjQgLjc3NCAyMy4yIDAgMjIuMjIyIDBoLjAwM3oiLz48L3N2Zz4%3D)](https://www.linkedin.com/company/nace-ai/)
 
-[How it bites](#-how-it-bites) · [Bite force](#-bite-force) · [Quick start](#-feed-it) ·
-[Give your agent teeth](#-give-your-agent-teeth) · [Support](#-support)
+[How it hunts](#-how-it-hunts) · [Track record](#-track-record) · [Quick start](#-set-it-loose) ·
+[Take your agent hunting](#-take-your-agent-hunting) · [Support](#-support)
 
 Ask an agent where something happens in a repository, and it usually starts with `grep`. That can return hundreds of
-hits, so it opens a dozen files and spends tens of thousands of tokens on code it didn't need. drexbite skips that:
+hits, so it opens a dozen files and spends tens of thousands of tokens on code it didn't need. drexhunt skips that:
 ask it in words, and it returns the few places that answer, each with the exact lines to read.
 
-## 🦷 How it bites
+## 🐾 How it hunts
 
-drexbite turns a repository into a tree of cards: folders, groups of files that import each other, files, and then
-their classes and functions. A search walks that tree from the top, a bite at a time. At each level, a small, fast
+drexhunt turns a repository into a tree of cards: folders, groups of files that import each other, files, and then
+their classes and functions. A search tracks its way down that tree from the top, one level at a time. At each level, a small, fast
 decision model (System 1) is asked which cards hold what the question is about. Only those are opened, and everything
-else stays closed. At the bottom, drexbite ranks the places it found and gives each one the `read` call that opens it.
+else stays closed. At the bottom, drexhunt ranks the places it found and gives each one the `read` call that opens it.
 
 - **Ask in words.** The question's words don't need to appear in the code. The search below finds `survivors`, a
   name the question never uses.
@@ -27,26 +27,26 @@ else stays closed. At the bottom, drexbite ranks the places it found and gives e
   and config keys, not every file that mentions them.
 - **The index is free.** Building it calls no model. Each search refreshes it first, and rereads only the files that
   changed.
-- **It doesn't bite what it can't chew.** A command (`git log -5`), a path (`src/app.py`) or a folder of PDFs is
+- **It doesn't chase what it can't catch.** A command (`git log -5`), a path (`src/app.py`) or a folder of PDFs is
   refused with a hint, before any model is asked.
 
-Here is the real run behind the animation at the top, on this repository (41 files, 23 asks). The animation's walk
-and scores are scripted; the places it hands over are these:
+Here is the real run behind the animation at the top, on this repository (42 files, 22 asks). The animation's walk
+and scores are scripted; the places it catches are these:
 
 ```console
-$ drexbite search "Where does a search decide which branches to keep and which to close unopened?"
+$ drexhunt search "Where does a search decide which branches to keep and which to close unopened?"
 Places for: Where does a search decide which branches to keep and which to close unopened?
-1. src/drexbite/locate/search.py  def survivors(scored: list[tuple[str, float]], gap: float, keep_max: int) -> list[tuple[str, float]] (187-194); 5 more here: async def Cascade.open_node(self, node: Node, within: set[str]) -> list[tuple[Node, float]] (366-379), async def Cascade.descend(self, within: set[str], hits: list[Hit] | None=None) -> None (393-463), async def Cascade.chunks(self, within: set[str], scope: str | None) -> tuple[list[tuple[str, Chunk, float]], dict[tuple[str, str], float], list[tuple[str, Chunk, float]]] (605-637)  [0.92]
-   read src/drexbite/locate/search.py offset=172 limit=38
-2. src/drexbite/locate/tree.py  def build(paths: list[str], adj: Affinity) -> dict[str, Node] (316-485)  [0.28]
-   read src/drexbite/locate/tree.py offset=301 limit=200
-3. src/drexbite/standalone.py  async def search_code(question: str, root: Path, decider: Decider, *, scope: str | None=None, quiet: bool=False, trace: TraceSink | None=None, progress: wi.ProgressFn | None=None) -> str (58-86)  [0.23]
-   read src/drexbite/standalone.py offset=43 limit=59
+1. src/drexhunt/locate/search.py  def survivors(scored: list[tuple[str, float]], gap: float, keep_max: int) -> list[tuple[str, float]] (187-194); 3 more here: async def Cascade.open_node(self, node: Node, within: set[str]) -> list[tuple[Node, float]] (366-379), async def Cascade._settle(self, frontier: list[tuple[Node, float]]) -> None (508-519), async def Cascade.chunks(self, within: set[str], scope: str | None) -> tuple[list[tuple[str, Chunk, float]], dict[tuple[str, str], float], list[tuple[str, Chunk, float]]] (605-637)  [0.95]
+   read src/drexhunt/locate/search.py offset=172 limit=38
+2. README.md  🐾 How it hunts (17-46)  [0.46, docs]
+   read README.md offset=2 limit=60
+3. src/drexhunt/standalone.py  async def search_code(question: str, root: Path, decider: Decider, *, scope: str | None=None, quiet: bool=False, trace: TraceSink | None=None, progress: wi.ProgressFn | None=None) -> str (58-91)  [0.27]
+   read src/drexhunt/standalone.py offset=43 limit=64
 ```
 
-## 📊 Bite force
+## 📊 Track record
 
-How often the first result, or one of the first few, is the right place. drexbite is measured against
+How often the first result, or one of the first few, is the right place. drexhunt is measured against
 [jevgrep](https://github.com/dzhng/jevgrep), which also asks a decision model, and three searches that call no
 model: [Semble](https://github.com/MinishLab/semble), BM25 and grep. No agent is in the loop. Each search gets a
 question, and the files it ranks are checked against the known answer.
@@ -54,7 +54,7 @@ question, and the files it ranks are checked against the known answer.
 **[SWE-bench Verified](https://www.swebench.com/), 100 issues across 11 Python repositories.** The question is the
 issue. The answer is the files the fix changed, and the right function is one that holds a changed line.
 
-| | drexbite | jevgrep | Semble | BM25 | grep |
+| | drexhunt | jevgrep | Semble | BM25 | grep |
 |---|---|---|---|---|---|
 | **Right file first** | **0.86** | 0.80 | 0.37 | 0.18 | 0.10 |
 | Right file in the top 3 | 0.89 | 0.90 | 0.60 | 0.37 | 0.22 |
@@ -71,7 +71,7 @@ issue. The answer is the files the fix changed, and the right function is one th
 each repository that holds files of a task's oracle. The question is the task statement. The answer is the oracle's
 list of files, six a search on average.
 
-| | drexbite | jevgrep | Semble | BM25 | grep |
+| | drexhunt | jevgrep | Semble | BM25 | grep |
 |---|---|---|---|---|---|
 | **An oracle file first** | **0.65** | 0.54 | 0.28 | 0.30 | 0.11 |
 | An oracle file in the top 5 | 0.78 | 0.80 | 0.65 | 0.52 | 0.39 |
@@ -80,22 +80,22 @@ list of files, six a search on average.
 | NDCG@10 | 0.56 | 0.52 | 0.35 | 0.30 | 0.16 |
 | Model cost a search | $0.006 | $0.11 | none | none | none |
 
-A drexbite search sent its decision model (`drex-latest`) about 160k input tokens, $0.006 at $0.04 per 1M input
+A drexhunt search sent its decision model (`drex-latest`) about 160k input tokens, $0.006 at $0.04 per 1M input
 tokens with output free. A jevgrep search sent its model (`typesafe/jev-1.13`) 2.2M input tokens on SWE-bench
 and 2.7M on CodeScaleBench, as OpenRouter billed them. Semble, BM25 and grep run locally and free.
 
-- drexbite is 0.2.0 and jevgrep 0.8.5, both measured on 10 December 2026. Semble, BM25 and grep were measured on
-  17 November 2026, on the same questions and checkouts.
+- drexhunt is 0.2.0 (then named drexbite) and jevgrep 0.8.5, both measured on 10 December 2026. Semble, BM25 and
+  grep were measured on 17 November 2026, on the same questions and checkouts.
 - jevgrep is `jg "question" root` with its defaults, through OpenRouter. Its ranking is the file list it prints
   first, and its functions are the source excerpts it hands over. Seven of its 54 CodeScaleBench searches stopped at
   one of its own default limits and are scored on what they printed.
 - Semble is 0.7.3 with its defaults, over source code.
-- BM25 is drexbite's own keyword stage, before the decision model judges anything.
+- BM25 is drexhunt's own keyword stage, before the decision model judges anything.
 - grep is the question's keywords through ripgrep, files ranked by how many of them they contain, as Semble's own
   benchmark runs it.
 - Every search gets the question cut at 4,000 characters.
 
-## 🍖 Feed it
+## 🦖 Set it loose
 
 The quick start, in three steps.
 
@@ -104,17 +104,20 @@ The quick start, in three steps.
 and a new account gets $5 of signup balance, as the [Quickstart](https://console.nace.ai/docs/drex/quickstart)
 explains.
 
-**2. Install drexbite and give it the key:**
+**2. Install drexhunt and give it the key:**
 
 ```bash
-uv tool install "drexbite[mcp] @ git+https://github.com/nace-ai/drexbite"
+uv tool install "drexhunt[mcp] @ git+https://github.com/nace-ai/drexhunt"
 export SYSTEM1_API_KEY="nace_sk_..."   # the key from step 1; DREX_API_KEY also works
 ```
+
+drexhunt was named drexbite until 0.4.0. If you installed it then, run `uv tool uninstall drexbite` first, and
+reinstall the agent skill or plugin under the new name.
 
 **3. Ask, from inside a repository:**
 
 ```bash
-drexbite search "where are failed tool calls retried"
+drexhunt search "where are failed tool calls retried"
 ```
 
 System 1 can be any `/systemone` endpoint. By default it's the Nace console's `drex-latest`. To use another one, set:
@@ -124,13 +127,13 @@ System 1 can be any `/systemone` endpoint. By default it's the Nace console's `d
 
 Other commands:
 
-- `drexbite search "…" --scope src/billing` searches one folder or file.
-- `drexbite search "…" --jsonl` prints the walk as JSON lines as it goes, then the result, for a harness that draws
+- `drexhunt search "…" --scope src/billing` searches one folder or file.
+- `drexhunt search "…" --jsonl` prints the walk as JSON lines as it goes, then the result, for a harness that draws
   the search.
-- `drexbite files` shows what a search can send, without a key or a request (below).
-- `drexbite index` builds or refreshes the index ahead of time, and `drexbite index --clean` rebuilds it from
+- `drexhunt files` shows what a search can send, without a key or a request (below).
+- `drexhunt index` builds or refreshes the index ahead of time, and `drexhunt index --clean` rebuilds it from
   nothing.
-- `drexbite skill` installs the agent skill (see [Give your agent teeth](#-give-your-agent-teeth)).
+- `drexhunt skill` installs the agent skill (see [Take your agent hunting](#-take-your-agent-hunting)).
 
 The index lives in `.intern/` at the repository's root, where Intern keeps its own, so Intern and any other agent
 working in the same repository share one index.
@@ -171,17 +174,18 @@ The index stays on your machine. A search sends the decision model the question,
 judges along the way: folder and file summaries, names of classes and functions, and the text of the parts it
 opens. Point `SYSTEM1_BASE_URL` at an endpoint you trust with your code.
 
-To see what a search can draw from before it runs, use `drexbite files`. It needs no key and sends nothing:
+To see what a search can draw from before it runs, use `drexhunt files`. It needs no key and sends nothing:
 
 ```console
-$ drexbite files
-Files for: /home/me/drexbite (a git work tree: the files git sees)
-Indexed, what a search can judge: 38 files, 522.6 KiB. A search sends System 1 the question and, of these, only the cards it judges (folder and file summaries, names of classes and functions) and the text of the parts it opens. Nothing was sent to make this list.
+$ drexhunt files
+Files for: /home/me/drexhunt (a git work tree: the files git sees)
+Indexed, what a search can judge: 42 files, 569.9 KiB. A search sends System 1 the question and, of these, only the cards it judges (folder and file summaries, names of classes and functions) and the text of the parts it opens. Nothing was sent to make this list.
 By folder:
-- (not in a subfolder) 5 files, 259.6 KiB
-- src/ 20 files, 215.2 KiB
-- pi/ 3 files, 20.2 KiB
-- tests/ 4 files, 20.1 KiB
+- (not in a subfolder) 5 files, 263.2 KiB
+- src/ 20 files, 216.2 KiB
+- docs/ 4 files, 41.5 KiB
+- tests/ 4 files, 20.7 KiB
+- pi/ 3 files, 20.6 KiB
 - skills/ 1 file, 4.5 KiB
 - .codex-plugin/ 1 file, 1.2 KiB
 - .claude-plugin/ 2 files, 1.0 KiB
@@ -197,39 +201,39 @@ End files.
 
 `--scope src` counts one folder, and `--list` lists every file indexed.
 
-Every request names drexbite and its version in `X-Nace-Client` and `User-Agent`. When drexbite runs under a coding
+Every request names drexhunt and its version in `X-Nace-Client` and `User-Agent`. When drexhunt runs under a coding
 agent, `X-Nace-Agent` also names that agent (from `AI_AGENT`, or the variable the agent sets, such as `CLAUDECODE` or
 `CODEX_THREAD_ID`).
 
-## 🔌 Give your agent teeth
+## 🔌 Take your agent hunting
 
-Install the command first ([Feed it](#-feed-it)), with `SYSTEM1_API_KEY` set where the agent runs. Then give the
+Install the command first ([Set it loose](#-set-it-loose)), with `SYSTEM1_API_KEY` set where the agent runs. Then give the
 agent the skill. The skill tells the agent when to search, to read the returned places before searching again, and
 what to do with an incomplete result.
 
 | Agent | Install | What it adds |
 |---|---|---|
-| pi | `pi install git:github.com/nace-ai/drexbite` | A `drexbite` tool that draws the walk under the call as it runs, plus the skill |
-| Claude Code | `claude plugin marketplace add nace-ai/drexbite`, then `claude plugin install drexbite@drexbite` | The skill; the agent runs `drexbite search` |
-| Codex | `codex plugin marketplace add nace-ai/drexbite`, then `codex plugin add drexbite@drexbite` | The skill; the agent runs `drexbite search` |
-| Any other agent with skills (OpenCode, Cursor, Gemini CLI, ...) | `drexbite skill` | The skill, through the [skills CLI](https://github.com/vercel-labs/skills) (needs Node.js 22.20+) |
+| pi | `pi install git:github.com/nace-ai/drexhunt` | A `drexhunt` tool that draws the walk under the call as it runs, plus the skill |
+| Claude Code | `claude plugin marketplace add nace-ai/drexhunt`, then `claude plugin install drexhunt@drexhunt` | The skill; the agent runs `drexhunt search` |
+| Codex | `codex plugin marketplace add nace-ai/drexhunt`, then `codex plugin add drexhunt@drexhunt` | The skill; the agent runs `drexhunt search` |
+| Any other agent with skills (OpenCode, Cursor, Gemini CLI, ...) | `drexhunt skill` | The skill, through the [skills CLI](https://github.com/vercel-labs/skills) (needs Node.js 22.20+) |
 
-`drexbite skill` installs the skill that ships with the installed command, so the two always match. It asks which
+`drexhunt skill` installs the skill that ships with the installed command, so the two always match. It asks which
 agents to install for. Pass `--agent claude-code` (repeatable) to choose them, `--global` to install for your user
 instead of this project, and `--yes` to skip the questions.
 
-One repository serves every agent: `skills/drexbite/SKILL.md` is the skill, `.claude-plugin/` and `.codex-plugin/`
+One repository serves every agent: `skills/drexhunt/SKILL.md` is the skill, `.claude-plugin/` and `.codex-plugin/`
 (with `.agents/plugins/`) are the Claude Code and Codex plugin manifests, and `package.json` with `pi/` is the pi
 package. Only pi gets its own code, because only pi lets a tool draw its own output. Claude Code and Codex show the
 command's text.
 
 ### Over MCP
 
-`drexbite mcp` serves a `drexbite` tool over stdio, for the repository it starts in. The tool takes a `question` and an
-optional `scope`. It needs the `mcp` extra (`drexbite[mcp]`). For example, in Claude Code:
+`drexhunt mcp` serves a `drexhunt` tool over stdio, for the repository it starts in. The tool takes a `question` and an
+optional `scope`. It needs the `mcp` extra (`drexhunt[mcp]`). For example, in Claude Code:
 
 ```bash
-claude mcp add drexbite -e SYSTEM1_API_KEY=$SYSTEM1_API_KEY -- drexbite mcp
+claude mcp add drexhunt -e SYSTEM1_API_KEY=$SYSTEM1_API_KEY -- drexhunt mcp
 ```
 
 Codex, Cursor and any other MCP client add it the same way.
@@ -240,13 +244,13 @@ Codex, Cursor and any other MCP client add it the same way.
 import asyncio
 from pathlib import Path
 
-from drexbite.standalone import search_code
-from drexbite.systemone import SystemOne
+from drexhunt.standalone import search_code
+from drexhunt.systemone import SystemOne
 
 print(asyncio.run(search_code("where is the invoice total computed", Path("."), SystemOne.from_env())))
 ```
 
-The engine asks System 1 through `drexbite.decisions.Decider`, which has `name`, `max_state_tokens`, `usage` and
+The engine asks System 1 through `drexhunt.decisions.Decider`, which has `name`, `max_state_tokens`, `usage` and
 `ask(purpose, state, questions)`. Pass your own Decider to use another client.
 
 ## 🛠️ Development
@@ -257,7 +261,7 @@ uv run ruff check && uv run ruff format --check && uv run pyright && uv run pyte
 npm test    # the pi view
 ```
 
-To try the pi extension from a checkout, run `pi -e ./pi/index.ts` with `DREXBITE_BIN=.venv/bin/drexbite`.
+To try the pi extension from a checkout, run `pi -e ./pi/index.ts` with `DREXHUNT_BIN=.venv/bin/drexhunt`.
 
 ## 💬 Support
 

@@ -1,6 +1,6 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "drexbite",
+  "name": "drexhunt",
   "description": "Code search for coding agents: ask where something happens in a repository, get the few places that answer.",
   "owner": {
     "name": "Nace AI",
@@ -8,8 +8,8 @@
   },
   "plugins": [
     {
-      "name": "drexbite",
-      "description": "The drexbite skill: start code discovery with `drexbite search`, read the places it returns, handle an incomplete search honestly.",
+      "name": "drexhunt",
+      "description": "The drexhunt skill: start code discovery with `drexhunt search`, read the places it returns, handle an incomplete search honestly.",
       "source": "./",
       "category": "development"
     }
