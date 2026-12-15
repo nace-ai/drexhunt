@@ -78,6 +78,7 @@ async def test_the_coding_agent_it_runs_under_is_named_for_drex_s_agent_column()
     assert agent_of({"CLAUDECODE": "1"}) == "claude" and agent_of({"CODEX_THREAD_ID": "t"}) == "codex"
     assert agent_of({"AI_AGENT": "pi", "CLAUDECODE": "1"}) == "pi"  # pi sets AI_AGENT, which comes first
     assert agent_of({"AI_AGENT": "claude-code 2.1/agent\n"}) == "claude-code2.1agent"
+    assert agent_of({"GOOSE_TERMINAL": "1"}) == "goose" and agent_of({"FREEHAND_SESSION": "/s"}) == "freehand"
     seen: list[httpx.Headers] = []
 
     def handle(request: httpx.Request) -> httpx.Response:

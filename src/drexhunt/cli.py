@@ -23,6 +23,7 @@ import asyncio
 import json
 import os
 import shutil
+import sqlite3
 import subprocess
 import sys
 from collections.abc import Callable
@@ -35,6 +36,12 @@ EXIT_OK, EXIT_UNANSWERED, EXIT_USAGE = 0, 1, 2
 NO_KEY = (
     f"{NAME}: System 1 needs a key: set SYSTEM1_API_KEY (or DREX_API_KEY) for SYSTEM1_BASE_URL "
     "(default https://console.nace.ai/v1)"
+)
+# Codex sets it when its sandbox has no network; a search would retry the endpoint for minutes and then fail.
+NO_NETWORK = (
+    f"{NAME}: a search asks System 1 over the network, and this Codex sandbox has none "
+    "(CODEX_SANDBOX_NETWORK_DISABLED=1). Run the command outside the sandbox (ask for escalated permissions), "
+    "or set `network_access = true` under `[sandbox_workspace_write]` in ~/.codex/config.toml"
 )
 #: `drexhunt skill` installs the skill this package ships (`skills/`, in the wheel as `drexhunt/skills`) with the
 #: skills CLI (vercel-labs/skills), pinned, its npm lifecycle scripts off: it knows where each agent keeps its skills.
@@ -121,6 +128,9 @@ def main(argv: list[str] | None = None) -> int:
         from drexhunt.mcp import serve
 
         return serve(root)
+    if os.environ.get("CODEX_SANDBOX_NETWORK_DISABLED") == "1":
+        print(NO_NETWORK, file=sys.stderr)
+        return EXIT_USAGE
     return asyncio.run(_search(args.question, root, args.scope, args.jsonl))
 
 
@@ -144,6 +154,10 @@ async def _search(question: str, root: Path, scope: str | None, jsonl: bool) -> 
         return _failed(emit, f"{NAME}: {e}", EXIT_UNANSWERED)
     except TooManyFiles as e:
         return _failed(emit, f"{NAME}: {e}; search a subfolder as --root, or git-ignore what is not worth searching",
+                       EXIT_USAGE)  # fmt: skip
+    except (PermissionError, sqlite3.OperationalError) as e:
+        # A read-only sandbox (Codex's `read-only`): the index in `.intern/` is refreshed on every search.
+        return _failed(emit, f"{NAME}: cannot write the index in .intern/ ({e}); allow writes to the repository",
                        EXIT_USAGE)  # fmt: skip
     finally:
         await decider.aclose()

@@ -43,7 +43,8 @@ CLIENT = f"{NAME}/{__version__}"
 """Who asks, as Drex records it (`X-Nace-Client`, and appended to `User-Agent`): the package's name and version."""
 AGENT_HEADER = "X-Nace-Agent"
 """The coding agent the command runs under, for Drex's Agent column (`agent_of`): the channel stays drexhunt."""
-#: The variables coding agents set, as `@vercel/detect-agent` reads them after `AI_AGENT` (which pi sets).
+#: The variables coding agents set, as `@vercel/detect-agent` reads them after `AI_AGENT` (which pi and Claude Code
+#: set), then Goose's and Freehand's, which it does not know.
 AGENT_ENV: tuple[tuple[str, str], ...] = (
     ("CURSOR_TRACE_ID", "cursor"),
     ("CURSOR_AGENT", "cursor-cli"),
@@ -58,6 +59,8 @@ AGENT_ENV: tuple[tuple[str, str], ...] = (
     ("CLAUDE_CODE", "claude"),
     ("COPILOT_CLI", "github-copilot"),
     ("COPILOT_AGENT_SESSION_ID", "github-copilot"),
+    ("GOOSE_TERMINAL", "goose"),
+    ("FREEHAND_SESSION", "freehand"),
 )
 PURPOSE_HEADER = "X-Nace-Purpose"
 SUBJECT_HEADER = "X-Nace-Subject"

@@ -74,6 +74,30 @@ def test_the_command_line_prints_the_ranking_and_says_what_to_set_without_a_key(
     assert out.startswith("Places for: where is the invoice total computed\n1. pkg/billing.py")
 
 
+def test_a_sandbox_without_network_or_writes_is_named_rather_than_waited_on(
+    repo: Path, endpoint: Endpoint, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+):
+    monkeypatch.setenv("SYSTEM1_API_KEY", "key")
+    monkeypatch.setattr(SystemOne, "from_env", classmethod(lambda cls, env=None, **kw: client(endpoint)))
+    question = ["search", "where is the invoice total computed", "--root", str(repo)]
+    monkeypatch.setenv("CODEX_SANDBOX_NETWORK_DISABLED", "1")
+    assert cli.main(question) == cli.EXIT_USAGE and not endpoint.requests
+    assert "network_access = true" in capsys.readouterr().err
+
+    monkeypatch.delenv("CODEX_SANDBOX_NETWORK_DISABLED")
+    assert cli.main(question) == cli.EXIT_OK
+    home = repo / ".intern"
+    kept = [home, *home.iterdir()]
+    try:
+        for path in kept:
+            path.chmod(0o555 if path.is_dir() else 0o444)
+        assert cli.main(question) == cli.EXIT_USAGE
+        assert "cannot write the index" in capsys.readouterr().err
+    finally:
+        for path in kept:
+            path.chmod(0o755 if path.is_dir() else 0o644)
+
+
 def test_nothing_in_the_package_imports_intern_or_decision_search():
     # Run apart, so nothing another test imported counts.
     code = (
