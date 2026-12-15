@@ -4,14 +4,16 @@
   docs/assets/drexhunt-hero-{dark,light}.gif. Open it in a browser to watch it loop (?theme=light for the light one,
   &t=<seconds> for one still frame).
 
-  Drex, the T-rex, sits by the wordmark and sniffs out the question. As the search walks the tree, Drex tracks it
-  down a row at a time, leaving footprints: it leaps the branches System 1 keeps, which give off their scent, and
-  sniffs at the ones it closes and leaves them, cold and unopened. At the bottom the kept functions are its prey: a
-  sight locks on, Drex pounces, and each catch goes to the agent.
+  Drex, the T-rex, sits by the wordmark and sniffs out the question. Then it tracks the search down the tree, one
+  level at a time, leaving footprints, and every card waits, plain, until Drex reaches it. Drex puts its nose to the
+  card and sniffs: a card System 1 keeps gives off a green scent, and lights up as Drex breathes it in; its branch
+  opens, and its children appear on the next level; Drex leaps it and runs on. A card System 1 closes gives off only
+  grey dust, and goes cold and dashed, unopened. At the bottom the kept functions are its prey: once Drex has the
+  scent, a sight locks on, Drex pounces, and each catch goes to the agent.
 
   The walk is scripted and its scores are illustrative. The six places it catches, their line ranges and the 22 asks
-  are a real `drexhunt search` for QUESTION on this repository (0.4.0); the README shows that run. The numbers in the
-  footer are the README's Track record table. Change them together.
+  are a real `drexhunt search` for QUESTION on this repository (0.4.0); the README shows that run. Change them
+  together. The hero carries no benchmark numbers, so that a new Track record doesn't mean rendering it again.
 -->
 <html>
 <head>
@@ -28,7 +30,7 @@
     --chip: #f3f2ec; --dust: #a3a198; --logo: url(../nace-logo-black.svg);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 1200px; height: 780px; overflow: hidden; }
+  html, body { width: 1200px; height: 760px; overflow: hidden; }
   body {
     background: var(--bg); color: var(--text); position: relative;
     background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
@@ -66,7 +68,7 @@
   .print { position: absolute; }
   .print rect { fill: var(--muted); }
   .mote { position: absolute; width: 4px; height: 4px; background: var(--dust); }
-  .wisp { position: absolute; width: 3px; height: 3px; background: var(--accent); }
+  .mote.scent { background: var(--accent); }
   .sight { position: absolute; z-index: 4; }
   .sight i { position: absolute; width: 10px; height: 10px; border: 0 solid var(--accent); }
   .sight i:nth-child(1) { left: 0; top: 0; border-width: 2px 0 0 2px; }
@@ -87,8 +89,6 @@
   .catch .f { font-size: 12px; font-weight: 600; }
   .catch .r { font-size: 11px; color: var(--muted); white-space: nowrap; }
 
-  .foot { top: 742px; font-size: 12px; color: var(--muted); }
-  .foot b { color: var(--text); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -99,7 +99,7 @@
   <div class="abs chips mono"><span class="chip">CLI</span><span class="chip">MCP server</span><span class="chip">pi</span><span class="chip">Claude Code</span><span class="chip">Codex</span></div>
 
   <div class="abs ask"><span class="label mono">QUESTION</span><span class="q" id="q"></span></div>
-  <svg class="abs edges" id="edges" width="1200" height="780"></svg>
+  <svg class="abs edges" id="edges" width="1200" height="760"></svg>
   <div id="prints"></div>
   <div id="cards"></div>
   <div id="sights"></div>
@@ -107,9 +107,6 @@
   <div class="abs tray" id="tray"><div class="head">Caught for the agent</div><div class="count mono" id="count">22 asks · 6 line ranges · the rest of the repository stays unopened</div></div>
   <div id="catches"></div>
   <div class="dino" id="dino"></div>
-
-  <div class="abs foot mono" style="left:56px">Scripted hunt · the places it catches are the ones a real drexhunt search returned</div>
-  <div class="abs foot mono" style="right:56px">SWE-bench Verified: right file first <b>0.87</b> · <b>$0.006</b> a search</div>
 <script>
 const QUESTION = "Where does a search decide which branches to keep and which to close unopened?";
 // Rows: y of each level; a node: id, name, detail, level, x, parent, kept, score (illustrative).
@@ -192,7 +189,7 @@ const U = 2.3;                          // px a pixel
 const DW = 24 * U, DH = 20 * U;          // Drex's size
 const SPEED = 1100;                      // px/s, running
 const CHOMP = 0.14;                      // s, one snap of the jaws
-const SNIFF = 0.28;                      // s, a sniff at a card: the head bobs down twice
+const SNIFF = 0.26;                      // s, a sniff at a card: the head bobs down twice
 const STRIDE = 36;                       // px between footprints
 const FOOT = DW - 10 * U;                // from the snout back to the feet
 const PRINT = [".....##", "...##..", "#######", "...##..", ".....##"];  // a footprint: three toes ahead, the heel behind
@@ -250,16 +247,20 @@ for (const n of NODES) {
   lit.setAttribute("d", d); lit.setAttribute("fill", "none"); lit.setAttribute("stroke", "var(--accent)"); lit.setAttribute("stroke-width", "2");
   lit.setAttribute("pathLength", "1"); lit.setAttribute("stroke-dasharray", "1 1");
   edgesEl.append(base, lit);
-  n.base = base; n.lit = lit;
+  n.base = base; n.lit = lit; n.len = base.getTotalLength();
 }
 const title = document.getElementById("title").getBoundingClientRect();
 HOME.x = title.right + 14 + DW; HOME.base = title.top + 66;
 
-// ---- The script: when each level appears and is decided, and Drex's moves, as timed segments. ----
-const APPEAR = [], DECIDE = [], moves = [], prints = [], motes = [], wisps = [];
+// ---- The script: Drex's moves as timed segments, and when each card shows, is sniffed and is decided. ----
+// A card shows once its parent is kept, waits plain until Drex reaches it, and is decided when Drex has sniffed it.
+const LEAF = Math.max(...NODES.map((n) => n.level));
+const moves = [], prints = [], motes = [];
 let T = 0, X = HOME.x, B = HOME.base, F = 1;  // the clock, Drex's snout x, feet y and facing (1 right, -1 left)
 const move = (dur, f) => { moves.push({ t0: T, t1: T + dur, f }); T += dur; };
 const at = (x, base, facing, extra = {}) => ({ x, base, facing, legs: "stand", open: 0, low: 0, ...extra });
+const lane = (level) => Math.max(...NODES.filter((n) => n.level === level).map((n) => n.bottom)) + 10;
+const inRow = (level, dir) => NODES.filter((n) => n.level === level).sort((a, b) => dir * (a.cx - b.cx));
 
 function idle(dur, chomps = [], sniffs = []) {
   const x = X, b = B, f = F, t0 = T;
@@ -272,6 +273,7 @@ function idle(dur, chomps = [], sniffs = []) {
 function run(x1) {
   // A footprint every STRIDE px, under the feet, toes the way Drex runs.
   const x0 = X, b = B, f = F, t0 = T, dist = Math.abs(x1 - x0), dir = Math.sign(x1 - x0) || f;
+  if (dist < 1) return;
   for (let d = STRIDE / 2; d < dist; d += STRIDE) prints.push({ t: t0 + d / SPEED, x: x0 + dir * d - f * FOOT, y: b, dir, k: prints.length });
   move(dist / SPEED, (p, t) => at(lerp(x0, x1, p), b, f, { legs: Math.floor(t * 16) % 2 ? "a" : "b" }));
   X = x1;
@@ -281,75 +283,70 @@ function hop(x1, b1, height, dur, facing = F, extra = () => ({})) {
   move(dur, (p) => at(lerp(x0, x1, p), lerp(b0, b1, p) - height * 4 * p * (1 - p), facing, extra(p)));
   X = x1; B = b1; F = facing;
 }
-function sniff(n) {
-  // Nose to the card's edge, the head bobs down twice, and what it breathes in is dust: no scent here.
-  const x = X, b = B, f = F, t0 = T, edge = f > 0 ? n.left : n.right;
-  for (let k = 0; k < 9; k++) {
-    motes.push({ t: t0 + k * 0.028, x0: edge + f * (4 + 22 * rand()), y0: n.top + n.h * (0.15 + 0.7 * rand()), x1: x, y1: b - DH + 3 * U });
-  }
-  move(SNIFF, (p) => at(x, b, f, { low: Math.floor(p * 4) % 2 === 0 ? 1 : 0 }));
+function turn() {
+  // About face where it stands: the sprite keeps its place, so the snout moves to the other side.
+  X -= F * DW; F = -F;
+  idle(0.08);
 }
-function scent(n) {
-  // A kept card gives off its scent as Drex leaps it: three wisps rise.
-  for (let w = 0; w < 3; w++) for (let k = 0; k < 4; k++) {
-    wisps.push({ t: T + w * 0.06 + k * 0.07, x: n.left + n.w * (0.25 + 0.25 * w), y: n.top - 2, ph: w * 2 + k });
+function sniff(n) {
+  // Nose to the card's edge, the head bobs down twice, and Drex breathes in what the card gives off: a green scent
+  // if System 1 keeps it, grey dust if it closes it. Then the card is decided, and a kept card's branch opens.
+  const x = X, b = B, f = F, t0 = T, edge = f > 0 ? n.left : n.right;
+  for (let k = 0; k < 10; k++) {
+    motes.push({ t: t0 + k * 0.024, scent: n.kept, x0: edge + f * (4 + 26 * rand()), y0: n.top + n.h * (0.15 + 0.7 * rand()), x1: x, y1: b - DH + 3 * U });
   }
+  n.sniff = t0;
+  move(SNIFF, (p) => at(x, b, f, { low: Math.floor(p * 4) % 2 === 0 ? 1 : 0 }));
+  n.decide = T;
+  if (n.kept) for (const c of NODES.filter((c) => c.parent === n.id)) c.show = T + 0.15;
 }
 function pounce(n, x1, base) {
-  // The sight locks on as Drex comes. It crouches, leaps onto the card, pins it and snaps it as it lands, and hops
-  // down the far side.
-  n.lock = T - 0.32;
+  // The prey: a sight locks on, Drex crouches, leaps onto the card, pins it and snaps it as it lands, and hops down
+  // the far side.
+  n.lock = T;
   const x = X, b = B, f = F;
-  move(0.1, () => at(x, b, f, { low: 1 }));
+  move(0.16, () => at(x, b, f, { low: 1 }));
   const onX = n.cx + f * DW * 0.5;
-  hop(onX, n.top + n.h * 0.6, 8, Math.max(0.28, (Math.abs(onX - X) / SPEED) * 1.6), f, (p) => ({ open: p > 0.45 && p < 0.94 ? 1 : 0 }));
+  hop(onX, n.top + n.h * 0.6, 8, Math.max(0.26, (Math.abs(onX - X) / SPEED) * 1.6), f, (p) => ({ open: p > 0.45 && p < 0.94 ? 1 : 0 }));
   n.caught = T;
-  idle(0.08);
-  hop(x1, base, 12, 0.22, f);
+  idle(0.06);
+  hop(x1, base, 12, 0.2, f);
 }
 function row(level) {
-  // Along a row in Drex's direction: leap the kept cards (at the bottom, pounce on them); sniff the closed ones and
-  // walk on past.
-  const cards = NODES.filter((n) => n.level === level).sort((a, b) => F * (a.cx - b.cx));
-  const base = Math.max(...cards.map((n) => n.bottom)) + 10;
-  const near = (n) => (F > 0 ? n.left : n.right);
-  const ahead = cards.filter((n) => F * (near(n) - X) >= -1);  // the ones behind Drex where it lands were kept
-  ahead.forEach((n, i) => {
-    if (!n.kept) {
-      run(near(n) - F * 3);
-      sniff(n);
-      return;
-    }
-    run(near(n) - F * 10);
+  // Along a row the way Drex faces, card by card: sniff it; past a closed one, walk on; over a kept one, leap; at
+  // the bottom, pounce on it.
+  const cards = inRow(level, F), base = lane(level);
+  const near = (n) => (F > 0 ? n.left : n.right) - F * 3;
+  cards.forEach((n, i) => {
+    run(near(n));
+    sniff(n);
+    if (!n.kept) return;
     let far = (F > 0 ? n.right : n.left) + F * (DW * 0.55 + 8);
-    const next = ahead[i + 1];
-    if (next) far = F > 0 ? Math.min(far, near(next) - 2) : Math.max(far, near(next) + 2);
-    if (level === 4) pounce(n, far, base);
-    else {
-      scent(n);
-      hop(far, base, n.h + 26, Math.max(0.3, (Math.abs(far - X) / SPEED) * 1.25));
-    }
+    const next = cards[i + 1];
+    if (next) far = F > 0 ? Math.min(far, near(next)) : Math.max(far, near(next));
+    if (level === LEAF) pounce(n, far, base);
+    else hop(far, base, n.h + 26, Math.max(0.28, (Math.abs(far - X) / SPEED) * 1.25));
   });
-  return base;
+}
+function descend(level) {
+  // Down to the next level, which Drex walks the other way: it hops to the first card there, still facing the way it
+  // moves, and turns around.
+  const D = -F, first = inRow(level, D)[0];
+  const snout = D > 0 ? first.left - 3 : first.right + 3;
+  const left = D > 0 ? snout - DW : snout;  // the sprite's left edge there
+  const x1 = F > 0 ? left + DW : left;
+  hop(x1, lane(level), 24, Math.max(0.34, (Math.abs(x1 - X) / SPEED) * 1.3));
+  turn();
 }
 
-// Intro: the question types while Drex waits by the wordmark and sniffs the air.
+// Intro: the question types while Drex waits by the wordmark and sniffs the air. The repository card shows, and Drex
+// hops down to it.
 idle(2.0, [], [0.4, 0.58, 1.3, 1.48]);
-APPEAR[0] = 1.9; DECIDE[0] = 2.05;
-for (let level = 1; level <= 4; level++) {
-  APPEAR[level] = DECIDE[level - 1] + 0.3;
-  DECIDE[level] = Math.max(APPEAR[level] + 0.75, T + 0.05);
-  if (T < DECIDE[level]) idle(DECIDE[level] - T);
-  // Down to the row's start: the next free spot in the direction of travel.
-  const cards = NODES.filter((n) => n.level === level);
-  const base = Math.max(...cards.map((n) => n.bottom)) + 10;
-  let landX, face;
-  if (level === 1) { landX = 560; face = 1; }
-  else if (F > 0) { face = -1; landX = Math.max(...cards.map((n) => n.right)) + 8; }
-  else { face = 1; landX = Math.min(...cards.map((n) => n.left)) - 8; }
-  hop(landX, base, level === 1 ? 40 : 24, level === 1 ? 0.5 : 0.36, face);
-  row(level);
-}
+byId.repo.show = 1.8;
+hop(byId.repo.left - 3, lane(0), 30, 0.5, 1);
+row(0);
+for (let level = 1; level <= LEAF; level++) { descend(level); row(level); }
+for (const n of NODES) if (n.show === undefined || n.decide === undefined) throw new Error(`${n.id} is never reached`);
 // Off the edge, then back by the wordmark, where it snaps its jaws: a good hunt.
 run(F < 0 ? -DW - 20 : 1200 + DW + 20);
 const OFF = T;
@@ -357,8 +354,8 @@ T += 0.5;
 X = HOME.x; B = HOME.base - 60; F = 1;
 hop(HOME.x, HOME.base, 0, 0.3, 1);
 const SETTLED = T + 0.2;
-idle(3.5, [0.4, 0.62]);
-const END = SETTLED + 3.4;
+idle(3.2, [0.4, 0.62]);
+const END = SETTLED + 3.0;
 const POSTER = END - SETTLED;  // the GIF starts here: the finished search, the frame shown when motion is reduced
 
 const add = (parent, cls, html = "") => {
@@ -375,8 +372,7 @@ const printEls = prints.map((p) => {
   el.style.transform = p.dir > 0 ? "" : "scaleX(-1)";
   return el;
 });
-const moteEls = motes.map(() => add("motes", "mote"));
-const wispEls = wisps.map(() => add("motes", "wisp"));
+const moteEls = motes.map((m) => add("motes", m.scent ? "mote scent" : "mote"));
 for (const n of NODES.filter((n) => n.lock !== undefined)) {
   n.sight = add("sights", "sight", "<i></i><i></i><i></i><i></i>");
   Object.assign(n.sight.style, { left: n.left - 6 + "px", top: n.top - 6 + "px", width: n.w + 12 + "px", height: n.h + 12 + "px" });
@@ -400,19 +396,30 @@ function render(t) {
   edgesEl.style.opacity = out;
 
   for (const n of NODES) {
-    const a = ease(seg(t, APPEAR[n.level], APPEAR[n.level] + 0.3)), when = DECIDE[n.level];
-    const decided = t >= when, dim = n.kept ? 0 : seg(t, when, when + 0.3);
+    // Plain until Drex sniffs it, dashed green while it does, then lit (kept) or cold (closed). The score bar fills
+    // with the sniff.
+    const a = ease(seg(t, n.show, n.show + 0.3)), decided = t >= n.decide;
+    const sniffing = t >= n.sniff && !decided, dim = n.kept ? 0 : seg(t, n.decide, n.decide + 0.3);
+    const lit = n.kept ? Math.sin(Math.PI * seg(t, n.decide, n.decide + 0.3)) : 0;
     const snap = n.caught !== undefined ? Math.sin(Math.PI * seg(t, n.caught, n.caught + 0.22)) : 0;
-    n.el.style.opacity = a * (1 - 0.35 * dim) * out;
-    n.el.style.transform = `translate(-50%, ${(1 - a) * 8}px) scale(${1 + 0.08 * snap})`;
-    n.el.classList.toggle("checking", a > 0 && !decided);
+    n.el.style.opacity = a * (1 - 0.38 * dim) * out;
+    n.el.style.transform = `translate(-50%, ${(1 - a) * 8}px) scale(${1 + 0.06 * lit + 0.08 * snap})`;
+    n.el.classList.toggle("checking", sniffing);
     n.el.classList.toggle("kept", decided && n.kept);
     n.el.classList.toggle("closed", decided && !n.kept);
-    n.fill.style.width = n.score * ease(seg(t, APPEAR[n.level] + 0.15, when)) * 100 + "%";
+    n.fill.style.width = n.score * ease(seg(t, n.sniff, n.decide)) * 100 + "%";
     if (n.base) {
-      n.base.style.opacity = a * (n.kept || !decided ? 1 : 0.6);
-      n.base.setAttribute("stroke-dasharray", decided && !n.kept ? "3 4" : "none");
-      n.lit.setAttribute("stroke-dashoffset", n.kept ? 1 - ease(seg(t, when - 0.3, when)) : 1);
+      // The edge grows down from the parent as its branch opens; it goes dashed if the card is closed, and the
+      // trail lights from the parent once the card is kept.
+      if (decided && !n.kept) {
+        n.base.style.opacity = 0.6;
+        n.base.setAttribute("stroke-dasharray", "3 4"); n.base.setAttribute("stroke-dashoffset", 0);
+      } else {
+        n.base.style.opacity = 1;
+        n.base.setAttribute("stroke-dasharray", `${n.len} ${n.len}`);
+        n.base.setAttribute("stroke-dashoffset", n.len * (1 - ease(seg(t, n.show - 0.15, n.show + 0.1))));
+      }
+      n.lit.setAttribute("stroke-dashoffset", n.kept ? 1 - ease(seg(t, n.decide, n.decide + 0.25)) : 1);
     }
     if (n.sight) {
       const lock = ease(seg(t, n.lock, n.lock + 0.24)), done = seg(t, n.caught + 0.05, n.caught + 0.3);
@@ -422,7 +429,8 @@ function render(t) {
   }
   prints.forEach((p, i) => {
     const dt = t - p.t;
-    printEls[i].style.opacity = dt < 0 ? 0 : 0.6 * (1 - seg(dt, 1.2, 2.4)) * out;
+    // Each print fades after a while, and the last ones while Drex goes home, so the finished hunt shows none.
+    printEls[i].style.opacity = dt < 0 ? 0 : 0.6 * (1 - seg(dt, 1.2, 2.4)) * (1 - seg(t, OFF, SETTLED)) * out;
   });
   motes.forEach((m, i) => {
     const q = (t - m.t) / 0.22, el = moteEls[i];
@@ -430,13 +438,6 @@ function render(t) {
     el.style.opacity = Math.min(1, (1 - q) * 4) * out;
     el.style.left = lerp(m.x0, m.x1, ease(q)) + "px";
     el.style.top = lerp(m.y0, m.y1, ease(q)) + "px";
-  });
-  wisps.forEach((w, i) => {
-    const q = (t - w.t) / 0.6, el = wispEls[i];
-    if (q < 0 || q > 1) { el.style.opacity = 0; return; }
-    el.style.opacity = 0.9 * (1 - q) * out;
-    el.style.left = w.x + 3 * Math.sin(q * 9 + w.ph) + "px";
-    el.style.top = w.y - 34 * q + "px";
   });
 
   // Drex.
