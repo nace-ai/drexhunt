@@ -12,8 +12,8 @@
   scent, a sight locks on, Drex pounces, and each catch goes to the agent.
 
   The walk is scripted and its scores are illustrative. The six places it catches, their line ranges and the 22 asks
-  are a real `drexhunt search` for QUESTION on this repository (0.4.0); the README shows that run. The numbers in the
-  footer are the README's Track record table. Change them together.
+  are a real `drexhunt search` for QUESTION on this repository (0.4.0); the README shows that run. Change them
+  together. The hero carries no benchmark numbers, so that a new Track record doesn't mean rendering it again.
 -->
 <html>
 <head>
@@ -30,7 +30,7 @@
     --chip: #f3f2ec; --dust: #a3a198; --logo: url(../nace-logo-black.svg);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 1200px; height: 780px; overflow: hidden; }
+  html, body { width: 1200px; height: 760px; overflow: hidden; }
   body {
     background: var(--bg); color: var(--text); position: relative;
     background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
@@ -89,8 +89,6 @@
   .catch .f { font-size: 12px; font-weight: 600; }
   .catch .r { font-size: 11px; color: var(--muted); white-space: nowrap; }
 
-  .foot { top: 742px; font-size: 12px; color: var(--muted); }
-  .foot b { color: var(--text); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -101,7 +99,7 @@
   <div class="abs chips mono"><span class="chip">CLI</span><span class="chip">MCP server</span><span class="chip">pi</span><span class="chip">Claude Code</span><span class="chip">Codex</span></div>
 
   <div class="abs ask"><span class="label mono">QUESTION</span><span class="q" id="q"></span></div>
-  <svg class="abs edges" id="edges" width="1200" height="780"></svg>
+  <svg class="abs edges" id="edges" width="1200" height="760"></svg>
   <div id="prints"></div>
   <div id="cards"></div>
   <div id="sights"></div>
@@ -109,9 +107,6 @@
   <div class="abs tray" id="tray"><div class="head">Caught for the agent</div><div class="count mono" id="count">22 asks · 6 line ranges · the rest of the repository stays unopened</div></div>
   <div id="catches"></div>
   <div class="dino" id="dino"></div>
-
-  <div class="abs foot mono" style="left:56px">Scripted hunt · the places it catches are the ones a real drexhunt search returned</div>
-  <div class="abs foot mono" style="right:56px">SWE-bench Verified: right file first <b>0.87</b> · <b>$0.006</b> a search</div>
 <script>
 const QUESTION = "Where does a search decide which branches to keep and which to close unopened?";
 // Rows: y of each level; a node: id, name, detail, level, x, parent, kept, score (illustrative).
