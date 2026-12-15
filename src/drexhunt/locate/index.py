@@ -13,7 +13,7 @@ for the workspace extension, so both can index the same directory.
 `build` is incremental: a file whose size and mtime are unchanged keeps its entry, the rest are processed again,
 removed files leave, and the tree and keywords are recomputed over the whole (they are cheap). It never calls a model.
 In a git work tree it indexes the files git sees, so what .gitignore keeps out of git is not searched either (in
-audit-app 16k files, not the 478k a walk found under its ignored client workspaces); MAX_FILES bounds one index.
+one repository 16k files, not the 478k a walk found under its ignored folders); MAX_FILES bounds one index.
 
 Files whose processor is marked ``parallel`` (PDFs: OCR takes seconds a page) are processed in worker processes, a
 few at a time, so a build uses the machine and a native crash in a processor (OpenCV's resize under OCR segfaulted
@@ -595,7 +595,7 @@ def _pool(
 def _write(path: Path, index: Index) -> None:
     """Replace ``path`` whole, so a reader never sees half an index."""
     tmp = path.with_suffix(".tmp")
-    # Bytes straight from the serializer: model_dump_json's str and its encoding were 1.2 GB more at audit-app's size.
+    # Bytes straight from the serializer: model_dump_json's str and its encoding were 1.2 GB more at 16k files.
     tmp.write_bytes(index.__pydantic_serializer__.to_json(index))
     tmp.replace(path)
 

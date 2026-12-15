@@ -2,13 +2,13 @@ NACE AI OPEN RAIL-M LICENSE (MODIFIED)
 
 Version 1.0, October 2026
 Based on the Open RAIL-M License (http://licenses.ai/), as modified by Nace.AI, Inc.
-This is the license of the Drex models (https://huggingface.co/nace-ai), applied to the Intern software.
+This is the license of the Drex models (https://huggingface.co/nace-ai), applied to the drexhunt software.
 
 PLEASE READ THESE TERMS CAREFULLY BEFORE USING THE SOFTWARE OR A DERIVATIVE OF THE SOFTWARE MADE AVAILABLE IN CONNECTION WITH THESE TERMS. BY DOWNLOADING, REPRODUCING, DISTRIBUTING, HOSTING OR USING THE SOFTWARE OR A DERIVATIVE OF THE SOFTWARE IN ANY MANNER, YOU ("YOU") AGREE TO BE BOUND BY THESE TERMS (THE "AGREEMENT") TO THE EXCLUSION OF ALL OTHER TERMS. YOU REPRESENT AND WARRANT THAT YOU HAVE THE AUTHORITY TO ENTER INTO THIS AGREEMENT; IF YOU ARE ENTERING INTO THIS AGREEMENT ON BEHALF OF AN ORGANIZATION OR ENTITY, "YOU" REFERS TO THAT ORGANIZATION OR ENTITY AND ITS AFFILIATES. IF YOU DO NOT AGREE TO ALL OF THE FOLLOWING, YOU MAY NOT DOWNLOAD, REPRODUCE, DISTRIBUTE, HOST OR USE THE SOFTWARE OR A DERIVATIVE OF THE SOFTWARE IN ANY MANNER.
 
 SECTION I: PREAMBLE
 
-This License is a modified Open RAIL-M License that applies to Intern, the agent software released by Nace.AI, Inc. The Drex models Intern can use as its System 1 are licensed separately, under the same terms as they apply to models.
+This License is a modified Open RAIL-M License that applies to drexhunt, the code search software released by Nace.AI, Inc. The Drex models drexhunt can use as its System 1 are licensed separately, under the same terms as they apply to models.
 
 "Open" indicates that the Software is freely accessible to downstream users, including for commercial use by individuals and smaller organizations below the thresholds in Attachment A. "RAIL" indicates that use restrictions apply to the Software, its Derivatives and its Output, and that those restrictions must be carried forward to anyone who receives the Software or a Derivative.
 
@@ -18,7 +18,7 @@ NOW THEREFORE, You and Licensor agree as follows:
 
 (a) "Licensor" means Nace.AI, Inc. and its affiliates.
 
-(b) "Software" means the Intern source code, documentation, configuration files, prompts, model profiles and other assets released by Licensor under this License.
+(b) "Software" means the drexhunt source code, documentation, configuration files, prompts, model profiles and other assets released by Licensor under this License.
 
 (c) "Derivatives of the Software" means all modifications to the Software, works based on the Software, and any software that incorporates the Software in whole or in part, including forks, ports and translations.
 
@@ -60,7 +60,7 @@ SECTION III: CONDITIONS OF USAGE, DISTRIBUTION AND REDISTRIBUTION
 
 SECTION IV: OTHER PROVISIONS
 
-9. Trademarks. Nothing in this License permits You to use Licensor's trademarks, trade names or logos, including "Nace", "Nace.AI", "Intern" and "Drex", except as needed for attribution under paragraph 8, or to suggest endorsement by or misrepresent Your relationship with Licensor. All rights not expressly granted are reserved by Licensor.
+9. Trademarks. Nothing in this License permits You to use Licensor's trademarks, trade names or logos, including "Nace", "Nace.AI", "Intern", "Drexhunt" and "Drex", except as needed for attribution under paragraph 8, or to suggest endorsement by or misrepresent Your relationship with Licensor. All rights not expressly granted are reserved by Licensor.
 
 10. Disclaimer of Warranty. Unless required by applicable law or agreed to in writing, Licensor provides the Software "AS IS", WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied, including without limitation any warranties or conditions of TITLE, NON-INFRINGEMENT, MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. You are solely responsible for determining the appropriateness of using or redistributing the Software and Derivatives of the Software, including the accuracy and reliability of any Output, and assume all risks associated with Your exercise of permissions under this License.
 
