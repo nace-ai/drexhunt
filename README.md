@@ -275,4 +275,12 @@ For releases and news, follow Nace on [X](https://x.com/NaceAI) and [LinkedIn](h
 
 ## 📜 License
 
-The Nace AI Open RAIL-M license: see [LICENSE](LICENSE).
+drexhunt is source-available under the Nace AI Open RAIL-M license. It is not an OSI open-source license. In short:
+
+- Personal use and research are allowed.
+- An organization with more than $1M in revenue in the last 12 months, or more than $1M raised, needs a
+  commercial license for any other use.
+- A provider of a product or service that competes with Nace's may not use it.
+
+[LICENSE](LICENSE) has the full terms, and they are what applies. For a commercial license, use the contact at
+its end.
