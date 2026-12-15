@@ -1,4 +1,4 @@
-// The search drawn from `drexbite search --jsonl`: a trimmed port of Intern's view (extensions/drexbite/code_view.py).
+// The search drawn from `drexhunt search --jsonl`: a trimmed port of Intern's view (extensions/drexhunt/code_view.py).
 // Pure functions of the events, no pi imports, so `node --test` runs them. The state is plain JSON: pi keeps it with
 // the tool result and draws a finished search again from it after a reload.
 
@@ -71,7 +71,7 @@ export function emptyState(): State {
 	return { order: [], nodes: {}, asks: 0, cost: 0, elapsed: 0, ranking: [], finished: false };
 }
 
-/** One line of `drexbite search --jsonl` into the state. */
+/** One line of `drexhunt search --jsonl` into the state. */
 export function merge(state: State, event: any): void {
 	switch (event?.type) {
 		case "index":

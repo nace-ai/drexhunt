@@ -1,4 +1,4 @@
-"""`drexbite`: the question walks the workspace tree with System 1, sixteen cards to a state.
+"""`drexhunt`: the question walks the workspace tree with System 1, sixteen cards to a state.
 
     tree nodes ──noul──▶ files ──noul──▶ chunks ──noul──▶ leaf text ──noul──▶ top files side by side ──choice
 
@@ -34,7 +34,7 @@ from typing import TYPE_CHECKING, Literal
 
 from pydantic import BaseModel, Field
 
-from drexbite.decisions import (
+from drexhunt.decisions import (
     Answer,
     ChoiceAnswer,
     ChoiceQuestion,
@@ -44,14 +44,14 @@ from drexbite.decisions import (
     Question,
     Unavailable,
 )
-from drexbite.locate.index import DERIVED_DIR, pages_of
-from drexbite.locate.lexical import Hit, Lexical
-from drexbite.locate.trace import Ranked, Tracer, TraceSink
+from drexhunt.locate.index import DERIVED_DIR, pages_of
+from drexhunt.locate.lexical import Hit, Lexical
+from drexhunt.locate.trace import Ranked, Tracer, TraceSink
 
 if TYPE_CHECKING:
-    from drexbite.locate.index import FileEntry, Index
-    from drexbite.locate.processors import Chunk
-    from drexbite.locate.tree import Node
+    from drexhunt.locate.index import FileEntry, Index
+    from drexhunt.locate.processors import Chunk
+    from drexhunt.locate.tree import Node
 
 # The survivor rule: options scoring at least best * GAP (and MIN_PROB), at least KEEP_MIN of them, at most a cap.
 MIN_PROB = 0.05

@@ -26,11 +26,11 @@ from typing import TYPE_CHECKING
 
 from pydantic import BaseModel
 
-from drexbite.locate import grouping
-from drexbite.locate.index import DERIVED_DIR, ignore, pages_of
+from drexhunt.locate import grouping
+from drexhunt.locate.index import DERIVED_DIR, ignore, pages_of
 
 if TYPE_CHECKING:
-    from drexbite.locate.index import FileEntry, Index
+    from drexhunt.locate.index import FileEntry, Index
 
 LEXICAL_DB = "lexical.sqlite"
 #: Bumped when what a passage holds changes: an older table is rebuilt.

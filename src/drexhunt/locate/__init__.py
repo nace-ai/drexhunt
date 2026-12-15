@@ -1,4 +1,4 @@
-"""The engine behind `drexbite`: a directory indexed as cards and chunks in a balanced search tree (`index`,
+"""The engine behind `drexhunt`: a directory indexed as cards and chunks in a balanced search tree (`index`,
 `processors`, `cards`, `grouping`, `tree`), searched by System 1 sixteen cards to a state (`search`), kept fresh for an
 extension's tool (`store`). Extensions choose the processors that build the index and the questions asked:
 `extensions.code_search` for code, `extensions.workspace` for the files of an office. Needs numpy, scipy and networkx

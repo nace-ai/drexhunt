@@ -6,10 +6,10 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from drexbite.locate.questions import CODE
-from drexbite.locate.search import CARDS_PER_STATE, CHARS_PER_TOKEN, search
-from drexbite.standalone import fresh_index
-from drexbite.systemone import SystemOne
+from drexhunt.locate.questions import CODE
+from drexhunt.locate.search import CARDS_PER_STATE, CHARS_PER_TOKEN, search
+from drexhunt.standalone import fresh_index
+from drexhunt.systemone import SystemOne
 
 from .conftest import Endpoint
 

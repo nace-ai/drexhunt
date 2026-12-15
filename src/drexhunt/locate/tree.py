@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING, Literal
 
 from pydantic import BaseModel
 
-from drexbite.locate import cards, grouping
+from drexhunt.locate import cards, grouping
 
 if TYPE_CHECKING:
     import numpy as np

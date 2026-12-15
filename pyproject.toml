@@ -1,6 +1,6 @@
 [project]
-name = "drexbite"
-version = "0.3.0"
+name = "drexhunt"
+version = "0.4.0"
 description = "Search a repository by asking a decision model about a tree of cards"
 readme = "README.md"
 license = "LicenseRef-Nace-AI-Open-RAIL-M"
@@ -32,24 +32,24 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# `drexbite mcp`: the MCP server.
+# `drexhunt mcp`: the MCP server.
 mcp = [
     "mcp>=1.30,<2",
 ]
 
 [project.scripts]
-drexbite = "drexbite.cli:main"
+drexhunt = "drexhunt.cli:main"
 
 [build-system]
 requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/drexbite"]
+packages = ["src/drexhunt"]
 
-# The agent skill, which `drexbite skill` installs from the package: the copy that matches the command.
+# The agent skill, which `drexhunt skill` installs from the package: the copy that matches the command.
 [tool.hatch.build.targets.wheel.force-include]
-"skills" = "drexbite/skills"
+"skills" = "drexhunt/skills"
 
 [dependency-groups]
 dev = [

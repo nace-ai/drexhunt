@@ -1,4 +1,4 @@
-"""The standalone client: every request names drexbite as its manifest does, a refused key ends the ask at once, a
+"""The standalone client: every request names drexhunt as its manifest does, a refused key ends the ask at once, a
 rate limit is waited out."""
 
 from __future__ import annotations
@@ -11,8 +11,8 @@ from importlib.metadata import metadata
 import httpx
 import pytest
 
-from drexbite.decisions import NoulAnswer, NoulQuestion, Question
-from drexbite.systemone import SystemOne, Unavailable
+from drexhunt.decisions import NoulAnswer, NoulQuestion, Question
+from drexhunt.systemone import SystemOne, Unavailable
 
 from .conftest import answers
 
@@ -33,7 +33,7 @@ def client(statuses: list[int], sent: list[str], models: list[str]) -> SystemOne
     return SystemOne.on_its_own(url, "key", models, retry_window_s=5, transport=transport)
 
 
-async def test_every_request_names_drexbite_and_its_version_as_its_manifest_has_them():
+async def test_every_request_names_drexhunt_and_its_version_as_its_manifest_has_them():
     """Drex attributes traffic by `X-Nace-Client` (the part before the slash) and drops a malformed one."""
     seen: list[httpx.Headers] = []
 
@@ -46,7 +46,7 @@ async def test_every_request_names_drexbite_and_its_version_as_its_manifest_has_
     decider = SystemOne.on_its_own(url, "key", ["drex-latest"], transport=transport)
     await decider.ask("test", "invoice total\n\ncard", QUESTIONS)
     await decider.aclose()
-    manifest = metadata("drexbite")
+    manifest = metadata("drexhunt")
     declared = f"{manifest['Name']}/{manifest['Version']}"
     assert seen and all(h["x-nace-client"] == declared for h in seen)
     assert all(h["user-agent"].split()[-1] == declared for h in seen)
@@ -72,7 +72,7 @@ async def test_a_rate_limit_or_one_model_refusing_is_still_answered():
 
 
 async def test_the_coding_agent_it_runs_under_is_named_for_drex_s_agent_column():
-    from drexbite.systemone import agent_of
+    from drexhunt.systemone import agent_of
 
     assert agent_of({}) is None
     assert agent_of({"CLAUDECODE": "1"}) == "claude" and agent_of({"CODEX_THREAD_ID": "t"}) == "codex"
@@ -89,7 +89,7 @@ async def test_the_coding_agent_it_runs_under_is_named_for_drex_s_agent_column()
     decider = SystemOne.from_env(env, transport=httpx.MockTransport(handle))
     await decider.ask("test", "invoice total\n\ncard", QUESTIONS)
     await decider.aclose()
-    assert seen[0]["x-nace-agent"] == "codex" and seen[0]["x-nace-client"].startswith("drexbite/")
+    assert seen[0]["x-nace-agent"] == "codex" and seen[0]["x-nace-client"].startswith("drexhunt/")
 
 
 async def test_a_failed_ask_says_how_it_failed():

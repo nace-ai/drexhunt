@@ -42,10 +42,10 @@ from typing import IO
 
 from pydantic import BaseModel, Field, ValidationError
 
-from drexbite.conventions import PROJECT_DIR, SKIP_DIRS
-from drexbite.locate import cards, grouping, tree
-from drexbite.locate.grouping import Vectorizer
-from drexbite.locate.processors import (
+from drexhunt.conventions import PROJECT_DIR, SKIP_DIRS
+from drexhunt.locate import cards, grouping, tree
+from drexhunt.locate.grouping import Vectorizer
+from drexhunt.locate.processors import (
     Chunk,
     Derivative,
     KeyedProcessor,
@@ -56,8 +56,8 @@ from drexbite.locate.processors import (
     Unit,
     WindowProcessor,
 )
-from drexbite.locate.symbols import CodeProcessor
-from drexbite.locate.tree import Node
+from drexhunt.locate.symbols import CodeProcessor
+from drexhunt.locate.tree import Node
 
 INDEX_FILE = "index.json"
 #: The entries of a build still under way, saved every CHECKPOINT_S so an interrupted build resumes.
@@ -183,7 +183,7 @@ def _load(path: Path, home: Path) -> Index | None:
     return index if index.version == VERSION else None
 
 
-#: Why `walk` and `inventory` leave a path out, as `drexbite files` counts them.
+#: Why `walk` and `inventory` leave a path out, as `drexhunt files` counts them.
 SKIP_IGNORED = "git-ignored (a folder counts once)"
 SKIP_FOLDER = "in a folder no search reads (.git, node_modules, .venv, dist, ...)"
 SKIP_HIDDEN = "hidden (the name starts with a dot)"

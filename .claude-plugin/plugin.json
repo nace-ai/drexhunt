@@ -1,12 +1,12 @@
 {
-  "name": "drexbite",
-  "version": "0.3.0",
-  "description": "Code search for coding agents: ask where something happens in a repository, get the few places that answer, each with the lines to read. Needs the drexbite command (uv tool install) and SYSTEM1_API_KEY.",
+  "name": "drexhunt",
+  "version": "0.4.0",
+  "description": "Code search for coding agents: ask where something happens in a repository, get the few places that answer, each with the lines to read. Needs the drexhunt command (uv tool install) and SYSTEM1_API_KEY.",
   "author": {
     "name": "Nace AI",
     "url": "https://github.com/nace-ai"
   },
-  "homepage": "https://github.com/nace-ai/drexbite",
-  "repository": "https://github.com/nace-ai/drexbite",
+  "homepage": "https://github.com/nace-ai/drexhunt",
+  "repository": "https://github.com/nace-ai/drexhunt",
   "skills": "./skills/"
 }

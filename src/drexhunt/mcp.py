@@ -1,6 +1,6 @@
-"""drexbite as an MCP server over stdio (`drexbite mcp`, the `mcp` extra): the `drexbite` tool over one repository, for
+"""drexhunt as an MCP server over stdio (`drexhunt mcp`, the `mcp` extra): the `drexhunt` tool over one repository, for
 any agent that speaks MCP (Claude Code, Codex, Cursor, pi). System 1 as the command line takes it
-(`drexbite.systemone`). Each call brings the repository's index up to date first, so an edit the agent made is
+(`drexhunt.systemone`). Each call brings the repository's index up to date first, so an edit the agent made is
 searched; one client is kept for the server's life, so a repeated ask is answered from its cache.
 """
 
@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, Annotated
 
 from pydantic import Field
 
-from drexbite import NAME
+from drexhunt import NAME
 
 if TYPE_CHECKING:
     from mcp.server.fastmcp import FastMCP
@@ -29,14 +29,14 @@ Scope = Annotated[str | None, Field(description="Only under this folder or file,
 def server(root: Path) -> FastMCP:
     from mcp.server.fastmcp import FastMCP
 
-    from drexbite.standalone import search_code
-    from drexbite.systemone import SystemOne
+    from drexhunt.standalone import search_code
+    from drexhunt.systemone import SystemOne
 
     app = FastMCP(NAME)
     decider = SystemOne.from_env()
 
     @app.tool(name=NAME, description=DESCRIPTION)
-    async def drexbite(question: str, scope: Scope = None) -> str:
+    async def drexhunt(question: str, scope: Scope = None) -> str:
         return await search_code(question, root, decider, scope=scope, quiet=True)
 
     return app

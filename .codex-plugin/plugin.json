@@ -1,26 +1,26 @@
 {
-  "name": "drexbite",
-  "version": "0.3.0",
-  "description": "Code search for coding agents: ask where something happens in a repository, get the few places that answer, each with the lines to read. Needs the drexbite command (uv tool install) and SYSTEM1_API_KEY.",
+  "name": "drexhunt",
+  "version": "0.4.0",
+  "description": "Code search for coding agents: ask where something happens in a repository, get the few places that answer, each with the lines to read. Needs the drexhunt command (uv tool install) and SYSTEM1_API_KEY.",
   "author": {
     "name": "Nace AI",
     "url": "https://github.com/nace-ai"
   },
-  "homepage": "https://github.com/nace-ai/drexbite",
-  "repository": "https://github.com/nace-ai/drexbite",
+  "homepage": "https://github.com/nace-ai/drexhunt",
+  "repository": "https://github.com/nace-ai/drexhunt",
   "keywords": ["code-search", "drex", "system-1"],
   "skills": "./skills/",
   "interface": {
-    "displayName": "drexbite",
+    "displayName": "drexhunt",
     "shortDescription": "Ask where something happens in a repository",
-    "longDescription": "Start code discovery with drexbite search: it walks the repository as a tree of cards with a small decision model and returns the few places that answer, each with the exact lines to read.",
+    "longDescription": "Start code discovery with drexhunt search: it walks the repository as a tree of cards with a small decision model and returns the few places that answer, each with the exact lines to read.",
     "developerName": "Nace AI",
     "category": "Coding",
     "capabilities": ["Instructions"],
-    "websiteURL": "https://github.com/nace-ai/drexbite",
+    "websiteURL": "https://github.com/nace-ai/drexhunt",
     "defaultPrompt": [
-      "Use drexbite to find where failed requests are retried.",
-      "Where would I add a new output format? Search with drexbite first."
+      "Use drexhunt to find where failed requests are retried.",
+      "Where would I add a new output format? Search with drexhunt first."
     ]
   }
 }

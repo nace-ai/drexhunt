@@ -1,4 +1,4 @@
-"""drexbite on its own, for the command line and the MCP server: a repository's index kept fresh, searched with a
+"""drexhunt on its own, for the command line and the MCP server: a repository's index kept fresh, searched with a
 `Decider`, the ranking as Intern's code search shows it.
 
 The index is where Intern keeps it (`<root>/.intern/`), so Intern and another agent working in one repository share
@@ -15,15 +15,15 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from drexbite.checks import mostly_documents, not_a_question, work_tree
-from drexbite.conventions import PROJECT_DIR
-from drexbite.decisions import Decider
-from drexbite.locate import index as wi
-from drexbite.locate.questions import CODE
-from drexbite.locate.report import report
+from drexhunt.checks import mostly_documents, not_a_question, work_tree
+from drexhunt.conventions import PROJECT_DIR
+from drexhunt.decisions import Decider
+from drexhunt.locate import index as wi
+from drexhunt.locate.questions import CODE
+from drexhunt.locate.report import report
 
 if TYPE_CHECKING:
-    from drexbite.locate.trace import TraceSink
+    from drexhunt.locate.trace import TraceSink
 
 #: As Intern's code search shows a ranking: no `Files:` line, no place's text inline.
 INLINE: tuple[int, ...] = ()
@@ -47,7 +47,7 @@ def fresh_index(
         return index
     quiet = quiet or progress is not None
     report_line: Callable[[str], None] = (lambda line: None) if quiet else (lambda line: print(line, file=sys.stderr))
-    bar = None if quiet else wi.Progress(f"drexbite: indexing {root.name}")
+    bar = None if quiet else wi.Progress(f"drexhunt: indexing {root.name}")
     try:
         return wi.build(root, home, processors=processors, report=report_line, progress=progress or bar)
     finally:
@@ -70,7 +70,7 @@ async def search_code(
     of documents (`checks.mostly_documents`). ``trace`` gets the search as it runs (`locate/trace.py`), ``progress``
     the index's build. A ``scope`` in a git repository below ``root`` searches that repository with its own index, its
     paths still as seen from ``root``."""
-    from drexbite.locate.search import search
+    from drexhunt.locate.search import search
 
     root = await asyncio.to_thread(root.resolve)
     if refused := not_a_question(question, root):
@@ -79,7 +79,7 @@ async def search_code(
     if await asyncio.to_thread(mostly_documents, where):
         return (
             f"Not searched: {scope or root.name} holds mostly documents (PDFs, Word, spreadsheets, Parquet), which "
-            "drexbite cannot read; it searches code and text only."
+            "drexhunt cannot read; it searches code and text only."
         )
     searched, within = root, scope
     if scope and (top := await asyncio.to_thread(work_tree, where)) and top != root and top.is_relative_to(root):

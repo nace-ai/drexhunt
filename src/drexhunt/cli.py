@@ -1,12 +1,12 @@
-"""`drexbite`: code search on the command line.
+"""`drexhunt`: code search on the command line.
 
-    drexbite search "where are failed tool calls retried" [--root DIR] [--scope SUBDIR] [--jsonl]
-    drexbite files [DIR] [--scope SUBDIR] [--list]   what a search can send; no key, no request
-    drexbite index [DIR] [--clean]
-    drexbite mcp [--root DIR]          an MCP server over stdio (the `mcp` extra)
-    drexbite skill [--agent NAME] [--global] [--yes]   the agent skill, into Claude Code, Codex, pi and others
+    drexhunt search "where are failed tool calls retried" [--root DIR] [--scope SUBDIR] [--jsonl]
+    drexhunt files [DIR] [--scope SUBDIR] [--list]   what a search can send; no key, no request
+    drexhunt index [DIR] [--clean]
+    drexhunt mcp [--root DIR]          an MCP server over stdio (the `mcp` extra)
+    drexhunt skill [--agent NAME] [--global] [--yes]   the agent skill, into Claude Code, Codex, pi and others
 
-System 1 is any `/systemone` endpoint (`drexbite.systemone`): `SYSTEM1_API_KEY` (or `DREX_API_KEY`), and optionally
+System 1 is any `/systemone` endpoint (`drexhunt.systemone`): `SYSTEM1_API_KEY` (or `DREX_API_KEY`), and optionally
 `SYSTEM1_BASE_URL` (default the Nace console) and `SYSTEM1_MODEL` (default `drex-latest`; fallbacks after commas).
 Exit codes: 0 found (or nothing found, said so); 1 System 1 did not answer some asks (the ranking printed says it is
 incomplete) or any; 2 a usage or setup problem. A walk that stopped at its budgets is complete: it exits 0.
@@ -29,14 +29,14 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from drexbite import NAME, __version__
+from drexhunt import NAME, __version__
 
 EXIT_OK, EXIT_UNANSWERED, EXIT_USAGE = 0, 1, 2
 NO_KEY = (
     f"{NAME}: System 1 needs a key: set SYSTEM1_API_KEY (or DREX_API_KEY) for SYSTEM1_BASE_URL "
     "(default https://console.nace.ai/v1)"
 )
-#: `drexbite skill` installs the skill this package ships (`skills/`, in the wheel as `drexbite/skills`) with the
+#: `drexhunt skill` installs the skill this package ships (`skills/`, in the wheel as `drexhunt/skills`) with the
 #: skills CLI (vercel-labs/skills), pinned, its npm lifecycle scripts off: it knows where each agent keeps its skills.
 #: The skill is copied, not linked, so it outlives an upgrade or removal of the package.
 SKILLS_CLI = "skills@1.10.1"
@@ -83,7 +83,7 @@ def _parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
-    from drexbite.locate.index import TooManyFiles
+    from drexhunt.locate.index import TooManyFiles
 
     if args.command == "skill":
         return _skill(args.agent, args.everywhere, args.yes)
@@ -93,14 +93,14 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{NAME}: {args.path} is not a directory", file=sys.stderr)
             return EXIT_USAGE
         if args.command == "files":
-            from drexbite.standalone import files_text
+            from drexhunt.standalone import files_text
 
             if args.scope and not (root / args.scope).is_dir():
                 print(f"{NAME}: {args.scope} is not a folder under {root}", file=sys.stderr)
                 return EXIT_USAGE
             print(files_text(root, args.scope, listed=args.list))
             return EXIT_OK
-        from drexbite.standalone import fresh_index
+        from drexhunt.standalone import fresh_index
 
         try:
             built = fresh_index(root, clean=args.clean)
@@ -118,16 +118,16 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{NAME}: {args.root} is not a directory", file=sys.stderr)
         return EXIT_USAGE
     if args.command == "mcp":
-        from drexbite.mcp import serve
+        from drexhunt.mcp import serve
 
         return serve(root)
     return asyncio.run(_search(args.question, root, args.scope, args.jsonl))
 
 
 async def _search(question: str, root: Path, scope: str | None, jsonl: bool) -> int:
-    from drexbite.locate.index import TooManyFiles
-    from drexbite.standalone import search_code
-    from drexbite.systemone import SystemOne, Unavailable
+    from drexhunt.locate.index import TooManyFiles
+    from drexhunt.standalone import search_code
+    from drexhunt.systemone import SystemOne, Unavailable
 
     emit = _emitter() if jsonl else None
     decider = SystemOne.from_env()

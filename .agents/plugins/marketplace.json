@@ -1,11 +1,11 @@
 {
-  "name": "drexbite",
+  "name": "drexhunt",
   "interface": {
-    "displayName": "drexbite"
+    "displayName": "drexhunt"
   },
   "plugins": [
     {
-      "name": "drexbite",
+      "name": "drexhunt",
       "source": {
         "source": "local",
         "path": "./"

@@ -3,7 +3,7 @@ subject lives) and documents (`decision_files`: what a question needs)."""
 
 from __future__ import annotations
 
-from drexbite.locate.search import Questions
+from drexhunt.locate.search import Questions
 
 #: The questions ask for the place where the subject lives (defined, done, or would be changed), not for files
 #: that would help: with "would someone need to open this file?", the tests that exercise a feature scored 0.8-0.9

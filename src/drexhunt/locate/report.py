@@ -9,11 +9,11 @@ import re
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from drexbite.locate.search import GAP, MIN_PROB, survivors
+from drexhunt.locate.search import GAP, MIN_PROB, survivors
 
 if TYPE_CHECKING:
-    from drexbite.locate.index import Index
-    from drexbite.locate.search import Place, SearchResult, Walk
+    from drexhunt.locate.index import Index
+    from drexhunt.locate.search import Place, SearchResult, Walk
 
 PLACES_SHOWN = 10
 FILES_SHOWN = 8
@@ -143,7 +143,7 @@ def count(n: int, one: str, many: str) -> str:
 def excerpt(index: Index, place: Place, chars: int) -> str:
     """The text of ``place`` (its pages, or its lines) as the index derived it, or a table's rows and column profile,
     cut at ``chars``, indented."""
-    from drexbite.locate.index import DERIVED_DIR, pages_of
+    from drexhunt.locate.index import DERIVED_DIR, pages_of
 
     entry = index.files.get(place.path)
     if entry is not None and place.table:  # a table: its columns, as a page shows its text
