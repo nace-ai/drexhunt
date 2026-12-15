@@ -26,20 +26,21 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import questions as made
-from common import SETS, WORK, checkout, questions
+from common import SETS, WORK, checkout, questions, tool
 
 FETCH_BATCH = 16  # base commits a fetch asks for
+GIT = tool("git")
 
 
 def git(*args: str | Path, cwd: Path | None = None) -> str:
-    done = subprocess.run(["git", *map(str, args)], cwd=cwd, capture_output=True, text=True)
+    done = subprocess.run([GIT, *map(str, args)], cwd=cwd, capture_output=True, text=True)
     if done.returncode:
         raise RuntimeError(f"git {' '.join(map(str, args))}: {done.stderr.strip()[-400:]}")
     return done.stdout.strip()
 
 
 def has(repo: Path, commit: str) -> bool:
-    found = subprocess.run(["git", "-C", repo, "cat-file", "-e", f"{commit}^{{commit}}"], capture_output=True)
+    found = subprocess.run([GIT, "-C", repo, "cat-file", "-e", f"{commit}^{{commit}}"], capture_output=True)
     return found.returncode == 0
 
 

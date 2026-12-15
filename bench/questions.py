@@ -26,7 +26,7 @@ import subprocess
 import urllib.request
 from pathlib import Path
 
-from common import BENCH, WORK
+from common import BENCH, WORK, tool
 
 #: The revisions, commits and checksums the README was measured with, by what they pin (pins.txt).
 _LINES = (BENCH / "pins.txt").read_text().splitlines()
@@ -114,7 +114,7 @@ def codescalebench() -> Path:
     repo = WORK / "CodeScaleBench"
     if not (repo / "benchmarks").exists():
         repo.mkdir(parents=True, exist_ok=True)
-        git = ["git", "-C", str(repo)]
+        git = [tool("git"), "-C", str(repo)]
         subprocess.run([*git, "init", "-q"], check=True)
         subprocess.run([*git, "sparse-checkout", "set", "--no-cone", *(f"/benchmarks/*/{t}/" for t in tasks())],
                        check=True)  # fmt: skip

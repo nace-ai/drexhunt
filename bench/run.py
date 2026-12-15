@@ -24,14 +24,13 @@ import asyncio
 import json
 import os
 import re
-import shutil
 import subprocess
 import time
 from concurrent.futures import ThreadPoolExecutor
 from importlib.metadata import version
 from pathlib import Path
 
-from common import BENCH, FILES_KEPT, PLACES_KEPT, QUESTION_CHARS, WORK, Rows, checkout, parser
+from common import BENCH, FILES_KEPT, PLACES_KEPT, QUESTION_CHARS, WORK, Rows, checkout, parser, tool
 
 from drexhunt.locate import index as wi
 from drexhunt.locate import lexical
@@ -64,7 +63,7 @@ def keywords(question: str) -> list[str]:
     return list(dict.fromkeys(w for w in found if len(w) >= 3 and w not in stop))
 
 
-def grep(root: Path, index: wi.Index, question: str, places: bool) -> tuple[list[str], list[list]]:
+def grep(rg: str, root: Path, index: wi.Index, question: str, places: bool) -> tuple[list[str], list[list]]:
     """Files by the number of the question's keywords they contain, then by matching lines (`rg -i -F -c` a keyword).
     Places, where the answer has lines: the functions and classes of the 30 best files (as the index cuts them), by
     the number of keywords in their own text."""
@@ -73,7 +72,7 @@ def grep(root: Path, index: wi.Index, question: str, places: bool) -> tuple[list
 
     def count(term: str) -> dict[str, int]:
         out = subprocess.run(
-            ["rg", "-j", "1", "-i", "-F", "-c", "--no-messages", *globs, "--", term, "."],
+            [rg, "-j", "1", "-i", "-F", "-c", "--no-messages", *globs, "--", term, "."],
             cwd=root, capture_output=True, text=True, check=False,
         ).stdout  # fmt: skip
         return {p.removeprefix("./"): int(n) for p, _, n in (line.rpartition(":") for line in out.splitlines())}
@@ -111,8 +110,7 @@ async def main() -> None:
     keys = ("SYSTEM1_API_KEY", "DREX_API_KEY", "NACE_API_KEY")  # the ones SystemOne.from_env reads
     if a.method == "drexhunt" and not any(os.environ.get(k) for k in keys):
         ap.error("set DREX_API_KEY: a key from https://console.nace.ai/dashboard, under API Keys")
-    if a.method == "grep" and not shutil.which("rg"):
-        ap.error("grep needs ripgrep (rg) on PATH")
+    rg = tool("rg") if a.method == "grep" else ""
     rows = Rows(a, a.method)
     loaded: tuple[Path, wi.Index, lexical.Lexical] | None = None
     for q in sorted(rows.todo, key=lambda q: checkout(a.set, q)):  # one index in memory at a time
@@ -144,7 +142,7 @@ async def main() -> None:
                 chunks = [(h.path, index.chunk(h.path, h.key)) for h in hits if h.key]
                 row["places"] = [[p, c.start, c.end, c.key] for p, c in chunks if c is not None][:PLACES_KEPT]
             else:
-                files, places = await asyncio.to_thread(grep, root, index, text, bool(q["lines"]))
+                files, places = await asyncio.to_thread(grep, rg, root, index, text, bool(q["lines"]))
                 row["files"], row["places"] = files[:FILES_KEPT], places[:PLACES_KEPT]
         except Exception as e:  # the row keeps the error; the question is asked once more
             row["error"] = f"{type(e).__name__}: {e}"[:300]

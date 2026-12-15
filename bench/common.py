@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 from pathlib import Path
 
 BENCH = Path(__file__).resolve().parent
@@ -16,6 +17,14 @@ SETS = ("swe-verified", "csb")
 QUESTION_CHARS = 4000
 #: The most files and places kept from a method's answer; the scores look at the first 10.
 FILES_KEPT, PLACES_KEPT = 100, 30
+
+
+def tool(name: str) -> str:
+    """The full path of a command the scripts run, so none is started by a bare name."""
+    path = shutil.which(name)
+    if path is None:
+        raise SystemExit(f"{name} is not on PATH: bench/README.md lists what the bench needs")
+    return path
 
 
 def questions(name: str) -> list[dict]:

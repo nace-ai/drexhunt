@@ -40,7 +40,7 @@ from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from common import FILES_KEPT, PLACES_KEPT, QUESTION_CHARS, WORK, Rows, checkout, parser
+from common import FILES_KEPT, PLACES_KEPT, QUESTION_CHARS, WORK, Rows, checkout, parser, tool
 
 VERSION, MODEL = "0.8.5", "typesafe/jev-1.13"
 UPSTREAM = "https://openrouter.ai/api/v1"
@@ -91,7 +91,7 @@ def install() -> None:
     have = subprocess.run([JG, "--version"], capture_output=True, text=True).stdout.strip() if JG.exists() else ""
     if have != VERSION:
         TOOLS.mkdir(parents=True, exist_ok=True)
-        subprocess.run(["npm", "install", "--silent", "--no-fund", "--no-audit", "--prefix", TOOLS,
+        subprocess.run([tool("npm"), "install", "--silent", "--no-fund", "--no-audit", "--prefix", TOOLS,
                         f"@dzhng/jevgrep@{VERSION}"], check=True)  # fmt: skip
 
 
