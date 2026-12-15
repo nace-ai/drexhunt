@@ -202,8 +202,8 @@ End files.
 `--scope src` counts one folder, and `--list` lists every file indexed.
 
 Every request names drexhunt and its version in `X-Nace-Client` and `User-Agent`. When drexhunt runs under a coding
-agent, `X-Nace-Agent` also names that agent (from `AI_AGENT`, or the variable the agent sets, such as `CLAUDECODE` or
-`CODEX_THREAD_ID`).
+agent, `X-Nace-Agent` also names that agent (from `AI_AGENT`, or the variable the agent sets, such as `CLAUDECODE`,
+`CODEX_THREAD_ID`, `GOOSE_TERMINAL` or `FREEHAND_SESSION`).
 
 ## 🔌 Take your agent hunting
 
@@ -216,7 +216,18 @@ what to do with an incomplete result.
 | pi | `pi install git:github.com/nace-ai/drexhunt` | A `drexhunt` tool that draws the walk under the call as it runs, plus the skill |
 | Claude Code | `claude plugin marketplace add nace-ai/drexhunt`, then `claude plugin install drexhunt@drexhunt` | The skill; the agent runs `drexhunt search` |
 | Codex | `codex plugin marketplace add nace-ai/drexhunt`, then `codex plugin add drexhunt@drexhunt` | The skill; the agent runs `drexhunt search` |
+| Goose | `drexhunt skill --agent goose --global` | The skill; the agent runs `drexhunt search` |
+| Freehand | `drexhunt skill --agent codex --global`, then `cp -R ~/.agents/skills/drexhunt ~/.freehand/skills/` | The skill; the agent runs `drexhunt search` |
 | Any other agent with skills (OpenCode, Cursor, Gemini CLI, ...) | `drexhunt skill` | The skill, through the [skills CLI](https://github.com/vercel-labs/skills) (needs Node.js 22.20+) |
+
+Codex runs commands in a sandbox, and a search needs the network, which that sandbox turns off unless you set
+`network_access = true` under `[sandbox_workspace_write]` in `~/.codex/config.toml`. Without it, `drexhunt search`
+stops at once with exit 2 and says so, and Codex can ask you to run it outside the sandbox. In Codex's `read-only`
+mode a search can't keep its index, and stops the same way.
+
+Freehand keeps its skills in `~/.freehand/skills/`, which the skills CLI doesn't know, so the skill is copied there.
+In a folder you trust, Freehand also reads the project's `.agents/skills/`, where `drexhunt skill --agent codex` puts
+it.
 
 `drexhunt skill` installs the skill that ships with the installed command, so the two always match. It asks which
 agents to install for. Pass `--agent claude-code` (repeatable) to choose them, `--global` to install for your user
