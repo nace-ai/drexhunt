@@ -1,7 +1,7 @@
 name: release
 
 # A v* tag publishes the command to PyPI, through PyPI trusted publishing (no token stored here), and makes the
-# GitHub release, which Gemini CLI's extension gallery reads.
+# GitHub release.
 on:
   push:
     tags: ["v*"]
