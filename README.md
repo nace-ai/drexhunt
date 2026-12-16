@@ -1,6 +1,6 @@
 <a href="https://nace.ai"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/drexhunt-hero-dark.gif">
-  <img src="docs/assets/drexhunt-hero-light.gif" alt="Drexhunt, by Nace.AI: Drexhunt hunts your code so your agent doesn't have to. Drex, a pixel T-rex, sits by the Drexhunt wordmark while drexhunt searches its own repository for where a search decides which branches to keep and which to close unopened. The search walks from the repository to folders, groups, files and functions. Drex tracks it down one level at a time, leaving footprints, and sniffs each card when it reaches it: a card that is kept gives off a green scent and lights up, its branch opens onto the next level, and Drex leaps it; a card that is closed gives off only grey dust and goes cold, unopened. At the bottom, once Drex has the scent of a kept function, a sight locks onto it and Drex pounces on it. It catches six places for the agent: survivors, Cascade.open_node, Cascade._settle and Cascade.chunks in search.py, the How it hunts section of the README, and search_code in standalone.py, after 22 asks. The walk is scripted; the places are the ones a real search returned.">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/nace-ai/drexhunt/main/docs/assets/drexhunt-hero-dark.gif">
+  <img src="https://raw.githubusercontent.com/nace-ai/drexhunt/main/docs/assets/drexhunt-hero-light.gif" alt="Drexhunt, by Nace.AI: Drexhunt hunts your code so your agent doesn't have to. Drex, a pixel T-rex, sits by the Drexhunt wordmark while drexhunt searches its own repository for where a search decides which branches to keep and which to close unopened. The search walks from the repository to folders, groups, files and functions. Drex tracks it down one level at a time, leaving footprints, and sniffs each card when it reaches it: a card that is kept gives off a green scent and lights up, its branch opens onto the next level, and Drex leaps it; a card that is closed gives off only grey dust and goes cold, unopened. At the bottom, once Drex has the scent of a kept function, a sight locks onto it and Drex pounces on it. It catches six places for the agent: survivors, Cascade.open_node, Cascade._settle and Cascade.chunks in search.py, the How it hunts section of the README, and search_code in standalone.py, after 22 asks. The walk is scripted; the places are the ones a real search returned.">
 </picture></a>
 
 [![Discord: nace-ai](https://img.shields.io/badge/-nace--ai-0c9c78?labelColor=12120f&style=flat-square&logo=discord&logoColor=white)](https://discord.com/invite/nace-ai)
@@ -20,6 +20,8 @@ drexhunt turns a repository into a tree of cards: folders, groups of files that 
 their classes and functions. A search tracks its way down that tree from the top, one level at a time. At each level, a small, fast
 decision model (System 1) is asked which cards hold what the question is about. Only those are opened, and everything
 else stays closed. At the bottom, drexhunt ranks the places it found and gives each one the `read` call that opens it.
+By default System 1 is Drex (`drex-latest`, now Drex Max v2), Nace's decision model and a top-3 decision model in the
+world right now, as [Artificial Analysis](https://x.com/ArtificialAnlys/status/2132500597731676480) ranks it.
 
 - **Ask in words.** The question's words don't need to appear in the code. The search below finds `survivors`, a
   name the question never uses.
@@ -114,7 +116,7 @@ explains.
 **2. Install drexhunt and give it the key:**
 
 ```bash
-uv tool install "drexhunt[mcp] @ git+https://github.com/nace-ai/drexhunt"
+uv tool install "drexhunt[mcp]"
 export SYSTEM1_API_KEY="nace_sk_..."   # the key from step 1; DREX_API_KEY also works
 ```
 
@@ -214,36 +216,57 @@ agent, `X-Nace-Agent` also names that agent (from `AI_AGENT`, or the variable th
 
 ## 🔌 Take your agent hunting
 
-Install the command first ([Set it loose](#-set-it-loose)), with `SYSTEM1_API_KEY` set where the agent runs. Then give the
-agent the skill. The skill tells the agent when to search, to read the returned places before searching again, and
-what to do with an incomplete result.
+Install the command first ([Set it loose](#-set-it-loose)), with `SYSTEM1_API_KEY` set where the agent runs. Then add
+drexhunt to the agent with the line from the table. The skill tells the agent when to search, to read the returned
+places before searching again, and what to do with an incomplete result. Where an agent would leave a skill unread,
+it gets a `drexhunt` tool and the same guidance in its prompt instead. In every agent below, the agent searched with
+drexhunt on its own, without being told to.
 
 | Agent | Install | What it adds |
 |---|---|---|
-| pi | `pi install git:github.com/nace-ai/drexhunt` | A `drexhunt` tool that draws the walk under the call as it runs, plus the skill |
-| Claude Code | `claude plugin marketplace add nace-ai/drexhunt`, then `claude plugin install drexhunt@drexhunt` | The skill; the agent runs `drexhunt search` |
-| Codex | `codex plugin marketplace add nace-ai/drexhunt`, then `codex plugin add drexhunt@drexhunt` | The skill; the agent runs `drexhunt search` |
-| Goose | `drexhunt skill --agent goose --global` | The skill; the agent runs `drexhunt search` |
-| Freehand | `drexhunt skill --agent codex --global`, then `cp -R ~/.agents/skills/drexhunt ~/.freehand/skills/` | The skill; the agent runs `drexhunt search` |
-| Any other agent with skills (OpenCode, Cursor, Gemini CLI, ...) | `drexhunt skill` | The skill, through the [skills CLI](https://github.com/vercel-labs/skills) (needs Node.js 22.20+) |
+| [pi](https://pi.dev) | `pi install npm:@nace-ai/drexhunt` | A `drexhunt` tool that draws the walk under the call as it runs, plus the skill |
+| [OpenCode](https://opencode.ai) | `"plugin": ["@nace-ai/drexhunt"]` in `opencode.json` | A `drexhunt` tool, for the explore subagent too |
+| Claude Code | `claude plugin marketplace add nace-ai/drexhunt`, then `claude plugin install drexhunt@drexhunt` | The skill |
+| Codex | `codex plugin marketplace add nace-ai/drexhunt`, then `codex plugin add drexhunt@drexhunt` | A `drexhunt` tool (MCP), a hook that points Codex to it, and the skill |
+| Grok Build | `grok plugin install nace-ai/drexhunt --trust` | The skill |
+| Antigravity CLI | `agy plugin install https://github.com/nace-ai/drexhunt` | The skill |
+| Gemini CLI | `gemini extensions install https://github.com/nace-ai/drexhunt` | The skill |
+| [Hermes Agent](https://github.com/NousResearch/hermes-agent) | `hermes plugins install nace-ai/drexhunt/hermes --enable` | A `drexhunt` tool |
+| [Goose](https://github.com/block/goose) | `drexhunt skill --agent goose --global` | The skill |
+| [OpenHands](https://github.com/OpenHands/OpenHands) | `openhands mcp add drexhunt --transport stdio --env "SYSTEM1_API_KEY=$SYSTEM1_API_KEY" --env AI_AGENT=openhands drexhunt -- mcp` | A `drexhunt` tool (MCP) |
+| Freehand | `drexhunt skill --agent freehand --global` | The skill, in `~/.freehand/skills/` |
+| [Prime Agent](https://www.primeintellect.ai) | `drexhunt skill --agent prime-agent --global`, then `prime-agent mcp add drexhunt --env SYSTEM1_API_KEY=SYSTEM1_API_KEY -- drexhunt mcp` | The skill, and a `drexhunt` tool (MCP) its kernel calls |
+| [mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent) | `uv tool install mini-swe-agent --with drexhunt`, then `mini --agent-class drexhunt.mini.DrexhuntAgent` | The skill, in the agent's system message |
+| Any other agent with skills (Cursor, GitHub Copilot, Windsurf, ...) | `drexhunt skill`, or `npx skills add nace-ai/drexhunt` | The skill, through the [skills CLI](https://github.com/vercel-labs/skills) (needs Node.js 22.20+) |
 
-Codex runs commands in a sandbox, and a search needs the network, which that sandbox turns off unless you set
-`network_access = true` under `[sandbox_workspace_write]` in `~/.codex/config.toml`. Without it, `drexhunt search`
-stops at once with exit 2 and says so, and Codex can ask you to run it outside the sandbox. In Codex's `read-only`
-mode a search can't keep its index, and stops the same way.
-
-Freehand keeps its skills in `~/.freehand/skills/`, which the skills CLI doesn't know, so the skill is copied there.
-In a folder you trust, Freehand also reads the project's `.agents/skills/`, where `drexhunt skill --agent codex` puts
-it.
+Codex lists skills by name only, so the plugin also gives it the `drexhunt` tool, and a hook that tells it to start
+code discovery with the tool. The first time, Codex asks you to review the hook: trust it. Codex then asks before
+it calls the tool, which sends your code to System 1: choose **Always allow** to stop the question. The tool runs
+outside Codex's sandbox. Running `drexhunt search` in Codex's shell needs the network, which the sandbox turns off unless you
+set `network_access = true` under `[sandbox_workspace_write]` in `~/.codex/config.toml`. Without it, the command stops
+at once with exit 2 and says so.
 
 `drexhunt skill` installs the skill that ships with the installed command, so the two always match. It asks which
 agents to install for. Pass `--agent claude-code` (repeatable) to choose them, `--global` to install for your user
-instead of this project, and `--yes` to skip the questions.
+instead of this project, and `--yes` to skip the questions. The skills CLI doesn't know Freehand or Prime Agent, so
+for them the skill is copied into their own folders. In a folder you trust, Freehand also reads the project's
+`.agents/skills/`, where `drexhunt skill --agent freehand` puts it without `--global`.
 
-One repository serves every agent: `skills/drexhunt/SKILL.md` is the skill, `.claude-plugin/` and `.codex-plugin/`
-(with `.agents/plugins/`) are the Claude Code and Codex plugin manifests, and `package.json` with `pi/` is the pi
-package. Only pi gets its own code, because only pi lets a tool draw its own output. Claude Code and Codex show the
-command's text.
+mini-swe-agent's agent has only a shell. `drexhunt.mini.DrexhuntAgent` is its interactive agent with the skill added
+to its system message. When no `drexhunt` is on the shell's PATH, the one installed beside mini-swe-agent is added at
+the end of it.
+
+One repository serves every agent:
+
+- `skills/drexhunt/SKILL.md` is the skill.
+- `.claude-plugin/` is the Claude Code plugin and marketplace, which Grok Build also reads.
+- `.codex-plugin/`, with `.agents/plugins/`, is the Codex plugin and marketplace: the skill, `drexhunt mcp` and the hook.
+- `.antigravity-plugin/` is the Antigravity plugin, and `gemini-extension.json` the Gemini CLI extension.
+- `package.json`, with `pi/` and `opencode/`, is the npm package for pi and OpenCode.
+- `hermes/` is the Hermes Agent plugin.
+
+The tools in pi, OpenCode and Hermes run the command; pi's draws the walk as it goes. Over MCP the tool is
+`drexhunt mcp` (below).
 
 ### Over MCP
 
@@ -276,7 +299,7 @@ The engine asks System 1 through `drexhunt.decisions.Decider`, which has `name`,
 ```bash
 uv sync --all-extras
 uv run ruff check && uv run ruff format --check && uv run pyright && uv run pytest
-npm test    # the pi view
+npm test    # the pi view and the OpenCode tool
 ```
 
 To try the pi extension from a checkout, run `pi -e ./pi/index.ts` with `DREXHUNT_BIN=.venv/bin/drexhunt`.

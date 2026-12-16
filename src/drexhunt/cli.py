@@ -47,6 +47,14 @@ NO_NETWORK = (
 #: skills CLI (vercel-labs/skills), pinned, its npm lifecycle scripts off: it knows where each agent keeps its skills.
 #: The skill is copied, not linked, so it outlives an upgrade or removal of the package.
 SKILLS_CLI = "skills@1.10.1"
+#: Agents the skills CLI does not know: where each reads skills in a project, and for the user; the skill is copied.
+OWN_FOLDERS: dict[str, tuple[str, Callable[[], Path]]] = {
+    "freehand": (".agents/skills", lambda: Path.home() / ".freehand" / "skills"),
+    "prime-agent": (
+        ".prime/agent/skills",
+        lambda: Path(os.environ.get("PRIME_AGENT_CODING_AGENT_DIR") or Path.home() / ".prime" / "agent") / "skills",
+    ),
+}
 #: Index progress lines in `--jsonl`: about this many a build.
 INDEX_EVENTS = 50
 
@@ -82,7 +90,12 @@ def _parser() -> argparse.ArgumentParser:
         help="install the agent skill (Claude Code, Codex, pi, OpenCode, Cursor, ...)",
         description=f"Install the {NAME} skill with the skills CLI ({SKILLS_CLI}, through npx; Node.js 22.20+).",
     )
-    skill.add_argument("--agent", action="append", default=[], help="Only this agent (repeatable), e.g. claude-code.")
+    skill.add_argument(
+        "--agent",
+        action="append",
+        default=[],
+        help="Only this agent (repeatable), e.g. claude-code; freehand and prime-agent get a copy.",
+    )
     skill.add_argument("--global", dest="everywhere", action="store_true", help="For the user, not this project.")
     skill.add_argument("--yes", action="store_true", help="Ask nothing.")
     return parser
@@ -207,6 +220,15 @@ def skills_dir() -> Path:
 
 def _skill(agents: list[str], everywhere: bool, yes: bool) -> int:
     source = skills_dir()
+    own = [a for a in agents if a in OWN_FOLDERS]
+    for agent in own:
+        project, user = OWN_FOLDERS[agent]
+        dest = (user() if everywhere else Path.cwd() / project) / NAME
+        shutil.copytree(source / NAME, dest, dirs_exist_ok=True)
+        print(f"{NAME}: the skill is in {dest}, for {agent}")
+    agents = [a for a in agents if a not in OWN_FOLDERS]
+    if own and not agents:
+        return 0
     npx = shutil.which("npx")
     if npx is None:
         print(

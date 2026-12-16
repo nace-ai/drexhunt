@@ -1,0 +1,59 @@
+name: release
+
+# A v* tag publishes the command to PyPI, through PyPI trusted publishing (no token stored here), and makes the
+# GitHub release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv build
+      - name: The tag matches the package version
+        run: test -f "dist/drexhunt-${GITHUB_REF_NAME#v}-py3-none-any.whl"
+      - run: uvx twine check --strict dist/*
+      - name: Install the wheel in a clean venv, with the skill it ships
+        run: |
+          uv venv /tmp/smoke --python 3.12
+          uv pip install --python /tmp/smoke "$(ls dist/*.whl)[mcp]"
+          test "$(/tmp/smoke/bin/drexhunt --version)" = "drexhunt ${GITHUB_REF_NAME#v}"
+          /tmp/smoke/bin/python -c "from drexhunt.cli import skills_dir; assert (skills_dir() / 'drexhunt' / 'SKILL.md').is_file()"
+          /tmp/smoke/bin/drexhunt files . > /dev/null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi-release
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  github-release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -1,21 +1,50 @@
 {
-  "name": "drexhunt",
-  "version": "0.4.1",
-  "private": true,
-  "description": "drexhunt for pi: a drexhunt tool that draws the search as it walks, and the skill. The search is the Python command (uv tool install).",
-  "keywords": ["pi-package", "pi", "skills", "code-search"],
+  "name": "@nace-ai/drexhunt",
+  "version": "0.5.0",
+  "description": "drexhunt for pi and OpenCode: a drexhunt tool that asks where something happens in a repository and returns the few places that answer. In pi it draws the search as it walks, and brings the skill. The search is the Python command (uv tool install drexhunt).",
+  "keywords": [
+    "pi-package",
+    "pi",
+    "opencode",
+    "opencode-plugin",
+    "skills",
+    "code-search",
+    "drex"
+  ],
   "license": "SEE LICENSE IN LICENSE",
+  "homepage": "https://github.com/nace-ai/drexhunt#readme",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/nace-ai/drexhunt.git"
   },
   "type": "module",
-  "files": ["pi/", "!pi/*.test.ts", "skills/", "LICENSE"],
+  "files": [
+    "pi/",
+    "opencode/",
+    "shared/",
+    "!**/*.test.ts",
+    "skills/",
+    "LICENSE"
+  ],
+  "exports": {
+    "./server": "./opencode/index.ts"
+  },
   "scripts": {
-    "test": "node --test pi/*.test.ts"
+    "test": "node --test pi/*.test.ts opencode/*.test.ts"
   },
   "pi": {
-    "extensions": ["./pi/index.ts"],
-    "skills": ["./skills"]
+    "extensions": [
+      "./pi/index.ts"
+    ],
+    "skills": [
+      "./skills"
+    ],
+    "image": "https://raw.githubusercontent.com/nace-ai/drexhunt/main/docs/assets/drexhunt-hero-dark.gif"
+  },
+  "peerDependencies": {
+    "@opencode-ai/plugin": ">=1.14.0"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

@@ -1,14 +1,18 @@
 {
   "name": "drexhunt",
-  "version": "0.4.1",
-  "description": "Code search for coding agents: ask where something happens in a repository, get the few places that answer, each with the lines to read. Needs the drexhunt command (uv tool install) and SYSTEM1_API_KEY.",
+  "version": "0.5.0",
+  "description": "Code search for coding agents: ask where something happens in a repository, get the few places that answer, each with the lines to read. Needs the drexhunt command (uv tool install drexhunt) and SYSTEM1_API_KEY.",
   "author": {
     "name": "Nace AI",
     "url": "https://github.com/nace-ai"
   },
   "homepage": "https://github.com/nace-ai/drexhunt",
   "repository": "https://github.com/nace-ai/drexhunt",
-  "keywords": ["code-search", "drex", "system-1"],
+  "keywords": [
+    "code-search",
+    "drex",
+    "system-1"
+  ],
   "skills": "./skills/",
   "interface": {
     "displayName": "drexhunt",
@@ -16,11 +20,34 @@
     "longDescription": "Start code discovery with drexhunt search: it walks the repository as a tree of cards with a small decision model and returns the few places that answer, each with the exact lines to read.",
     "developerName": "Nace AI",
     "category": "Coding",
-    "capabilities": ["Instructions"],
+    "capabilities": [
+      "Instructions"
+    ],
     "websiteURL": "https://github.com/nace-ai/drexhunt",
+    "composerIcon": "./.claude-plugin/icon.png",
+    "logo": "./.claude-plugin/icon.png",
     "defaultPrompt": [
       "Use drexhunt to find where failed requests are retried.",
       "Where would I add a new output format? Search with drexhunt first."
     ]
-  }
+  },
+  "mcpServers": {
+    "drexhunt": {
+      "command": "drexhunt",
+      "args": [
+        "mcp"
+      ],
+      "env": {
+        "AI_AGENT": "codex"
+      },
+      "env_vars": [
+        "SYSTEM1_API_KEY",
+        "DREX_API_KEY",
+        "NACE_API_KEY",
+        "SYSTEM1_BASE_URL",
+        "SYSTEM1_MODEL"
+      ]
+    }
+  },
+  "hooks": "./.codex-plugin/hooks.json"
 }

@@ -1,0 +1,9 @@
+name: drexhunt
+version: 0.5.0
+description: "Code search for coding agents: ask where something happens in a repository, get the few places that answer, each with the lines to read. Needs the drexhunt command (uv tool install drexhunt) and SYSTEM1_API_KEY."
+author: Nace AI
+kind: standalone
+provides_tools:
+  - drexhunt
+provides_hooks:
+  - pre_llm_call

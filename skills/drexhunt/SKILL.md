@@ -12,7 +12,7 @@ search with the same output. Otherwise use the command line. Check for it with `
 missing, install it with uv (or pipx):
 
 ```sh
-uv tool install "drexhunt @ git+https://github.com/nace-ai/drexhunt"
+uv tool install drexhunt
 drexhunt --version
 ```
 
