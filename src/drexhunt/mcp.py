@@ -28,14 +28,17 @@ Scope = Annotated[str | None, Field(description="Only under this folder or file,
 
 def server(root: Path) -> FastMCP:
     from mcp.server.fastmcp import FastMCP
+    from mcp.types import ToolAnnotations
 
     from drexhunt.standalone import search_code
     from drexhunt.systemone import SystemOne
 
-    app = FastMCP(NAME)
+    app = FastMCP(NAME, instructions=DESCRIPTION)  # what a client that defers tools, as Codex does, shows of them
     decider = SystemOne.from_env()
 
-    @app.tool(name=NAME, description=DESCRIPTION)
+    # Read-only to the agent's work, as clients such as Codex ask before calling a tool that may change it: a search
+    # only writes its own index.
+    @app.tool(name=NAME, description=DESCRIPTION, annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=True))
     async def drexhunt(question: str, scope: Scope = None) -> str:
         return await search_code(question, root, decider, scope=scope, quiet=True)
 

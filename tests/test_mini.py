@@ -29,7 +29,9 @@ def test_the_system_message_is_mini_s_own_then_the_skill():
 
 def test_a_shell_without_drexhunt_gets_the_one_beside_mini_last(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("PATH", "/usr/bin:/bin")
+    monkeypatch.delenv("AI_AGENT", raising=False)
     _agent()
+    assert os.environ["AI_AGENT"] == "mini-swe-agent"
     assert os.environ["PATH"] == f"/usr/bin:/bin:{Path(sys.executable).parent}"
     found = LocalEnvironment().execute({"command": "command -v drexhunt"})
     assert found["output"].strip() == str(Path(sys.executable).parent / "drexhunt")

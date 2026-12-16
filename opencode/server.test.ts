@@ -19,7 +19,8 @@ const field = (): any => ({ describe: () => field(), optional: () => field() });
 const tool: any = Object.assign((definition: object) => definition, { schema: { string: field } });
 
 test("the tool runs a search in the session's directory and returns its ranking", async () => {
-	process.env.DREXHUNT_BIN = fake('printf "%s\\n" "$@"; echo "cwd $(pwd -P)"');
+	process.env.DREXHUNT_BIN = fake('printf "%s\\n" "$@"; echo "cwd $(pwd -P)"; echo "agent $AI_AGENT"');
+	delete process.env.AI_AGENT;
 	const root = mkdtempSync(join(tmpdir(), "repo-"));
 	const { drexhunt } = server({}, tool).tool;
 	assert.match(drexhunt.description, /^Find where in the repository/);
@@ -28,6 +29,24 @@ test("the tool runs a search in the session's directory and returns its ranking"
 	const lines = out.trim().split("\n");
 	assert.deepEqual(lines.slice(0, 6), ["search", "where is X", "--root", root, "--scope", "src"]);
 	assert.match(lines[6], /^cwd .*repo-/);
+	assert.equal(lines[7], "agent opencode");
+});
+
+test("the explore subagent may use the tool, unless the user's config says otherwise", async () => {
+	const { config } = server({}, tool);
+	const fresh: any = {};
+	await config(fresh);
+	assert.deepEqual(fresh.agent.explore.permission, { drexhunt: "allow" });
+	const own: any = { agent: { explore: { permission: { drexhunt: "deny", bash: "ask" } } } };
+	await config(own);
+	assert.deepEqual(own.agent.explore.permission, { drexhunt: "deny", bash: "ask" });
+});
+
+test("every system prompt gets the guidelines", async () => {
+	const output = { system: ["OpenCode's own"] };
+	await server({}, tool)["experimental.chat.system.transform"]({}, output);
+	assert.equal(output.system.length, 2);
+	assert.match(output.system[1], /^- Use drexhunt to start code discovery/);
 });
 
 test("an incomplete search's ranking comes back; with no ranking, stderr is the error", async () => {

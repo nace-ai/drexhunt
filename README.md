@@ -217,31 +217,33 @@ agent, `X-Nace-Agent` also names that agent (from `AI_AGENT`, or the variable th
 ## 🔌 Take your agent hunting
 
 Install the command first ([Set it loose](#-set-it-loose)), with `SYSTEM1_API_KEY` set where the agent runs. Then add
-drexhunt to the agent with one line from the table. Every agent gets the skill, which tells it when to search, to
-read the returned places before searching again, and what to do with an incomplete result. pi and OpenCode get a
-`drexhunt` tool too.
+drexhunt to the agent with the line from the table. The skill tells the agent when to search, to read the returned
+places before searching again, and what to do with an incomplete result. Where an agent would leave a skill unread,
+it gets a `drexhunt` tool and the same guidance in its prompt instead. In every agent below, the agent searched with
+drexhunt on its own, without being told to.
 
 | Agent | Install | What it adds |
 |---|---|---|
 | [pi](https://pi.dev) | `pi install npm:@nace-ai/drexhunt` | A `drexhunt` tool that draws the walk under the call as it runs, plus the skill |
-| [OpenCode](https://opencode.ai) | `"plugin": ["@nace-ai/drexhunt"]` in `opencode.json` | A `drexhunt` tool |
+| [OpenCode](https://opencode.ai) | `"plugin": ["@nace-ai/drexhunt"]` in `opencode.json` | A `drexhunt` tool, for the explore subagent too |
 | Claude Code | `claude plugin marketplace add nace-ai/drexhunt`, then `claude plugin install drexhunt@drexhunt` | The skill |
-| Codex | `codex plugin marketplace add nace-ai/drexhunt`, then `codex plugin add drexhunt@drexhunt` | The skill |
+| Codex | `codex plugin marketplace add nace-ai/drexhunt`, then `codex plugin add drexhunt@drexhunt` | A `drexhunt` tool (MCP), a hook that points Codex to it, and the skill |
 | Grok Build | `grok plugin install nace-ai/drexhunt --trust` | The skill |
 | Antigravity CLI | `agy plugin install https://github.com/nace-ai/drexhunt` | The skill |
 | Gemini CLI | `gemini extensions install https://github.com/nace-ai/drexhunt` | The skill |
-| [Hermes Agent](https://github.com/NousResearch/hermes-agent) | `hermes skills install nace-ai/drexhunt/skills/drexhunt` | The skill |
+| [Hermes Agent](https://github.com/NousResearch/hermes-agent) | `hermes plugins install nace-ai/drexhunt/hermes --enable` | A `drexhunt` tool |
 | [Goose](https://github.com/block/goose) | `drexhunt skill --agent goose --global` | The skill |
-| [OpenHands](https://github.com/OpenHands/OpenHands) | `drexhunt skill --agent openhands`, in the repository | The skill, in the project's `.openhands/skills/` |
+| [OpenHands](https://github.com/OpenHands/OpenHands) | `openhands mcp add drexhunt --transport stdio --env "SYSTEM1_API_KEY=$SYSTEM1_API_KEY" --env AI_AGENT=openhands drexhunt -- mcp` | A `drexhunt` tool (MCP) |
 | Freehand | `drexhunt skill --agent freehand --global` | The skill, in `~/.freehand/skills/` |
-| [Prime Agent](https://www.primeintellect.ai) | `drexhunt skill --agent prime-agent --global` | The skill, in `~/.prime/agent/skills/` |
+| [Prime Agent](https://www.primeintellect.ai) | `drexhunt skill --agent prime-agent --global`, then `prime-agent mcp add drexhunt --env SYSTEM1_API_KEY=SYSTEM1_API_KEY -- drexhunt mcp` | The skill, and a `drexhunt` tool (MCP) its kernel calls |
 | [mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent) | `uv tool install mini-swe-agent --with drexhunt`, then `mini --agent-class drexhunt.mini.DrexhuntAgent` | The skill, in the agent's system message |
 | Any other agent with skills (Cursor, GitHub Copilot, Windsurf, ...) | `drexhunt skill`, or `npx skills add nace-ai/drexhunt` | The skill, through the [skills CLI](https://github.com/vercel-labs/skills) (needs Node.js 22.20+) |
 
-Codex runs commands in a sandbox, and a search needs the network, which that sandbox turns off unless you set
-`network_access = true` under `[sandbox_workspace_write]` in `~/.codex/config.toml`. Without it, `drexhunt search`
-stops at once with exit 2 and says so, and Codex can ask you to run it outside the sandbox. In Codex's `read-only`
-mode a search can't keep its index, and stops the same way.
+Codex lists skills by name only, so the plugin also gives it the `drexhunt` tool, and a hook that tells it to start
+code discovery with the tool. The first time, Codex asks you to review the hook: trust it. The tool runs outside
+Codex's sandbox. Running `drexhunt search` in Codex's shell needs the network, which the sandbox turns off unless you
+set `network_access = true` under `[sandbox_workspace_write]` in `~/.codex/config.toml`. Without it, the command stops
+at once with exit 2 and says so.
 
 `drexhunt skill` installs the skill that ships with the installed command, so the two always match. It asks which
 agents to install for. Pass `--agent claude-code` (repeatable) to choose them, `--global` to install for your user
@@ -257,12 +259,13 @@ One repository serves every agent:
 
 - `skills/drexhunt/SKILL.md` is the skill.
 - `.claude-plugin/` is the Claude Code plugin and marketplace, which Grok Build also reads.
-- `.codex-plugin/`, with `.agents/plugins/`, is the Codex plugin and marketplace.
+- `.codex-plugin/`, with `.agents/plugins/`, is the Codex plugin and marketplace: the skill, `drexhunt mcp` and the hook.
 - `.antigravity-plugin/` is the Antigravity plugin, and `gemini-extension.json` the Gemini CLI extension.
 - `package.json`, with `pi/` and `opencode/`, is the npm package for pi and OpenCode.
+- `hermes/` is the Hermes Agent plugin.
 
-Only pi and OpenCode get code of their own, a tool that runs the command. pi's draws the walk as it goes; the other
-agents show the command's text.
+The tools in pi, OpenCode and Hermes run the command; pi's draws the walk as it goes. Over MCP the tool is
+`drexhunt mcp` (below).
 
 ### Over MCP
 

@@ -6,7 +6,8 @@ since mini-swe-agent's own steps start with finding files.
     mini --agent-class drexhunt.mini.DrexhuntAgent
 
 The search runs in the agent's shell. When no `drexhunt` is on its PATH, the one installed beside mini-swe-agent is
-added at the end of it, so the shell's own `python` and other commands still come first."""
+added at the end of it, so the shell's own `python` and other commands still come first. `AI_AGENT` names
+mini-swe-agent for the search's `X-Nace-Agent`, which mini-swe-agent sets no variable for."""
 
 from __future__ import annotations
 
@@ -42,6 +43,7 @@ class DrexhuntAgent(InteractiveAgent):
         super().__init__(*args, **kwargs)
         self.config.system_template += "\n\n" + instructions()
         self.config.instance_template += "\n\n" + REMINDER
+        os.environ.setdefault("AI_AGENT", "mini-swe-agent")
         if shutil.which(NAME) is None:
             os.environ["PATH"] = os.pathsep.join(
                 p for p in (os.environ.get("PATH"), str(Path(sys.executable).parent)) if p

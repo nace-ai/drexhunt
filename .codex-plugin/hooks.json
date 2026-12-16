@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "printf '%s' '{\"hookSpecificOutput\": {\"hookEventName\": \"SessionStart\", \"additionalContext\": \"drexhunt is installed: the mcp__drexhunt tool finds where in this repository something is defined, done, or would be changed, asked in words. Use it to start code discovery, before rg, grep, broad file reads or git history; use rg for an exact symbol, string or filename. Read the places it returns before searching again.\"}}'"
+          }
+        ]
+      }
+    ]
+  }
+}

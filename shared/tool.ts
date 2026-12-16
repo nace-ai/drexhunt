@@ -29,6 +29,12 @@ export function searchArgs(question: string, root: string, scope?: string): stri
 	return args;
 }
 
+/** The command's environment: the host's, naming the agent for drexhunt's `X-Nace-Agent` when the host itself
+ * sets no `AI_AGENT` (pi sets it only for its bash tool). */
+export function agentEnv(agent: string): NodeJS.ProcessEnv {
+	return { ...process.env, AI_AGENT: process.env.AI_AGENT || agent };
+}
+
 export function missing(): Error {
 	return new Error(`drexhunt is not installed: install it with ${INSTALL}, or set DREXHUNT_BIN`);
 }

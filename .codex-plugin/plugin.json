@@ -30,5 +30,24 @@
       "Use drexhunt to find where failed requests are retried.",
       "Where would I add a new output format? Search with drexhunt first."
     ]
-  }
+  },
+  "mcpServers": {
+    "drexhunt": {
+      "command": "drexhunt",
+      "args": [
+        "mcp"
+      ],
+      "env": {
+        "AI_AGENT": "codex"
+      },
+      "env_vars": [
+        "SYSTEM1_API_KEY",
+        "DREX_API_KEY",
+        "NACE_API_KEY",
+        "SYSTEM1_BASE_URL",
+        "SYSTEM1_MODEL"
+      ]
+    }
+  },
+  "hooks": "./.codex-plugin/hooks.json"
 }

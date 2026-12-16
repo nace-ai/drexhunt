@@ -4,7 +4,7 @@ import { spawn } from "node:child_process";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { truncateToWidth } from "@earendil-works/pi-tui";
 import { Type } from "typebox";
-import { DESCRIPTION, GUIDELINES, missing, QUESTION, SCOPE, SNIPPET, searchArgs } from "../shared/tool.ts";
+import { agentEnv, DESCRIPTION, GUIDELINES, missing, QUESTION, SCOPE, SNIPPET, searchArgs } from "../shared/tool.ts";
 import { type Color, emptyState, merge, render, type State } from "./view.ts";
 
 /** Stderr kept for an error message: the last of it. */
@@ -30,7 +30,7 @@ export default function (pi: ExtensionAPI) {
 			let stderr = "";
 
 			const code = await new Promise<number | null>((resolve, reject) => {
-				const child = spawn(command, args, { cwd: ctx.cwd, stdio: ["ignore", "pipe", "pipe"] });
+				const child = spawn(command, args, { cwd: ctx.cwd, env: agentEnv("pi"), stdio: ["ignore", "pipe", "pipe"] });
 				const abort = () => child.kill("SIGTERM");
 				signal?.addEventListener("abort", abort, { once: true });
 				let buffered = "";

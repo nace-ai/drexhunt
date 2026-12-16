@@ -249,6 +249,20 @@ def test_every_manifest_names_the_package_s_version_and_ships_the_skill():
     assert cli.skills_dir() == here / "skills"
 
 
+def test_codex_s_plugin_serves_the_tool_and_its_hook_points_to_it():
+    import json
+
+    here = Path(__file__).resolve().parents[1]
+    plugin = json.loads((here / ".codex-plugin" / "plugin.json").read_text())
+    assert plugin["mcpServers"]["drexhunt"]["args"] == ["mcp"]
+    assert "SYSTEM1_API_KEY" in plugin["mcpServers"]["drexhunt"]["env_vars"]
+    hooks = json.loads((here / plugin["hooks"]).read_text())["hooks"]["SessionStart"][0]["hooks"]
+    printed = subprocess.run(["sh", "-c", hooks[0]["command"]], capture_output=True, text=True, check=True).stdout
+    context = json.loads(printed)["hookSpecificOutput"]
+    assert context["hookEventName"] == "SessionStart"
+    assert "mcp__drexhunt" in context["additionalContext"]
+
+
 def test_skill_installs_the_shipped_copy_with_the_pinned_skills_cli(monkeypatch: pytest.MonkeyPatch):
     ran: list[list[str]] = []
 
