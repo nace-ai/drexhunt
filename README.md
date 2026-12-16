@@ -240,8 +240,9 @@ drexhunt on its own, without being told to.
 | Any other agent with skills (Cursor, GitHub Copilot, Windsurf, ...) | `drexhunt skill`, or `npx skills add nace-ai/drexhunt` | The skill, through the [skills CLI](https://github.com/vercel-labs/skills) (needs Node.js 22.20+) |
 
 Codex lists skills by name only, so the plugin also gives it the `drexhunt` tool, and a hook that tells it to start
-code discovery with the tool. The first time, Codex asks you to review the hook: trust it. The tool runs outside
-Codex's sandbox. Running `drexhunt search` in Codex's shell needs the network, which the sandbox turns off unless you
+code discovery with the tool. The first time, Codex asks you to review the hook: trust it. Codex then asks before
+it calls the tool, which sends your code to System 1: choose **Always allow** to stop the question. The tool runs
+outside Codex's sandbox. Running `drexhunt search` in Codex's shell needs the network, which the sandbox turns off unless you
 set `network_access = true` under `[sandbox_workspace_write]` in `~/.codex/config.toml`. Without it, the command stops
 at once with exit 2 and says so.
 
