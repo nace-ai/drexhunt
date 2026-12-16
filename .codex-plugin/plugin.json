@@ -24,6 +24,8 @@
       "Instructions"
     ],
     "websiteURL": "https://github.com/nace-ai/drexhunt",
+    "composerIcon": "./.claude-plugin/icon.png",
+    "logo": "./.claude-plugin/icon.png",
     "defaultPrompt": [
       "Use drexhunt to find where failed requests are retried.",
       "Where would I add a new output format? Search with drexhunt first."
