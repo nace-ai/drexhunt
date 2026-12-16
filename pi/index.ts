@@ -4,9 +4,9 @@ import { spawn } from "node:child_process";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { truncateToWidth } from "@earendil-works/pi-tui";
 import { Type } from "typebox";
+import { DESCRIPTION, GUIDELINES, missing, QUESTION, SCOPE, SNIPPET, searchArgs } from "../shared/tool.ts";
 import { type Color, emptyState, merge, render, type State } from "./view.ts";
 
-const INSTALL = 'uv tool install "drexhunt @ git+https://github.com/nace-ai/drexhunt"';
 /** Stderr kept for an error message: the last of it. */
 const STDERR_CHARS = 4000;
 
@@ -14,34 +14,17 @@ export default function (pi: ExtensionAPI) {
 	pi.registerTool({
 		name: "drexhunt",
 		label: "drexhunt",
-		description:
-			"Find where in the repository a question's subject is defined, done, or would be changed, asked in words: " +
-			"System 1 walks the repository as a tree of cards and returns a few ranked places, each with the read call " +
-			"that opens it. The question's words need not appear in the code. Not for an exact symbol, string or " +
-			"filename: use grep for those.",
-		promptSnippet: "Find where in the repository something is defined, done, or would be changed, asked in words",
-		promptGuidelines: [
-			"Use drexhunt to start code discovery (where something happens, or where a change would go) before grep, broad file reads or git history; use grep instead of drexhunt for an exact symbol, string or filename.",
-			"After drexhunt returns, read its places with the read calls it gives before searching again; do not rerun drexhunt with a reworded question the places already answer.",
-			"When a drexhunt result ends with 'Incomplete:', treat what it did not judge as unknown, check with grep or read where it matters, and say so when you report it.",
-		],
+		description: DESCRIPTION,
+		promptSnippet: SNIPPET,
+		promptGuidelines: GUIDELINES,
 		parameters: Type.Object({
-			question: Type.String({
-				description: "What to find, as a question in words: 'Where are failed tool calls retried?'",
-			}),
-			scope: Type.Optional(
-				Type.String({
-					description:
-						"Only under this folder or file, relative to the working directory (a repository below it is searched on its own).",
-				}),
-			),
+			question: Type.String({ description: QUESTION }),
+			scope: Type.Optional(Type.String({ description: SCOPE })),
 		}),
 
 		async execute(_toolCallId, params, signal, onUpdate, ctx) {
 			const command = process.env.DREXHUNT_BIN || "drexhunt";
-			const args = ["search", params.question, "--root", ctx.cwd, "--jsonl"];
-			const scope = params.scope?.replace(/^@/, "").trim();
-			if (scope) args.push("--scope", scope);
+			const args = [...searchArgs(params.question, ctx.cwd, params.scope), "--jsonl"];
 			const state: State = emptyState();
 			let text: string | undefined;
 			let stderr = "";
@@ -76,11 +59,7 @@ export default function (pi: ExtensionAPI) {
 				});
 				child.on("error", (error: NodeJS.ErrnoException) => {
 					signal?.removeEventListener("abort", abort);
-					reject(
-						error.code === "ENOENT"
-							? new Error(`drexhunt is not installed: install it with ${INSTALL}, or set DREXHUNT_BIN`)
-							: error,
-					);
+					reject(error.code === "ENOENT" ? missing() : error);
 				});
 				child.on("close", (exit) => {
 					signal?.removeEventListener("abort", abort);

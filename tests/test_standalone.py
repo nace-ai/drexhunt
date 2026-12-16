@@ -107,7 +107,7 @@ def test_nothing_in_the_package_imports_intern_or_decision_search():
         "print(sorted(m for m in sys.modules if m.split('.')[0] in ('intern', 'decision_search')))\n"
     )
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
-    assert done.stdout.strip() == "[]"
+    assert done.stdout.strip().splitlines()[-1] == "[]"  # after mini-swe-agent's banner, when drexhunt.mini imports it
 
 
 @pytest.mark.parametrize(
@@ -241,7 +241,8 @@ def test_every_manifest_names_the_package_s_version_and_ships_the_skill():
 
     here = Path(__file__).resolve().parents[1]
     version = tomllib.loads((here / "pyproject.toml").read_text())["project"]["version"]
-    for manifest in ("package.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json"):
+    manifests = ("package.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json", "gemini-extension.json")
+    for manifest in (*manifests, ".antigravity-plugin/plugin.json"):
         assert json.loads((here / manifest).read_text())["version"] == version, manifest
     skill = (here / "skills" / "drexhunt" / "SKILL.md").read_text()
     assert skill.startswith("---\nname: drexhunt\ndescription: ")
@@ -262,3 +263,17 @@ def test_skill_installs_the_shipped_copy_with_the_pinned_skills_cli(monkeypatch:
     assert ran == [[*installs, "drexhunt", "--copy", "--agent", "claude-code", "--agent", "codex", "--yes"]]
     monkeypatch.setattr(cli.shutil, "which", lambda name: None)
     assert cli.main(["skill"]) == cli.EXIT_USAGE
+
+
+def test_skill_copies_itself_for_the_agents_the_skills_cli_does_not_know(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("PRIME_AGENT_CODING_AGENT_DIR", str(tmp_path / "prime"))
+    monkeypatch.setattr(cli.subprocess, "run", lambda *a, **k: pytest.fail("no skills CLI for these agents"))
+    assert cli.main(["skill", "--agent", "freehand", "--agent", "prime-agent"]) == 0
+    assert cli.main(["skill", "--agent", "freehand", "--agent", "prime-agent", "--global"]) == 0
+    shipped = (cli.skills_dir() / "drexhunt" / "SKILL.md").read_text()
+    for copy in (".agents/skills", ".prime/agent/skills", "home/.freehand/skills", "prime/skills"):
+        assert (tmp_path / copy / "drexhunt" / "SKILL.md").read_text() == shipped, copy
