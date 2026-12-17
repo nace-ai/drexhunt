@@ -51,6 +51,8 @@ SCHEMA = {
 STDERR_CHARS = 4000
 #: The command's settings (`drexhunt.systemone`), passed from the active Hermes profile.
 SETTINGS = ("SYSTEM1_API_KEY", "DREX_API_KEY", "NACE_API_KEY", "SYSTEM1_BASE_URL", "SYSTEM1_MODEL")
+#: Hermes's own Python path, which would load Hermes's packages into the command's Python.
+HERMES_PYTHON = ("PYTHONPATH", "PYTHONHOME")
 
 
 def secret(name: str) -> str | None:
@@ -82,7 +84,7 @@ def search(args: dict[str, Any], **_: Any) -> str:
     scope = str(args.get("scope") or "").removeprefix("@").strip()
     if scope:
         argv += ["--scope", scope]
-    env = {k: v for k, v in os.environ.items() if k not in SETTINGS}
+    env = {k: v for k, v in os.environ.items() if k not in (*SETTINGS, *HERMES_PYTHON)}
     try:
         env.update({name: value for name in SETTINGS if (value := secret(name))})
     except Exception as e:  # no profile scope while profiles are multiplexed: no key, not another profile's
