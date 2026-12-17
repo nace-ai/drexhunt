@@ -604,10 +604,11 @@ wheels = [
 
 [[package]]
 name = "drexhunt"
-version = "0.5.0"
+version = "0.5.1"
 source = { editable = "." }
 dependencies = [
     { name = "httpx" },
+    { name = "mcp" },
     { name = "nace-sdk" },
     { name = "networkx" },
     { name = "numpy" },
@@ -629,11 +630,6 @@ dependencies = [
     { name = "tree-sitter-typescript" },
 ]
 
-[package.optional-dependencies]
-mcp = [
-    { name = "mcp" },
-]
-
 [package.dev-dependencies]
 dev = [
     { name = "mini-swe-agent" },
@@ -646,7 +642,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "httpx", specifier = ">=0.27" },
-    { name = "mcp", marker = "extra == 'mcp'", specifier = ">=1.30,<2" },
+    { name = "mcp", specifier = ">=1.30,<2" },
     { name = "nace-sdk", specifier = ">=0.11.2,<0.12" },
     { name = "networkx", specifier = ">=3.2" },
     { name = "numpy", specifier = ">=1.26" },

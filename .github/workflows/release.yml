@@ -1,7 +1,7 @@
 name: release
 
-# A v* tag publishes the command to PyPI, through PyPI trusted publishing (no token stored here), and makes the
-# GitHub release.
+# A v* tag publishes the command to PyPI and the pi and OpenCode package to npm, both through trusted publishing (no
+# token stored here), and makes the GitHub release.
 on:
   push:
     tags: ["v*"]
@@ -43,6 +43,21 @@ jobs:
           name: dist
           path: dist/
       - uses: pypa/gh-action-pypi-publish@release/v1
+
+  npm:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24 # npm 11.5.1 or later publishes through trusted publishing
+      - name: The tag matches the package version
+        run: test "$(node -p 'require("./package.json").version')" = "${GITHUB_REF_NAME#v}"
+      - run: npm publish
 
   github-release:
     needs: publish

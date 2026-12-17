@@ -244,6 +244,10 @@ def test_every_manifest_names_the_package_s_version_and_ships_the_skill():
     manifests = ("package.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json", "gemini-extension.json")
     for manifest in (*manifests, ".antigravity-plugin/plugin.json"):
         assert json.loads((here / manifest).read_text())["version"] == version, manifest
+    # The MCP Registry lists the PyPI package only while its README names the server.
+    server = json.loads((here / "server.json").read_text())
+    assert [server["version"], server["packages"][0]["version"]] == [version, version]
+    assert f"<!-- mcp-name: {server['name']} -->" in (here / "README.md").read_text()
     skill = (here / "skills" / "drexhunt" / "SKILL.md").read_text()
     assert skill.startswith("---\nname: drexhunt\ndescription: ")
     assert cli.skills_dir() == here / "skills"

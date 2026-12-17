@@ -89,3 +89,23 @@ def test_without_a_ranking_the_error_is_stderr_and_a_missing_command_says_how_to
     monkeypatch.delenv("DREXHUNT_BIN")
     monkeypatch.setenv("PATH", str(tmp_path / "empty"))
     assert "install it with uv tool install" in json.loads(_plugin().search({"question": "q"}))["error"]
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="a shell script stands in for the command")
+def test_the_key_comes_from_the_hermes_profile_not_the_process_environment(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    fake = tmp_path / "drexhunt"
+    fake.write_text('#!/bin/sh\necho "system1 ${SYSTEM1_API_KEY:-none} drex ${DREX_API_KEY:-none}"\n')
+    fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
+    monkeypatch.setenv("DREXHUNT_BIN", str(fake))
+    monkeypatch.setenv("DREX_API_KEY", "another profile's")
+    plugin = _plugin()
+    monkeypatch.setattr(plugin, "secret", {"SYSTEM1_API_KEY": "this profile's"}.get)
+    assert json.loads(plugin.search({"question": "q"}))["places"] == "system1 this profile's drex none\n"
+
+    def unscoped(name: str) -> str:
+        raise RuntimeError(f"get_secret({name!r}) called with no profile secret scope active")
+
+    monkeypatch.setattr(plugin, "secret", unscoped)
+    assert "no profile secret scope" in json.loads(plugin.search({"question": "q"}))["error"]

@@ -1,6 +1,6 @@
 [project]
 name = "drexhunt"
-version = "0.5.0"
+version = "0.5.1"
 description = "Search a repository by asking a decision model about a tree of cards"
 readme = "README.md"
 license = "LicenseRef-Nace-AI-Open-RAIL-M"
@@ -29,13 +29,13 @@ dependencies = [
     "tree-sitter-swift>=0.7",
     "tree-sitter-typescript>=0.23",
     "nace-sdk>=0.11.2,<0.12",
+    # `drexhunt mcp`, so an MCP registry's `uvx drexhunt mcp` runs the server.
+    "mcp>=1.30,<2",
 ]
 
 [project.optional-dependencies]
-# `drexhunt mcp`: the MCP server.
-mcp = [
-    "mcp>=1.30,<2",
-]
+# Kept so `drexhunt[mcp]`, which installed the server before 0.5.1, still installs without a warning.
+mcp = []
 
 [project.scripts]
 drexhunt = "drexhunt.cli:main"

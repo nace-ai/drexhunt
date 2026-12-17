@@ -1,8 +1,15 @@
 name: drexhunt
-version: 0.5.0
+version: 0.5.1
 description: "Code search for coding agents: ask where something happens in a repository, get the few places that answer, each with the lines to read. Needs the drexhunt command (uv tool install drexhunt) and SYSTEM1_API_KEY."
 author: Nace AI
+homepage: https://github.com/nace-ai/drexhunt
 kind: standalone
+requires_hermes: ">=0.22.2"
+requires_env:
+  - name: SYSTEM1_API_KEY
+    description: "Your Nace API key (DREX_API_KEY or NACE_API_KEY also work)"
+    url: https://console.nace.ai/dashboard
+    secret: true
 provides_tools:
   - drexhunt
 provides_hooks:
