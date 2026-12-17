@@ -84,7 +84,7 @@ def search(args: dict[str, Any], **_: Any) -> str:
         argv += ["--scope", scope]
     env = {k: v for k, v in os.environ.items() if k not in SETTINGS}
     try:
-        env |= {name: value for name in SETTINGS if (value := secret(name))}
+        env.update({name: value for name in SETTINGS if (value := secret(name))})
     except Exception as e:  # no profile scope while profiles are multiplexed: no key, not another profile's
         return json.dumps({"error": f"Hermes gave no drexhunt key for this profile: {e}"})
     env["AI_AGENT"] = os.environ.get("AI_AGENT") or "hermes"
