@@ -271,13 +271,16 @@ The tools in pi, OpenCode and Hermes run the command; pi's draws the walk as it 
 ### Over MCP
 
 `drexhunt mcp` serves a `drexhunt` tool over stdio, for the repository it starts in. The tool takes a `question` and an
-optional `scope`. It needs the `mcp` extra (`drexhunt[mcp]`). For example, in Claude Code:
+optional `scope`. For example, in Claude Code:
 
 ```bash
 claude mcp add drexhunt -e SYSTEM1_API_KEY=$SYSTEM1_API_KEY -- drexhunt mcp
 ```
 
-Codex, Cursor and any other MCP client add it the same way.
+Codex, Cursor and any other MCP client add it the same way. Without the command installed, `uvx drexhunt mcp`
+runs it. The [MCP Registry](https://registry.modelcontextprotocol.io) lists it as `ai.nace/drexhunt`.
+
+<!-- mcp-name: ai.nace/drexhunt -->
 
 ### As a library
 
@@ -303,6 +306,10 @@ npm test    # the pi view and the OpenCode tool
 ```
 
 To try the pi extension from a checkout, run `pi -e ./pi/index.ts` with `DREXHUNT_BIN=.venv/bin/drexhunt`.
+
+To release, set the version in `pyproject.toml`, every plugin manifest and `server.json` (a test checks they match),
+then push a `v<version>` tag: it publishes PyPI and npm. Then `mcp-publisher publish` updates the MCP Registry entry,
+after `mcp-publisher login dns --domain nace.ai` with the key behind nace.ai's `v=MCPv1` record.
 
 ## 💬 Support
 

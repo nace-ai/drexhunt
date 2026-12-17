@@ -1,0 +1,52 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "ai.nace/drexhunt",
+  "title": "drexhunt",
+  "description": "Code search for coding agents: ask where something happens in a repository, get the places to read.",
+  "version": "0.5.1",
+  "websiteUrl": "https://github.com/nace-ai/drexhunt",
+  "icons": [
+    {
+      "src": "https://console.nace.ai/icon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/nace-ai/drexhunt",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "drexhunt",
+      "version": "0.5.1",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "SYSTEM1_API_KEY",
+          "description": "Your Nace API key: sign in at https://console.nace.ai/dashboard and create one under API Keys.",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "SYSTEM1_MODEL",
+          "description": "The decision model. Defaults to drex-latest.",
+          "isRequired": false,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}

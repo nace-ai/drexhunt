@@ -49,6 +49,18 @@ SCHEMA = {
 }
 #: Stderr kept for an error message: the last of it.
 STDERR_CHARS = 4000
+#: The command's settings (`drexhunt.systemone`), passed from the active Hermes profile.
+SETTINGS = ("SYSTEM1_API_KEY", "DREX_API_KEY", "NACE_API_KEY", "SYSTEM1_BASE_URL", "SYSTEM1_MODEL")
+
+
+def secret(name: str) -> str | None:
+    """A setting from the active Hermes profile. Hermes's gateway can serve several profiles from one process, so a
+    key is read through Hermes, never straight from the environment, which could hold another profile's."""
+    try:
+        from agent.secret_scope import get_secret  # pyright: ignore[reportMissingImports]
+    except ImportError:  # a Hermes from before profile-scoped secrets
+        return os.environ.get(name)
+    return get_secret(name)
 
 
 def workspace() -> str:
@@ -70,7 +82,12 @@ def search(args: dict[str, Any], **_: Any) -> str:
     scope = str(args.get("scope") or "").removeprefix("@").strip()
     if scope:
         argv += ["--scope", scope]
-    env = {**os.environ, "AI_AGENT": os.environ.get("AI_AGENT") or "hermes"}
+    env = {k: v for k, v in os.environ.items() if k not in SETTINGS}
+    try:
+        env |= {name: value for name in SETTINGS if (value := secret(name))}
+    except Exception as e:  # no profile scope while profiles are multiplexed: no key, not another profile's
+        return json.dumps({"error": f"Hermes gave no drexhunt key for this profile: {e}"})
+    env["AI_AGENT"] = os.environ.get("AI_AGENT") or "hermes"
     done = subprocess.run(argv, cwd=root, env=env, capture_output=True, text=True, check=False)
     if done.stdout.strip():
         return json.dumps({"places": done.stdout})
