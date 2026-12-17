@@ -14,6 +14,11 @@ Ask an agent where something happens in a repository, and it usually starts with
 hits, so it opens a dozen files and spends tens of thousands of tokens on code it didn't need. drexhunt skips that:
 ask it in words, and it returns the few places that answer, each with the exact lines to read.
 
+<img src="https://raw.githubusercontent.com/nace-ai/drexhunt/main/docs/assets/drexhunt-pi-demo.gif" width="100%" alt="A live run of drexhunt in pi, on psf/requests. The user asks where the password is dropped when a redirect goes to another site, in one or two sentences. The agent calls the drexhunt tool, which draws its search as it walks: the repository's folders, files and functions, each scored by Drex, through the descend, parts, read and compare phases. It is ranked in 3.5 seconds after 47 asks, with SessionRedirectMixin.rebuild_auth in src/requests/sessions.py first at 0.97. The agent reads lines 127-157 and 282-300 of that file and answers: rebuild_auth deletes the Authorization header when should_strip_auth says the redirect goes to a different host, or to a different scheme or port other than an http to https upgrade on the default ports.">
+
+A real run in [pi](https://pi.dev) on [psf/requests](https://github.com/psf/requests) 2.32.3. The search plays at its
+real speed; the waits for the agent's own model are cut short.
+
 ## 🐾 How it hunts
 
 drexhunt turns a repository into a tree of cards: folders, groups of files that import each other, files, and then
