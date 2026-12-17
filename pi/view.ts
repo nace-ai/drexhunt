@@ -118,6 +118,12 @@ function fit(text: string, width: number, keepEnd: boolean): string {
 	return keepEnd ? `…${chars.slice(chars.length - width + 1).join("")}` : `${chars.slice(0, width - 1).join("")}…`;
 }
 
+/** The text cut to width with its own "…". pi-tui's truncateToWidth resets the style before its "...", which leaves a
+ * hole in the tool box's background, so lines are fitted here before pi sees them. */
+export function clip(text: string, width: number): string {
+	return [...text].length <= width ? text : fit(text, width, false);
+}
+
 /** A score as a bar of half cells, the survivor rule's cut as a tick across it. */
 export function bar(p: number, cut: number | null | undefined, fill: Color, paint: Paint): string {
 	const halves = Math.round(Math.min(Math.max(p, 0), 1) * BAR * 2);
@@ -309,7 +315,8 @@ export function render(state: State, width: number, paint: Paint, expanded: bool
 	const kept = state.ranking.filter((r) => r.score >= best * GAP).slice(0, RANKED_SHOWN);
 	const ranked = expanded ? state.ranking : kept;
 	ranked.forEach((r, i) => {
-		const where = r.where ? paint("muted", `  ${r.where}`) : "";
+		const head = [...`${i + 1}. ${r.score.toFixed(2)} ${r.path}  `].length;
+		const where = r.where ? paint("muted", `  ${clip(r.where, Math.max(1, width - head))}`) : "";
 		lines.push(`${paint("muted", `${i + 1}.`)} ${paint("success", r.score.toFixed(2))} ${paint("text", r.path)}${where}`);
 	});
 	if (state.ranking.length > ranked.length) lines.push(paint("dim", `… ${state.ranking.length - ranked.length} more files, scored lower`));

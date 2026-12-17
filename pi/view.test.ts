@@ -46,6 +46,7 @@ test("a finished search shows the ranking, and an incomplete one says so", () =>
 	const drawn = render(state, 100, plain, false);
 	assert.match(drawn[0], /✓ ranked in 1\.5s · 3 asks · \$0\.0012 · incomplete: System 1 failed 2 requests/);
 	assert.equal(drawn[1], "1. 0.91 pkg/billing.py  def invoice_total (1-3)");
+	assert.equal(render(state, 30, plain, false)[1], "1. 0.91 pkg/billing.py  def i…"); // fitted here, not by pi-tui
 	assert.ok(render(state, 100, plain, true).length > drawn.length); // expanded: the walk too
 	assert.deepEqual(JSON.parse(JSON.stringify(state)), state); // pi keeps it with the result
 });

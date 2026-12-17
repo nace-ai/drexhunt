@@ -5,7 +5,7 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { truncateToWidth } from "@earendil-works/pi-tui";
 import { Type } from "typebox";
 import { agentEnv, DESCRIPTION, GUIDELINES, missing, QUESTION, SCOPE, SNIPPET, searchArgs } from "../shared/tool.ts";
-import { type Color, emptyState, merge, render, type State } from "./view.ts";
+import { clip, type Color, emptyState, merge, render, type State } from "./view.ts";
 
 /** Stderr kept for an error message: the last of it. */
 const STDERR_CHARS = 4000;
@@ -76,8 +76,15 @@ export default function (pi: ExtensionAPI) {
 		},
 
 		renderCall(args, theme) {
-			const scope = args.scope ? theme.fg("muted", `  in ${args.scope}`) : "";
-			return line(theme.fg("toolTitle", theme.bold("drexhunt ")) + theme.fg("text", args.question ?? "") + scope);
+			const scope = args.scope ? `  in ${args.scope}` : "";
+			return {
+				render(width: number) {
+					const question = clip(args.question ?? "", Math.max(1, width - "drexhunt ".length - [...scope].length));
+					const title = theme.fg("toolTitle", theme.bold("drexhunt ")) + theme.fg("text", question);
+					return [truncateToWidth(title + (scope && theme.fg("muted", scope)), width)];
+				},
+				invalidate() {},
+			};
 		},
 
 		renderResult(result, { expanded, isPartial }, theme, context) {
