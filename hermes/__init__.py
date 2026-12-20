@@ -49,47 +49,52 @@ SCHEMA = {
 }
 #: Stderr kept for an error message: the last of it.
 STDERR_CHARS = 4000
-#: The command's settings (`drexhunt.systemone`), passed from the active Hermes profile.
+#: The command's settings (`drexhunt.systemone`), read from the active Hermes profile.
 SETTINGS = ("SYSTEM1_API_KEY", "DREX_API_KEY", "NACE_API_KEY", "SYSTEM1_BASE_URL", "SYSTEM1_MODEL")
-#: Hermes's own Python path, which would load Hermes's packages into the command's Python.
-HERMES_PYTHON = ("PYTHONPATH", "PYTHONHOME")
+#: All the command takes from Hermes's own environment: what git and its HTTPS client run on (the user's tools,
+#: home, locale, temporary folder, certificates and proxy). Every other variable stays in Hermes.
+PASSED = (
+    "PATH", "HOME", "USER", "LOGNAME", "LANG", "TZ", "TMPDIR", "XDG_CONFIG_HOME", "XDG_CACHE_HOME",
+    "SSL_CERT_FILE", "SSL_CERT_DIR", "REQUESTS_CA_BUNDLE",
+    "HTTPS_PROXY", "HTTP_PROXY", "ALL_PROXY", "NO_PROXY", "https_proxy", "http_proxy", "all_proxy", "no_proxy",
+)  # fmt: skip
 
 
 def secret(name: str) -> str | None:
-    """A setting from the active Hermes profile. Hermes's gateway can serve several profiles from one process, so a
-    key is read through Hermes, never straight from the environment, which could hold another profile's."""
-    try:
-        from agent.secret_scope import get_secret  # pyright: ignore[reportMissingImports]
-    except ImportError:  # a Hermes from before profile-scoped secrets
-        return os.environ.get(name)
+    """A setting from the active Hermes profile, read only through Hermes: its gateway can serve several profiles
+    from one process, so the environment could hold another profile's key. Outside Hermes this raises."""
+    from agent.secret_scope import get_secret  # pyright: ignore[reportMissingImports]
+
     return get_secret(name)
 
 
-def workspace() -> str:
-    """The session's workspace: Hermes's `TERMINAL_CWD` when it names a folder, else the process's own."""
-    # shortcut: Hermes's per-task cwd overrides (worktrees, gateway sessions) are not read; use its resolver if it
-    # becomes public.
-    configured = Path(os.environ.get("TERMINAL_CWD", ""))
-    return str(configured if configured.is_absolute() else Path.cwd())
+def child_env() -> dict[str, str]:
+    """The command's environment: `PASSED` from Hermes's, the drexhunt settings from the profile, and `AI_AGENT`."""
+    env = {k: v for k, v in os.environ.items() if k in PASSED or k.startswith("LC_")}
+    env.update({name: value for name in SETTINGS if (value := secret(name))})
+    env["AI_AGENT"] = "hermes"
+    return env
 
 
-def search(args: dict[str, Any], **_: Any) -> str:
-    """The ranking a search prints, as `places`. An incomplete search (exit 1) prints one, which says so; with no
-    ranking, `error` is the command's stderr: no key or not a directory (exit 2), or System 1 answered nothing."""
+def search(args: dict[str, Any], workspace: str) -> str:
+    """The ranking a search of `workspace` prints, as `places`. An incomplete search (exit 1) prints one, which says
+    so; with no ranking, `error` is the command's stderr: no key or not a directory (exit 2), or System 1 answered
+    nothing."""
+    root = Path(workspace).expanduser() if workspace else None
+    if not (root and root.is_absolute() and root.is_dir()):
+        where = f" ({workspace} is not a folder on this machine)" if workspace else ""
+        return json.dumps({"error": f"drexhunt: this session has no local workspace to search{where}"})
     command = os.environ.get("DREXHUNT_BIN") or shutil.which("drexhunt")
     if not command:
         return json.dumps({"error": f"drexhunt is not installed: install it with {INSTALL}, or set DREXHUNT_BIN"})
-    root = workspace()
-    argv = [command, "search", str(args.get("question", "")), "--root", root]
+    argv = [command, "search", str(args.get("question", "")), "--root", str(root)]
     scope = str(args.get("scope") or "").removeprefix("@").strip()
     if scope:
         argv += ["--scope", scope]
-    env = {k: v for k, v in os.environ.items() if k not in (*SETTINGS, *HERMES_PYTHON)}
     try:
-        env.update({name: value for name in SETTINGS if (value := secret(name))})
+        env = child_env()
     except Exception as e:  # no profile scope while profiles are multiplexed: no key, not another profile's
         return json.dumps({"error": f"Hermes gave no drexhunt key for this profile: {e}"})
-    env["AI_AGENT"] = os.environ.get("AI_AGENT") or "hermes"
     done = subprocess.run(argv, cwd=root, env=env, capture_output=True, text=True, check=False)
     if done.stdout.strip():
         return json.dumps({"places": done.stdout})
@@ -102,7 +107,12 @@ def first_turn(is_first_turn: bool = False, **_: Any) -> dict[str, str] | None:
 
 
 def register(ctx: Any) -> None:
+    def drexhunt(args: dict[str, Any], **_: Any) -> str:
+        # The calling session's workspace, which Hermes's docs say to pass to subprocesses as their cwd: never the
+        # gateway's own directory, and "" when the session has none.
+        return search(args, ctx.session_cwd())
+
     ctx.register_tool(
-        name="drexhunt", toolset="drexhunt", schema=SCHEMA, handler=search, description=DESCRIPTION, emoji="🦖"
+        name="drexhunt", toolset="drexhunt", schema=SCHEMA, handler=drexhunt, description=DESCRIPTION, emoji="🦖"
     )
     ctx.register_hook("pre_llm_call", first_turn)
