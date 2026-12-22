@@ -236,7 +236,7 @@ drexhunt on its own, without being told to.
 | Grok Build | `grok plugin install nace-ai/drexhunt --trust` | The skill |
 | Antigravity CLI | `agy plugin install https://github.com/nace-ai/drexhunt` | The skill |
 | Gemini CLI | `gemini extensions install https://github.com/nace-ai/drexhunt` | The skill |
-| [Hermes Agent](https://github.com/NousResearch/hermes-agent) | `hermes plugins install nace-ai/drexhunt/hermes --enable` | A `drexhunt` tool |
+| [Hermes Agent](https://github.com/NousResearch/hermes-agent) | `hermes plugins install drexhunt --enable` ([Hermes Marketplace](https://hermesagent.com/marketplace/drexhunt)) | A `drexhunt` tool |
 | [Goose](https://github.com/block/goose) | `drexhunt skill --agent goose --global` | The skill |
 | [OpenHands](https://github.com/OpenHands/OpenHands) | `openhands mcp add drexhunt --transport stdio --env "SYSTEM1_API_KEY=$SYSTEM1_API_KEY" --env AI_AGENT=openhands drexhunt -- mcp` | A `drexhunt` tool (MCP) |
 | Freehand | `drexhunt skill --agent freehand --global` | The skill, in `~/.freehand/skills/` |
