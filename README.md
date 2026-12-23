@@ -231,7 +231,7 @@ drexhunt on its own, without being told to.
 | Agent | Install | What it adds |
 |---|---|---|
 | [pi](https://pi.dev) | `pi install npm:@nace-ai/drexhunt` ([pi.dev](https://pi.dev/packages/@nace-ai/drexhunt)) | A `drexhunt` tool that draws the walk under the call as it runs, plus the skill |
-| [OpenCode](https://opencode.ai) | `"plugin": ["@nace-ai/drexhunt"]` in `opencode.json` | A `drexhunt` tool, for the explore subagent too |
+| [OpenCode](https://opencode.ai) | OpenCode 2: `opencode plugin add @nace-ai/drexhunt`, or `"plugins": ["@nace-ai/drexhunt"]` in `opencode.json`. OpenCode 1: `"plugin": [...]` | A `drexhunt` tool, for the explore subagent too |
 | Claude Code | `claude plugin marketplace add nace-ai/drexhunt`, then `claude plugin install drexhunt@drexhunt` | The skill |
 | Codex | `codex plugin marketplace add nace-ai/drexhunt`, then `codex plugin add drexhunt@drexhunt` | A `drexhunt` tool (MCP), a hook that points Codex to it, and the skill |
 | Grok Build | `grok plugin install nace-ai/drexhunt --trust` | The skill |

@@ -1,4 +1,4 @@
-// drexhunt in OpenCode: a `drexhunt` tool that runs `drexhunt search` and returns its ranking, and its guidelines in
+// drexhunt in OpenCode 1: a `drexhunt` tool that runs `drexhunt search` and returns its ranking, and its guidelines in
 // every system prompt, as pi puts them in its own. OpenCode's build agent hands code discovery to its explore
 // subagent, which may use only the tools it names, so the plugin allows it this one too. The search itself is the
 // Python command, installed apart (README: "Take your agent hunting"). `tool` is OpenCode's own helper, passed in so
