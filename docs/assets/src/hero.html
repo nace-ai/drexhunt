@@ -4,33 +4,32 @@
   docs/assets/drexhunt-hero-{dark,light}.gif. Open it in a browser to watch it loop (?theme=light for the light one,
   &t=<seconds> for one still frame).
 
-  Drex, the T-rex, sits by the wordmark and sniffs out the question. Then it tracks the search down the tree, one
-  level at a time, leaving footprints, and every card waits, plain, until Drex reaches it. Drex puts its nose to the
-  card and sniffs: a card System 1 keeps gives off a green scent, and lights up as Drex breathes it in; its branch
-  opens, and its children appear on the next level; Drex leaps it and runs on. A card System 1 closes gives off only
-  grey dust, and goes cold and dashed, unopened. At the bottom the kept functions are its prey: once Drex has the
-  scent, a sight locks on, Drex pounces, and each catch goes to the agent.
+  The question is typed, then the search walks the tree one level at a time. Each level's cards are judged together,
+  as System 1 judges them: every score fills at once, kept cards light up and open onto the next level, closed ones
+  fade and stay unopened. Drex, the T-rex, follows the scent: one hop a level, onto the best card, down to the
+  function it pounces on. The places land in the tray, and the loop ends with Drex back by the wordmark.
 
-  The walk is scripted and its scores are illustrative. The six places it catches, their line ranges and the 22 asks
-  are a real `drexhunt search` for QUESTION on this repository (0.4.0); the README shows that run. Change them
-  together. The hero carries no benchmark numbers, so that a new Track record doesn't mean rendering it again.
+  The walk is scripted and the tree's scores are illustrative. The three places in the tray, their line ranges and
+  scores, and the 22 asks are a real `drexhunt search` for QUESTION on this repository (0.4.0); the README shows that
+  run. Change them together. The hero carries no benchmark numbers, so that a new Track record doesn't mean
+  rendering it again.
 -->
 <html>
 <head>
 <meta charset="utf-8">
 <style>
   :root {
-    --bg: #12120f; --grid: rgba(255, 255, 255, 0.035); --text: #eeede6; --muted: #a09f97; --faint: #4a4944;
-    --accent: #2fe0b0; --accent-bg: rgba(47, 224, 176, 0.08); --card: #191915; --line: #2d2d28; --edge: #34342e;
-    --chip: #1c1c18; --dust: #77766e; --logo: url(../nace-logo-white.svg);
+    --bg: #12120f; --grid: rgba(255, 255, 255, 0.03); --text: #eeede6; --muted: #a09f97; --faint: #5a5952;
+    --accent: #2fe0b0; --accent-bg: rgba(47, 224, 176, 0.10); --card: #1a1a16; --line: #2d2d28; --edge: #3a3a33;
+    --logo: url(../nace-logo-white.svg);
   }
   .light {
-    --bg: #faf9f5; --grid: rgba(0, 0, 0, 0.045); --text: #151512; --muted: #5a5952; --faint: #c9c7be;
-    --accent: #0c9c78; --accent-bg: rgba(12, 156, 120, 0.07); --card: #ffffff; --line: #e0ded5; --edge: #d3d1c7;
-    --chip: #f3f2ec; --dust: #a3a198; --logo: url(../nace-logo-black.svg);
+    --bg: #faf9f5; --grid: rgba(0, 0, 0, 0.04); --text: #151512; --muted: #5a5952; --faint: #b3b1a8;
+    --accent: #0c9c78; --accent-bg: rgba(12, 156, 120, 0.08); --card: #ffffff; --line: #e0ded5; --edge: #cfcdc3;
+    --logo: url(../nace-logo-black.svg);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 1200px; height: 760px; overflow: hidden; }
+  html, body { width: 1200px; height: 700px; overflow: hidden; }
   body {
     background: var(--bg); color: var(--text); position: relative;
     background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
@@ -40,434 +39,266 @@
   .mono { font-family: "SF Mono", ui-monospace, Menlo, monospace; }
   .abs { position: absolute; }
 
-  .brand { left: 56px; top: 40px; display: flex; align-items: center; gap: 12px; font-size: 15px; letter-spacing: 0.18em; color: var(--muted); }
-  .cube { width: 32px; height: 34px; background: var(--logo) center / contain no-repeat; }
-  h1 { left: 52px; top: 84px; font-family: ui-serif, "New York", Georgia, serif; font-weight: 400; font-size: 84px; line-height: 1; letter-spacing: -0.02em; }
-  .tag { left: 56px; top: 186px; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
-  .sub { left: 700px; top: 92px; width: 444px; font-size: 18px; line-height: 1.5; color: var(--muted); }
-  .chips { left: 700px; top: 186px; display: flex; gap: 8px; }
-  .chip { font-size: 13px; padding: 6px 10px; border: 1px solid var(--line); background: var(--chip); border-radius: 4px; }
+  .brand { left: 56px; top: 34px; display: flex; align-items: center; gap: 12px; font-size: 15px; letter-spacing: 0.18em; color: var(--muted); }
+  .cube { width: 30px; height: 32px; background: var(--logo) center / contain no-repeat; }
+  h1 { left: 52px; top: 74px; font-family: ui-serif, "New York", Georgia, serif; font-weight: 400; font-size: 80px; line-height: 1; letter-spacing: -0.02em; }
+  .tag { left: 56px; top: 168px; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .sub { left: 704px; top: 88px; width: 440px; font-size: 18px; line-height: 1.5; color: var(--muted); }
+  .sub b { color: var(--text); font-weight: 600; }
 
-  .ask { left: 56px; top: 236px; width: 1088px; height: 46px; border: 1px solid var(--line); background: var(--card); border-radius: 8px;
+  .ask { left: 56px; top: 214px; width: 1088px; height: 46px; border: 1px solid var(--line); background: var(--card); border-radius: 8px;
          display: flex; align-items: center; gap: 18px; padding: 0 18px; }
   .ask .label { font-size: 11px; letter-spacing: 0.14em; color: var(--muted); }
   .ask .q { font-size: 17px; white-space: pre; }
   .caret { display: inline-block; width: 2px; height: 19px; background: var(--accent); vertical-align: -3px; margin-left: 1px; }
 
   svg.edges { left: 0; top: 0; }
-  .card { position: absolute; border: 1px solid var(--edge); background: var(--card); border-radius: 6px; padding: 6px 10px 9px;
-          transform: translate(-50%, 0); -webkit-mask-composite: source-in; mask-composite: intersect; }
-  .card .n { font-size: 14px; white-space: nowrap; }
-  .card .d { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; }
+  .card { position: absolute; height: 34px; border: 1px solid var(--edge); background: var(--card); border-radius: 6px;
+          display: flex; align-items: center; gap: 10px; padding: 0 11px 1px; white-space: nowrap; }
+  .card .n { font-size: 14px; }
+  .card .s { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .card .bar { position: absolute; left: 10px; right: 10px; bottom: 4px; height: 2px; background: var(--line); border-radius: 1px; }
   .card .fill { height: 100%; width: 0; background: var(--muted); border-radius: 1px; }
-  .card.checking { border-style: dashed; border-color: var(--accent); }
   .card.kept { border-color: var(--accent); background: var(--accent-bg); }
+  .card.kept .s { color: var(--accent); }
   .card.kept .fill { background: var(--accent); }
-  .card.closed { border-style: dashed; color: var(--muted); }
-  .print { position: absolute; }
-  .print rect { fill: var(--muted); }
-  .mote { position: absolute; width: 4px; height: 4px; background: var(--dust); }
-  .mote.scent { background: var(--accent); }
-  .sight { position: absolute; z-index: 4; }
-  .sight i { position: absolute; width: 10px; height: 10px; border: 0 solid var(--accent); }
-  .sight i:nth-child(1) { left: 0; top: 0; border-width: 2px 0 0 2px; }
-  .sight i:nth-child(2) { right: 0; top: 0; border-width: 2px 2px 0 0; }
-  .sight i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 2px 2px; }
-  .sight i:nth-child(4) { right: 0; bottom: 0; border-width: 0 2px 2px 0; }
+  .card.closed { border-style: dashed; }
 
-  .dino { position: absolute; z-index: 5; }
+  .tray { left: 56px; top: 614px; width: 1088px; height: 66px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent-bg); }
+  .tray .head { position: absolute; left: 16px; top: -10px; padding: 0 8px; font-size: 12px; font-weight: 600; background: var(--bg); color: var(--accent); letter-spacing: 0.02em; }
+  .tray .count { position: absolute; right: 16px; top: -9px; padding: 0 8px; font-size: 11px; color: var(--muted); background: var(--bg); }
+  .place { position: absolute; top: 12px; width: 346px; height: 42px; padding-left: 30px; }
+  .place .i { position: absolute; left: 0; top: 2px; width: 20px; height: 20px; border-radius: 4px; background: var(--accent); color: var(--bg);
+              font-size: 12px; font-weight: 700; text-align: center; line-height: 20px; }
+  .place .f { font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .place .f .sc { color: var(--accent); font-weight: 500; margin-left: 6px; }
+  .place .r { font-size: 12px; color: var(--muted); margin-top: 3px; white-space: nowrap; }
+
+  .dino { position: absolute; z-index: 5; left: 0; top: 0; }
   .dino rect { fill: var(--accent); }
   .dino rect.eye { fill: var(--bg); }
-
-  .tray { left: 56px; top: 632px; width: 1088px; height: 92px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent-bg); }
-  .tray .head { position: absolute; left: 16px; top: 10px; font-size: 13px; font-weight: 600; }
-  .tray .count { position: absolute; right: 16px; top: 11px; font-size: 12px; color: var(--muted); }
-  .catch { position: absolute; width: 168px; height: 42px; border: 1px solid var(--accent); background: var(--card); border-radius: 6px;
-          padding: 5px 10px 0 26px; transform-origin: 0 0; }
-  .catch::before { content: ""; position: absolute; left: 10px; top: 10px; width: 8px; height: 8px; border-radius: 2px; background: var(--accent); }
-  .catch .f { font-size: 12px; font-weight: 600; }
-  .catch .r { font-size: 11px; color: var(--muted); white-space: nowrap; }
-
 </style>
 </head>
 <body>
   <div class="abs brand mono"><div class="cube"></div>NACE.AI</div>
   <h1 class="abs" id="title">Drexhunt</h1>
-  <div class="abs tag">Drexhunt hunts your code so your agent doesn't have to.</div>
-  <div class="abs sub">Ask in words where something happens in a repository, and get back the few places that answer, each with the lines to read.</div>
-  <div class="abs chips mono"><span class="chip">CLI</span><span class="chip">MCP server</span><span class="chip">pi</span><span class="chip">Claude Code</span><span class="chip">Codex</span></div>
+  <div class="abs tag">Drex hunts your code, so your agent doesn't have to.</div>
+  <div class="abs sub">Ask in words where something happens in a repository. A decision model walks it
+    <b>one level at a time</b>, opens only what matters, and returns the few places that answer.</div>
 
   <div class="abs ask"><span class="label mono">QUESTION</span><span class="q" id="q"></span></div>
-  <svg class="abs edges" id="edges" width="1200" height="760"></svg>
-  <div id="prints"></div>
+  <svg class="abs edges" id="edges" width="1200" height="700"></svg>
   <div id="cards"></div>
-  <div id="sights"></div>
-  <div id="motes"></div>
-  <div class="abs tray" id="tray"><div class="head">Caught for the agent</div><div class="count mono" id="count">22 asks · 6 line ranges · the rest of the repository stays unopened</div></div>
-  <div id="catches"></div>
+  <div class="abs tray" id="tray">
+    <div class="head">Places for the agent</div>
+    <div class="count mono">22 asks · the rest of the repository stays unopened</div>
+  </div>
   <div class="dino" id="dino"></div>
 <script>
 const QUESTION = "Where does a search decide which branches to keep and which to close unopened?";
-// Rows: y of each level; a node: id, name, detail, level, x, parent, kept, score (illustrative).
-const ROWS = [306, 370, 440, 510, 576];
+// Cards: id, name, level, x (centre), parent, kept, score (illustrative), sans (a group of files, not a path).
+const ROWS = [296, 360, 424, 488, 552];
 const NODES = [
-  ["repo", "repository · 42 files", "", 0, 600, null, true, 1],
-  ["locate", "drexhunt/locate/", "12 files", 1, 360, "repo", true, 0.86],
-  ["pkg", "drexhunt/*.py", "8 files", 1, 690, "repo", true, 0.58],
-  ["tests", "tests/", "6 files", 1, 890, "repo", false, 0.14],
-  ["root", "./", "5 files", 1, 1040, "repo", true, 0.44],
-  ["index", "Index", "5 files", 2, 112, "locate", false, 0.18],
-  ["walk", "Walk", "4 files", 2, 290, "locate", true, 0.91],
-  ["treeg", "Tree", "2 files", 2, 590, "locate", true, 0.62],
-  ["entry", "Search, CLI, MCP", "3 files", 2, 880, "pkg", true, 0.47],
-  ["docs", "Docs", "2 files", 2, 1062, "root", true, 0.52],
-  ["report", "report.py", "", 3, 120, "walk", false, 0.21],
-  ["search", "search.py", "class Cascade", 3, 290, "walk", true, 0.94],
-  ["questions", "questions.py", "", 3, 450, "walk", false, 0.16],
-  ["tree", "tree.py", "class Node", 3, 610, "treeg", true, 0.55],
-  ["cards", "cards.py", "", 3, 760, "treeg", false, 0.11],
-  ["standalone", "standalone.py", "def search_code", 3, 920, "entry", true, 0.41],
-  ["readme", "README.md", "", 3, 1070, "docs", true, 0.49],
-  ["survivors", "survivors", "", 4, 104, "search", true, 0.92],
-  ["open_node", "open_node", "", 4, 236, "search", true, 0.71],
-  ["_settle", "_settle", "", 4, 368, "search", true, 0.66],
-  ["chunks", "chunks", "", 4, 500, "search", true, 0.48],
-  ["build", "build", "", 4, 632, "tree", false, 0.21],
-  ["Node", "Node", "", 4, 764, "tree", false, 0.15],
-  ["search_code", "search_code", "", 4, 912, "standalone", true, 0.44],
-  ["hunts", "How it hunts", "", 4, 1052, "readme", true, 0.46],
-].map(([id, name, detail, level, x, parent, kept, score]) => ({id, name, detail, level, x, parent, kept, score}));
-const CATCHES = [
-  ["survivors", "search.py · 187–194", "survivors"],
-  ["open_node", "search.py · 366–379", "Cascade.open_node"],
-  ["_settle", "search.py · 508–519", "Cascade._settle"],
-  ["chunks", "search.py · 605–637", "Cascade.chunks"],
-  ["hunts", "README.md · 17–46", "How it hunts"],
-  ["search_code", "standalone.py · 58–91", "search_code"],
+  ["repo", "repository · 42 files", 0, 600, null, true, null],
+  ["locate", "drexhunt/locate/", 1, 330, "repo", true, 0.86],
+  ["pkg", "drexhunt/*.py", 1, 650, "repo", true, 0.58],
+  ["tests", "tests/", 1, 860, "repo", false, 0.14],
+  ["root", "./", 1, 1040, "repo", true, 0.44],
+  ["index", "Index", 2, 150, "locate", false, 0.18, true],
+  ["walk", "Walk", 2, 330, "locate", true, 0.91, true],
+  ["treeg", "Tree", 2, 500, "locate", false, 0.31, true],
+  ["entry", "Search, CLI, MCP", 2, 690, "pkg", true, 0.47, true],
+  ["docs", "Docs", 2, 1040, "root", true, 0.52, true],
+  ["report", "report.py", 3, 160, "walk", false, 0.21],
+  ["search", "search.py", 3, 330, "walk", true, 0.94],
+  ["questions", "questions.py", 3, 500, "walk", false, 0.16],
+  ["standalone", "standalone.py", 3, 690, "entry", true, 0.41],
+  ["cli", "cli.py", 3, 860, "entry", false, 0.12],
+  ["readme", "README.md", 3, 1040, "docs", true, 0.49],
+  ["survivors", "survivors", 4, 120, "search", true, 0.92],
+  ["open_node", "open_node", 4, 262, "search", true, 0.71],
+  ["_settle", "_settle", 4, 396, "search", true, 0.66],
+  ["chunks", "chunks", 4, 520, "search", true, 0.48],
+  ["search_code", "search_code", 4, 690, "standalone", true, 0.44],
+  ["hunts", "How it hunts", 4, 1040, "readme", true, 0.46, true],
+].map(([id, name, level, x, parent, kept, score, sans]) => ({id, name, level, x, parent, kept, score, sans}));
+const BEST = ["repo", "locate", "walk", "search", "survivors"];  // the scent Drex follows, one card a level
+const PLACES = [  // the real run's places, as `drexhunt search` printed them
+  ["src/drexhunt/locate/search.py", "0.95", "survivors 187–194 · open_node · _settle · chunks"],
+  ["README.md", "0.46", "How it hunts 17–46"],
+  ["src/drexhunt/standalone.py", "0.27", "search_code 58–91"],
 ];
 
-// Drex, in pixels: '#' body, 'e' eye. A head (closed or open), a body, and legs (standing or one of two strides).
+// Drex, in pixels: '#' body, 'e' eye. A head (shut or open), a body, and standing legs.
 const HEAD = {
-  shut: [
-    "..............#########.",
-    ".............##e########",
-    ".............###########",
-    ".............###########",
-    ".............######.....",
-    ".............#########..",
-    "#...........######......",
-    "#..........########.....",
-  ],
-  open: [
-    "..............#########.",
-    ".............##e########",
-    ".............###########",
-    ".............###########",
-    ".............####.#.#.#.",
-    ".............###........",
-    "#...........####.#.#.#..",
-    "#..........##########...",
-  ],
+  shut: ["..............#########.", ".............##e########", ".............###########", ".............###########",
+         ".............######.....", ".............#########..", "#...........######......", "#..........########....."],
+  open: ["..............#########.", ".............##e########", ".............###########", ".............###########",
+         ".............####.#.#.#.", ".............###........", "#...........####.#.#.#..", "#..........##########..."],
 };
-const BODY = [
-  "##........##########....",
-  "###......###########.#..",
-  "####...##############...",
-  ".##################.....",
-  "..################......",
-  "...##############.......",
-  "....############........",
-  ".....#########..........",
-];
+const BODY = ["##........##########....", "###......###########.#..", "####...##############...", ".##################.....",
+              "..################......", "...##############.......", "....############........", ".....#########.........."];
 const LEGS = {
   stand: ["......###..###..........", "......##....##..........", "......##....##..........", "......###...###........."],
-  a: ["......###..###..........", "......##....##..........", "......##....###.........", "......###..............."],
-  b: ["......###..###..........", "......##....##..........", "......###...##..........", "............###........."],
+  tuck: ["......###..###..........", ".....##....##...........", "....##....##............", "........................"],
 };
-const U = 2.3;                          // px a pixel
-const DW = 24 * U, DH = 20 * U;          // Drex's size
-const SPEED = 1100;                      // px/s, running
-const CHOMP = 0.14;                      // s, one snap of the jaws
-const SNIFF = 0.26;                      // s, a sniff at a card: the head bobs down twice
-const STRIDE = 36;                       // px between footprints
-const FOOT = DW - 10 * U;                // from the snout back to the feet
-const PRINT = [".....##", "...##..", "#######", "...##..", ".....##"];  // a footprint: three toes ahead, the heel behind
-const HOME = { x: 0, base: 0 };          // by the wordmark, set below
+const U = 1.75, DW = 24 * U, DH = 20 * U;  // px a pixel; Drex's size
+
+// The clock, in seconds.
+const TYPE0 = 0.3, TYPE_RATE = 75;                 // chars a second
+const TYPED = TYPE0 + QUESTION.length / TYPE_RATE;
+const ROOT = TYPED + 0.15;                          // the root card shows; Drex hops onto it
+const LEVEL0 = ROOT + 0.55, LEVEL_STEP = 0.95;      // when each level below the root starts
+const SHOW = 0.28, JUDGE = 0.42, DECIDE = 0.74;     // within a level: cards show, scores fill, verdicts land
+const HOP = 0.38;                                   // s, one hop
+const LAST = LEVEL0 + (ROWS.length - 2) * LEVEL_STEP;
+const CHOMPS = [LAST + DECIDE + 0.2, LAST + DECIDE + 0.42];
+const TRAY = LAST + DECIDE + 0.35;
+const SETTLED = TRAY + 0.9;
+const OUT = SETTLED + 2.6, END = OUT + 0.6;         // the tree fades out while Drex hops home
+const POSTER = END - SETTLED;                       // the GIF starts at the finished search, the reduced-motion frame
 
 const clamp = (v) => Math.max(0, Math.min(1, v));
 const seg = (t, a, b) => clamp((t - a) / (b - a));
 const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+const out3 = (p) => 1 - Math.pow(1 - p, 3);
 const lerp = (a, b, p) => a + (b - a) * p;
 const ns = "http://www.w3.org/2000/svg";
-let seed = 7;
-const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
 if (new URLSearchParams(location.search).get("theme") === "light") document.body.classList.add("light");
 const byId = Object.fromEntries(NODES.map((n) => [n.id, n]));
 const cardsEl = document.getElementById("cards"), edgesEl = document.getElementById("edges");
 
-// Drex's sprites, one <g> per head, body and legs.
 const dino = document.getElementById("dino");
 function pixels(rows, y0, cls) {
-  let out = "";
+  let s = "";
   rows.forEach((row, y) => [...row].forEach((c, x) => {
-    if (c === "#") out += `<rect x="${x}" y="${y + y0}" width="1.02" height="1.02"/>`;
-    if (c === "e") out += `<rect class="eye" x="${x}" y="${y + y0}" width="1" height="1"/>`;
+    if (c === "#") s += `<rect x="${x}" y="${y + y0}" width="1.02" height="1.02"/>`;
+    if (c === "e") s += `<rect class="eye" x="${x}" y="${y + y0}" width="1" height="1"/>`;
   }));
-  return `<g class="${cls}">${out}</g>`;
+  return `<g class="${cls}">${s}</g>`;
 }
 dino.innerHTML = `<svg viewBox="0 0 24 20" width="${DW}" height="${DH}" shape-rendering="crispEdges">` +
   pixels(HEAD.shut, 0, "h-shut") + pixels(HEAD.open, 0, "h-open") + pixels(BODY, 8, "body") +
-  pixels(LEGS.stand, 16, "l-stand") + pixels(LEGS.a, 16, "l-a") + pixels(LEGS.b, 16, "l-b") + `</svg>`;
-const parts = Object.fromEntries(["h-shut", "h-open", "l-stand", "l-a", "l-b"].map((c) => [c, dino.querySelector("." + c)]));
-const eyes = [...dino.querySelectorAll(".eye")];
+  pixels(LEGS.stand, 16, "l-stand") + pixels(LEGS.tuck, 16, "l-tuck") + `</svg>`;
+const part = Object.fromEntries(["h-shut", "h-open", "l-stand", "l-tuck"].map((c) => [c, dino.querySelector("." + c)]));
 
 for (const n of NODES) {
   const el = document.createElement("div");
-  el.className = "card" + (n.level === 4 ? " mono" : "");
-  el.style.left = n.x + "px"; el.style.top = ROWS[n.level] + "px";
-  const nameCls = n.level === 2 ? "n" : "n mono";
-  el.innerHTML = `<div class="${nameCls}">${n.name}</div>` + (n.detail ? `<div class="d">${n.detail}</div>` : "") +
-    `<div class="bar"><div class="fill"></div></div>`;
-  if (n.level === 4) el.querySelector(".n").style.fontSize = "13px";
+  el.className = "card";
+  el.style.top = ROWS[n.level] + "px";
+  el.innerHTML = `<span class="n${n.sans ? "" : " mono"}">${n.name}</span>` +
+    (n.score === null ? "" : `<span class="s mono">0.00</span><div class="bar"><div class="fill"></div></div>`);
   cardsEl.appendChild(el);
-  n.el = el; n.fill = el.querySelector(".fill");
+  n.el = el; n.s = el.querySelector(".s"); n.fill = el.querySelector(".fill");
 }
-// Measure the cards, then draw an edge from each parent's bottom to the child's top.
+// Centre each card on its x, then push apart any in a row that would touch.
+for (let level = 0; level < ROWS.length; level++) {
+  let right = -Infinity;
+  for (const n of NODES.filter((m) => m.level === level).sort((a, b) => a.x - b.x)) {
+    n.w = n.el.getBoundingClientRect().width;
+    n.left = Math.max(n.x - n.w / 2, right + 14);
+    right = n.left + n.w;
+    n.el.style.left = n.left + "px";
+  }
+}
 for (const n of NODES) {
   const r = n.el.getBoundingClientRect();
-  Object.assign(n, { top: r.top, bottom: r.bottom, left: r.left, right: r.right, w: r.width, h: r.height, cx: r.left + r.width / 2 });
+  Object.assign(n, { top: r.top, bottom: r.bottom, left: r.left, right: r.right, cx: r.left + r.width / 2 });
+}
+// An edge from each parent's bottom to its child's top, with rounded corners: a grey line drawn when the child
+// shows, and a green one over it when the child is kept.
+for (const n of NODES) {
   if (!n.parent) continue;
-  const p = byId[n.parent], mid = (p.bottom + n.top) / 2;
-  const d = `M${p.cx} ${p.bottom} V${mid} H${n.cx} V${n.top}`;
-  const base = document.createElementNS(ns, "path");
-  base.setAttribute("d", d); base.setAttribute("fill", "none"); base.setAttribute("stroke", "var(--edge)"); base.setAttribute("stroke-width", "1.2");
-  const lit = document.createElementNS(ns, "path");
-  lit.setAttribute("d", d); lit.setAttribute("fill", "none"); lit.setAttribute("stroke", "var(--accent)"); lit.setAttribute("stroke-width", "2");
-  lit.setAttribute("pathLength", "1"); lit.setAttribute("stroke-dasharray", "1 1");
-  edgesEl.append(base, lit);
-  n.base = base; n.lit = lit; n.len = base.getTotalLength();
+  const p = byId[n.parent], mid = (p.bottom + n.top) / 2, dx = n.cx - p.cx, r = Math.min(6, Math.abs(dx) / 2);
+  const sx = Math.sign(dx);
+  const d = Math.abs(dx) < 1 ? `M${p.cx} ${p.bottom} V${n.top}`
+    : `M${p.cx} ${p.bottom} V${mid - r} Q${p.cx} ${mid} ${p.cx + sx * r} ${mid} H${n.cx - sx * r} Q${n.cx} ${mid} ${n.cx} ${mid + r} V${n.top}`;
+  const mk = (stroke, width) => {
+    const e = document.createElementNS(ns, "path");
+    e.setAttribute("d", d); e.setAttribute("fill", "none"); e.setAttribute("stroke", stroke); e.setAttribute("stroke-width", width);
+    e.setAttribute("pathLength", "1"); e.setAttribute("stroke-dasharray", "1 1"); e.setAttribute("stroke-dashoffset", "1");
+    edgesEl.appendChild(e); return e;
+  };
+  n.base = mk("var(--edge)", "1.3"); n.lit = mk("var(--accent)", "2");
 }
+
+// When each card shows and is decided: a level's cards show together, a little staggered left to right.
+for (const n of NODES) {
+  if (n.level === 0) { n.show = ROOT; n.judge = ROOT; n.decide = ROOT + 0.25; continue; }
+  const start = LEVEL0 + (n.level - 1) * LEVEL_STEP;
+  const row = NODES.filter((m) => m.level === n.level).sort((a, b) => a.cx - b.cx);
+  n.show = start + 0.03 * row.indexOf(n);
+  n.judge = start + JUDGE + 0.02 * row.indexOf(n);
+  n.decide = start + DECIDE;
+}
+
+// Drex's route: home by the wordmark, a hop onto each best card as it is decided, home again at the end.
 const title = document.getElementById("title").getBoundingClientRect();
-HOME.x = title.right + 14 + DW; HOME.base = title.top + 66;
+const HOME = { x: title.right + 14, y: title.top + 64 - DH };
+const perch = (n) => ({ x: n.left + 8, y: n.top - DH + 2 });
+const hops = [{ t: ROOT - HOP + 0.2, from: HOME, to: perch(byId.repo) }];
+for (let i = 1; i < BEST.length; i++) {
+  const n = byId[BEST[i]];
+  hops.push({ t: n.decide - HOP + 0.04, from: perch(byId[BEST[i - 1]]), to: perch(n) });
+}
+hops.push({ t: OUT, from: perch(byId[BEST[BEST.length - 1]]), to: HOME });
 
-// ---- The script: Drex's moves as timed segments, and when each card shows, is sniffed and is decided. ----
-// A card shows once its parent is kept, waits plain until Drex reaches it, and is decided when Drex has sniffed it.
-const LEAF = Math.max(...NODES.map((n) => n.level));
-const moves = [], prints = [], motes = [];
-let T = 0, X = HOME.x, B = HOME.base, F = 1;  // the clock, Drex's snout x, feet y and facing (1 right, -1 left)
-const move = (dur, f) => { moves.push({ t0: T, t1: T + dur, f }); T += dur; };
-const at = (x, base, facing, extra = {}) => ({ x, base, facing, legs: "stand", open: 0, low: 0, ...extra });
-const lane = (level) => Math.max(...NODES.filter((n) => n.level === level).map((n) => n.bottom)) + 10;
-const inRow = (level, dir) => NODES.filter((n) => n.level === level).sort((a, b) => dir * (a.cx - b.cx));
-
-function idle(dur, chomps = [], sniffs = []) {
-  const x = X, b = B, f = F, t0 = T;
-  move(dur, (p, t) => {
-    const local = t - t0, c = chomps.find((s) => local >= s && local < s + CHOMP);
-    const low = sniffs.some((s) => local >= s && local < s + 0.12) ? 1 : 0;
-    return at(x, b, f, { open: c !== undefined ? Math.sin(Math.PI * (local - c) / CHOMP) : 0, low });
-  });
-}
-function run(x1) {
-  // A footprint every STRIDE px, under the feet, toes the way Drex runs.
-  const x0 = X, b = B, f = F, t0 = T, dist = Math.abs(x1 - x0), dir = Math.sign(x1 - x0) || f;
-  if (dist < 1) return;
-  for (let d = STRIDE / 2; d < dist; d += STRIDE) prints.push({ t: t0 + d / SPEED, x: x0 + dir * d - f * FOOT, y: b, dir, k: prints.length });
-  move(dist / SPEED, (p, t) => at(lerp(x0, x1, p), b, f, { legs: Math.floor(t * 16) % 2 ? "a" : "b" }));
-  X = x1;
-}
-function hop(x1, b1, height, dur, facing = F, extra = () => ({})) {
-  const x0 = X, b0 = B;
-  move(dur, (p) => at(lerp(x0, x1, p), lerp(b0, b1, p) - height * 4 * p * (1 - p), facing, extra(p)));
-  X = x1; B = b1; F = facing;
-}
-function turn() {
-  // About face where it stands: the sprite keeps its place, so the snout moves to the other side.
-  X -= F * DW; F = -F;
-  idle(0.08);
-}
-function sniff(n) {
-  // Nose to the card's edge, the head bobs down twice, and Drex breathes in what the card gives off: a green scent
-  // if System 1 keeps it, grey dust if it closes it. Then the card is decided, and a kept card's branch opens.
-  const x = X, b = B, f = F, t0 = T, edge = f > 0 ? n.left : n.right;
-  for (let k = 0; k < 10; k++) {
-    motes.push({ t: t0 + k * 0.024, scent: n.kept, x0: edge + f * (4 + 26 * rand()), y0: n.top + n.h * (0.15 + 0.7 * rand()), x1: x, y1: b - DH + 3 * U });
+function drex(t) {
+  let x = HOME.x, y = HOME.y, air = false, facing = 1;
+  for (const h of hops) {
+    if (t < h.t) break;
+    const p = seg(t, h.t, h.t + HOP);
+    const e = ease(p), lift = 34 + Math.abs(h.to.y - h.from.y) * 0.25;
+    x = lerp(h.from.x, h.to.x, e); y = lerp(h.from.y, h.to.y, e) - lift * 4 * p * (1 - p);
+    air = p > 0 && p < 1; facing = h.to.x >= h.from.x ? 1 : -1;
   }
-  n.sniff = t0;
-  move(SNIFF, (p) => at(x, b, f, { low: Math.floor(p * 4) % 2 === 0 ? 1 : 0 }));
-  n.decide = T;
-  if (n.kept) for (const c of NODES.filter((c) => c.parent === n.id)) c.show = T + 0.15;
-}
-function pounce(n, x1, base) {
-  // The prey: a sight locks on, Drex crouches, leaps onto the card, pins it and snaps it as it lands, and hops down
-  // the far side.
-  n.lock = T;
-  const x = X, b = B, f = F;
-  move(0.16, () => at(x, b, f, { low: 1 }));
-  const onX = n.cx + f * DW * 0.5;
-  hop(onX, n.top + n.h * 0.6, 8, Math.max(0.26, (Math.abs(onX - X) / SPEED) * 1.6), f, (p) => ({ open: p > 0.45 && p < 0.94 ? 1 : 0 }));
-  n.caught = T;
-  idle(0.06);
-  hop(x1, base, 12, 0.2, f);
-}
-function row(level) {
-  // Along a row the way Drex faces, card by card: sniff it; past a closed one, walk on; over a kept one, leap; at
-  // the bottom, pounce on it.
-  const cards = inRow(level, F), base = lane(level);
-  const near = (n) => (F > 0 ? n.left : n.right) - F * 3;
-  cards.forEach((n, i) => {
-    run(near(n));
-    sniff(n);
-    if (!n.kept) return;
-    let far = (F > 0 ? n.right : n.left) + F * (DW * 0.55 + 8);
-    const next = cards[i + 1];
-    if (next) far = F > 0 ? Math.min(far, near(next)) : Math.max(far, near(next));
-    if (level === LEAF) pounce(n, far, base);
-    else hop(far, base, n.h + 26, Math.max(0.28, (Math.abs(far - X) / SPEED) * 1.25));
-  });
-}
-function descend(level) {
-  // Down to the next level, which Drex walks the other way: it hops to the first card there, still facing the way it
-  // moves, and turns around.
-  const D = -F, first = inRow(level, D)[0];
-  const snout = D > 0 ? first.left - 3 : first.right + 3;
-  const left = D > 0 ? snout - DW : snout;  // the sprite's left edge there
-  const x1 = F > 0 ? left + DW : left;
-  hop(x1, lane(level), 24, Math.max(0.34, (Math.abs(x1 - X) / SPEED) * 1.3));
-  turn();
+  const chomp = CHOMPS.some((c) => t >= c && t < c + 0.12);
+  part["h-open"].style.display = chomp ? "" : "none"; part["h-shut"].style.display = chomp ? "none" : "";
+  part["l-tuck"].style.display = air ? "" : "none"; part["l-stand"].style.display = air ? "none" : "";
+  dino.style.transform = `translate(${x}px, ${y}px)` + (facing < 0 ? ` translateX(${DW}px) scaleX(-1)` : "");
 }
 
-// Intro: the question types while Drex waits by the wordmark and sniffs the air. The repository card shows, and Drex
-// hops down to it.
-idle(2.0, [], [0.4, 0.58, 1.3, 1.48]);
-byId.repo.show = 1.8;
-hop(byId.repo.left - 3, lane(0), 30, 0.5, 1);
-row(0);
-for (let level = 1; level <= LEAF; level++) { descend(level); row(level); }
-for (const n of NODES) if (n.show === undefined || n.decide === undefined) throw new Error(`${n.id} is never reached`);
-// Off the edge, then back by the wordmark, where it snaps its jaws: a good hunt.
-run(F < 0 ? -DW - 20 : 1200 + DW + 20);
-const OFF = T;
-T += 0.5;
-X = HOME.x; B = HOME.base - 60; F = 1;
-hop(HOME.x, HOME.base, 0, 0.3, 1);
-const SETTLED = T + 0.2;
-idle(3.2, [0.4, 0.62]);
-const END = SETTLED + 3.0;
-const POSTER = END - SETTLED;  // the GIF starts here: the finished search, the frame shown when motion is reduced
-
-const add = (parent, cls, html = "") => {
+const tray = document.getElementById("tray");
+const places = PLACES.map(([file, score, where], i) => {
   const el = document.createElement("div");
-  el.className = cls; el.innerHTML = html;
-  document.getElementById(parent).appendChild(el);
-  return el;
-};
-const printSvg = `<svg viewBox="0 0 7 5" width="11.2" height="8" shape-rendering="crispEdges">${pixels(PRINT, 0, "toes")}</svg>`;
-const printEls = prints.map((p) => {
-  const el = add("prints", "print", printSvg);
-  el.style.left = p.x - 5.6 + "px";
-  el.style.top = p.y + (p.k % 2 ? 0 : 3) + "px";  // left foot, right foot, below the lines between rows
-  el.style.transform = p.dir > 0 ? "" : "scaleX(-1)";
-  return el;
+  el.className = "place"; el.style.left = 16 + i * 356 + "px";
+  el.innerHTML = `<div class="i">${i + 1}</div><div class="f mono">${file}<span class="sc">${score}</span></div><div class="r">${where}</div>`;
+  tray.appendChild(el); return el;
 });
-const moteEls = motes.map((m) => add("motes", m.scent ? "mote scent" : "mote"));
-for (const n of NODES.filter((n) => n.lock !== undefined)) {
-  n.sight = add("sights", "sight", "<i></i><i></i><i></i><i></i>");
-  Object.assign(n.sight.style, { left: n.left - 6 + "px", top: n.top - 6 + "px", width: n.w + 12 + "px", height: n.h + 12 + "px" });
-}
-const tray = document.getElementById("tray"), count = document.getElementById("count");
-const catches = CATCHES.map(([id, file, range], i) => {
-  const el = add("catches", "catch", `<div class="f">${file}</div><div class="r">${range}</div>`);
-  return { el, node: byId[id], x: 72 + i * 178, y: 670, at: byId[id].caught };
-});
-const TRAY = Math.min(...catches.map((c) => c.at)) - 0.45;
-const COUNT = Math.max(...catches.map((c) => c.at)) + 0.9;
 
 function render(t) {
-  // The loop's last half second fades the hunt out, so it starts again from an empty tree.
-  const out = 1 - seg(t, END - 0.5, END);
-  const typed = Math.floor(QUESTION.length * seg(t, 0.6, 1.8));
-  const caret = t > 0.5 && t < 2.0 && (t < 1.8 || Math.floor(t * 4) % 2 === 0);
-  const q = document.getElementById("q");
-  q.innerHTML = QUESTION.slice(0, typed) + (caret ? '<span class="caret"></span>' : "");
-  q.style.opacity = out;
-  edgesEl.style.opacity = out;
+  const fade = 1 - seg(t, OUT, OUT + 0.45);
+  const typed = Math.floor(seg(t, TYPE0, TYPED) * QUESTION.length);
+  const caret = t < TYPED + 0.1 || (t > OUT + 0.45) ? '<span class="caret"></span>' : "";
+  document.getElementById("q").innerHTML = (t > OUT + 0.45 ? "" : QUESTION.slice(0, typed)) + caret;
 
   for (const n of NODES) {
-    // Plain until Drex sniffs it, dashed green while it does, then lit (kept) or cold (closed). The score bar fills
-    // with the sniff.
-    const a = ease(seg(t, n.show, n.show + 0.3)), decided = t >= n.decide;
-    const sniffing = t >= n.sniff && !decided, dim = n.kept ? 0 : seg(t, n.decide, n.decide + 0.3);
-    const lit = n.kept ? Math.sin(Math.PI * seg(t, n.decide, n.decide + 0.3)) : 0;
-    const snap = n.caught !== undefined ? Math.sin(Math.PI * seg(t, n.caught, n.caught + 0.22)) : 0;
-    n.el.style.opacity = a * (1 - 0.38 * dim) * out;
-    n.el.style.transform = `translate(-50%, ${(1 - a) * 8}px) scale(${1 + 0.06 * lit + 0.08 * snap})`;
-    n.el.classList.toggle("checking", sniffing);
+    const shown = out3(seg(t, n.show, n.show + SHOW));
+    const decided = t >= n.decide;
     n.el.classList.toggle("kept", decided && n.kept);
     n.el.classList.toggle("closed", decided && !n.kept);
-    n.fill.style.width = n.score * ease(seg(t, n.sniff, n.decide)) * 100 + "%";
+    const dim = decided && !n.kept ? lerp(1, 0.32, seg(t, n.decide, n.decide + 0.22)) : 1;
+    n.el.style.opacity = shown * dim * fade;
+    n.el.style.transform = `translateY(${(1 - shown) * 6}px)`;
+    if (n.score !== null) {
+      const f = ease(seg(t, n.judge, n.decide - 0.04)) * n.score;
+      n.fill.style.width = f * 100 + "%"; n.s.textContent = f.toFixed(2);
+    }
     if (n.base) {
-      // The edge grows down from the parent as its branch opens; it goes dashed if the card is closed, and the
-      // trail lights from the parent once the card is kept.
-      if (decided && !n.kept) {
-        n.base.style.opacity = 0.6;
-        n.base.setAttribute("stroke-dasharray", "3 4"); n.base.setAttribute("stroke-dashoffset", 0);
-      } else {
-        n.base.style.opacity = 1;
-        n.base.setAttribute("stroke-dasharray", `${n.len} ${n.len}`);
-        n.base.setAttribute("stroke-dashoffset", n.len * (1 - ease(seg(t, n.show - 0.15, n.show + 0.1))));
-      }
-      n.lit.setAttribute("stroke-dashoffset", n.kept ? 1 - ease(seg(t, n.decide, n.decide + 0.25)) : 1);
-    }
-    if (n.sight) {
-      const lock = ease(seg(t, n.lock, n.lock + 0.24)), done = seg(t, n.caught + 0.05, n.caught + 0.3);
-      n.sight.style.opacity = lock * (1 - done) * out;
-      n.sight.style.transform = `scale(${1.6 - 0.6 * lock + 0.2 * done})`;
+      n.base.setAttribute("stroke-dashoffset", 1 - ease(seg(t, n.show - 0.1, n.show + 0.2)));
+      n.base.style.opacity = (decided && !n.kept ? 0.4 : 1) * fade;
+      n.lit.setAttribute("stroke-dashoffset", n.kept ? 1 - ease(seg(t, n.decide - 0.05, n.decide + 0.2)) : 1);
+      n.lit.style.opacity = fade;
     }
   }
-  prints.forEach((p, i) => {
-    const dt = t - p.t;
-    // Each print fades after a while, and the last ones while Drex goes home, so the finished hunt shows none.
-    printEls[i].style.opacity = dt < 0 ? 0 : 0.6 * (1 - seg(dt, 1.2, 2.4)) * (1 - seg(t, OFF, SETTLED)) * out;
+  const ta = out3(seg(t, TRAY, TRAY + 0.35));
+  tray.style.opacity = ta * fade; tray.style.transform = `translateY(${(1 - ta) * 10}px)`;
+  places.forEach((el, i) => {
+    const p = out3(seg(t, TRAY + 0.15 + i * 0.13, TRAY + 0.45 + i * 0.13));
+    el.style.opacity = p; el.style.transform = `translateY(${(1 - p) * 6}px)`;
   });
-  motes.forEach((m, i) => {
-    const q = (t - m.t) / 0.22, el = moteEls[i];
-    if (q < 0 || q > 1) { el.style.opacity = 0; return; }
-    el.style.opacity = Math.min(1, (1 - q) * 4) * out;
-    el.style.left = lerp(m.x0, m.x1, ease(q)) + "px";
-    el.style.top = lerp(m.y0, m.y1, ease(q)) + "px";
-  });
-
-  // Drex.
-  const m = moves.find((s) => t >= s.t0 && t < s.t1) || moves[moves.length - 1];
-  const s = m.f(m.t1 > m.t0 ? clamp((t - m.t0) / (m.t1 - m.t0)) : 1, t);
-  const hidden = t >= OFF && t < OFF + 0.5;
-  dino.style.opacity = hidden ? 0 : 1;
-  dino.style.left = (s.facing > 0 ? s.x - DW : s.x) + "px";
-  dino.style.top = s.base - DH + "px";
-  dino.style.transform = s.facing > 0 ? "" : "scaleX(-1)";
-  const open = s.open > 0.35, low = s.low > 0.5 ? "translate(0 2)" : "";
-  parts["h-shut"].style.display = open ? "none" : "";
-  parts["h-open"].style.display = open ? "" : "none";
-  parts["h-shut"].setAttribute("transform", low);
-  parts["h-open"].setAttribute("transform", low);
-  for (const l of ["stand", "a", "b"]) parts["l-" + l].style.display = s.legs === l ? "" : "none";
-  const blink = (t < 2.0 || t > SETTLED) && (t % 2.3) > 2.15;
-  eyes.forEach((e) => (e.style.fill = blink ? "var(--accent)" : ""));
-
-  const ta = ease(seg(t, TRAY - 0.3, TRAY));
-  tray.style.opacity = ta * out; tray.style.transform = `translateY(${(1 - ta) * 8}px)`;
-  count.style.opacity = seg(t, COUNT, COUNT + 0.4);
-  for (const c of catches) {
-    const p = ease(seg(t, c.at, c.at + 0.7));
-    const sx = c.node.cx - 40, sy = c.node.top;
-    c.el.style.opacity = seg(t, c.at, c.at + 0.08) * out;
-    c.el.style.left = sx + (c.x - sx) * p + "px";
-    c.el.style.top = sy + (c.y - sy) * p + "px";
-    c.el.style.transform = `scale(${0.4 + 0.6 * p})`;
-  }
+  drex(t);
 }
 window.render = render; window.END = END; window.POSTER = POSTER;
 const still = new URLSearchParams(location.search).get("t");

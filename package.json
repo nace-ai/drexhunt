@@ -1,6 +1,6 @@
 {
   "name": "@nace-ai/drexhunt",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "description": "drexhunt for pi and OpenCode: a drexhunt tool that asks where something happens in a repository and returns the few places that answer. In pi it draws the search as it walks, and brings the skill. The search is the Python command (uv tool install drexhunt).",
   "keywords": [
     "pi-package",

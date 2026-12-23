@@ -20,7 +20,7 @@ from playwright.sync_api import sync_playwright
 HERE = Path(__file__).resolve().parent
 ASSETS = HERE.parent
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
-WIDTH, HEIGHT = 1200, 760
+WIDTH, HEIGHT = 1200, 700
 SCALE = 4 / 3  # the GIF is 1600 px wide, sharp at the README's width on a dense screen
 FPS = 20
 
