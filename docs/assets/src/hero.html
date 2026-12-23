@@ -4,8 +4,9 @@
   docs/assets/drexhunt-hero-{dark,light}.gif. Open it in a browser to watch it loop (?theme=light for the light one,
   &t=<seconds> for one still frame).
 
-  The question is asked of psf/requests (v2.32.3). On the left, the repository's 111 files as tiles, one block a
-  folder: as Drex closes branches, their tiles go dark, never opened. On the right, what Drex is asked at each step,
+  The question is asked of psf/requests (v2.32.3). On the left, the tree the search walks, grown a level at a time:
+  folders open onto files and files onto their parts, and a closed branch stays one row, with a tile for each file
+  under it that is never opened. On the right, what Drex is asked at each step,
   on the track Drex runs along: which folders, which files, which parts of them; then the text of the best parts is
   read, which moves their scores, three votes compare the top files, and the places come back with the `read` call
   that opens them.
@@ -49,20 +50,24 @@
   .caret { display: inline-block; width: 8px; height: 17px; background: var(--accent); vertical-align: -3px; margin-left: 2px; }
 
   .pane { border: 1px solid var(--line); background: var(--panel); border-radius: 10px; }
-  .map { left: 40px; top: 194px; width: 372px; height: 410px; }
-  .map .h { position: absolute; left: 16px; top: 12px; font-size: 12px; color: var(--muted); }
-  .blk { position: absolute; left: 16px; }
-  .blk .l { font-size: 11px; color: var(--muted); height: 16px; white-space: nowrap; }
-  .blk .l b { color: var(--text); font-weight: 600; }
-  .blk .l .sc { margin-left: 6px; }
-  .frame { position: absolute; left: -5px; top: 13px; width: 350px; border: 1px solid var(--accent); border-radius: 6px; opacity: 0;
-           box-shadow: 0 0 12px rgba(var(--rgb), 0.25), inset 0 0 12px rgba(var(--rgb), 0.06); }
-  .tile { position: absolute; width: 13px; height: 13px; border-radius: 3px; background: var(--edge); }
-  .inplay { position: absolute; left: 16px; bottom: 14px; right: 16px; display: flex; align-items: baseline; gap: 10px; }
-  .inplay .n { font-size: 40px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-  .inplay .w { font-size: 13px; color: var(--muted); }
-
-  .stage { left: 428px; top: 194px; width: 732px; height: 410px; overflow: hidden; }
+  .tree { left: 40px; top: 194px; width: 488px; height: 410px; overflow: hidden; }
+  .tree .h { position: absolute; left: 16px; top: 12px; font-size: 12px; color: var(--muted); }
+  svg.links { position: absolute; left: 0; top: 0; }
+  .tr { position: absolute; left: 0; right: 0; height: 18px; display: flex; align-items: center; font-size: 12px; white-space: nowrap; }
+  .tr .g { width: 14px; color: var(--muted); text-align: center; }
+  .tr .lb { margin-left: 4px; }
+  .tr .lb .d { color: var(--muted); margin-left: 6px; }
+  .tr .sc { margin-left: 10px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 32px; }
+  .tr .tag { margin-left: 8px; font-size: 11px; color: var(--muted); }
+  .tr .tl { display: inline-flex; gap: 1px; margin-left: 10px; }
+  .tr .tl i { width: 3px; height: 8px; border-radius: 1px; background: var(--edge); }
+  .tr.kept .g, .tr.kept .sc { color: var(--accent); }
+  .tr.closed { opacity: 0.45; }
+  .tr.closed .tl i { background: var(--faint); opacity: 0.6; }
+  .tr .pin { margin-left: 8px; width: 16px; height: 16px; border-radius: 4px; background: var(--accent); color: var(--bg); font-size: 10px; font-weight: 700;
+             text-align: center; line-height: 16px; opacity: 0; }
+  .tr .hl { position: absolute; left: -6px; right: 0; top: -1px; bottom: -1px; border-radius: 4px; background: rgba(var(--rgb), 0.12); opacity: 0; z-index: -1; }
+  .stage { left: 540px; top: 194px; width: 620px; height: 410px; overflow: hidden; }
   .rail { position: absolute; left: 52px; right: 52px; top: 58px; height: 2px; background: var(--line); }
   .rail .lit { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--accent); box-shadow: 0 0 8px rgba(var(--rgb), 0.6); }
   .stop { position: absolute; top: -5px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--panel); border: 2px solid var(--edge); }
@@ -73,18 +78,18 @@
   .scene .q { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
   .scene .qs { font-size: 13px; color: var(--muted); margin-top: 4px; }
   .row { position: absolute; left: 0; right: 0; height: 30px; display: flex; align-items: center; font-size: 13px; }
-  .row .lb { width: 318px; white-space: nowrap; overflow: hidden; }
+  .row .lb { width: 270px; white-space: nowrap; overflow: hidden; }
   .row .lb .d { color: var(--muted); margin-left: 8px; font-size: 12px; }
-  .row .br { position: relative; width: 200px; height: 6px; border-radius: 3px; background: var(--dark); }
+  .row .br { position: relative; width: 140px; height: 6px; border-radius: 3px; background: var(--dark); }
   .row .fl { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 3px; background: var(--muted); }
   .row .cut { position: absolute; top: -5px; bottom: -5px; width: 0; border-left: 1.5px dashed var(--muted); opacity: 0.8; }
   .row .sc { width: 52px; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
-  .row .vd { width: 78px; text-align: right; font-size: 12px; color: var(--muted); }
+  .row .vd { width: 62px; text-align: right; font-size: 12px; color: var(--muted); }
   .row.kept .fl { background: var(--accent); box-shadow: 0 0 10px rgba(var(--rgb), 0.55); }
   .row.kept .sc, .row.kept .vd { color: var(--accent); }
   .row.more { color: var(--muted); font-size: 12px; }
 
-  .code { position: absolute; left: 0; top: 60px; width: 404px; height: 238px; border: 1px solid var(--line); border-radius: 8px;
+  .code { position: absolute; left: 0; top: 60px; width: 318px; height: 238px; border: 1px solid var(--line); border-radius: 8px;
           background: var(--raise); overflow: hidden; font-size: 11px; line-height: 14.5px; padding: 30px 0 0; }
   .code .lns { -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent); mask-image: linear-gradient(90deg, #000 86%, transparent); }
   .code .ln { white-space: pre; padding: 0 10px; color: var(--muted); }
@@ -128,14 +133,15 @@
   </div>
   <div class="abs ask mono" id="ask"></div>
 
-  <div class="abs pane map" id="map">
-    <div class="h mono">psf/requests · every file a card</div>
-    <div class="inplay"><span class="n mono" id="inplay">111</span><span class="w" id="inplayw">files in play</span></div>
+  <div class="abs pane tree" id="tree">
+    <div class="h mono">the tree Drex walks · psf/requests</div>
+    <svg class="links" id="links" width="488" height="410"></svg>
   </div>
   <div class="abs pane stage" id="stage">
     <div class="rail" id="rail"><div class="lit" id="raillit"></div></div>
   </div>
   <div class="abs pane foot" id="foot">
+    <div class="stat"><div class="v mono" id="s-play">111</div><div class="k mono" id="s-playk">FILES IN PLAY</div></div>
     <div class="stat"><div class="v mono" id="s-asks">0</div><div class="k mono">ASKS</div></div>
     <div class="stat"><div class="v mono" id="s-cards">0</div><div class="k mono">CARDS JUDGED</div></div>
     <div class="stat"><div class="v mono" id="s-files">0</div><div class="k mono">FILES OPENED</div></div>
@@ -233,40 +239,53 @@ const $ = (id) => document.getElementById(id);
 const el = (parent, cls, html = "") => { const e = document.createElement("div"); e.className = cls; e.innerHTML = html; parent.appendChild(e); return e; };
 if (new URLSearchParams(location.search).get("theme") === "light") document.body.classList.add("light");
 
-// ---- The map: one tile a file, one block a folder. A tile's state: when it is judged, its score, when it is closed. ----
-const map = $("map"), tiles = [];
-let y = 40;
-function block(label, groups, blockScore) {
-  const b = el(map, "blk mono", `<div class="l"><b>${label}</b><span class="sc"></span></div>`);
-  b.style.top = y + "px";
-  let x = 0, row = 0;
-  for (const g of groups) {
-    for (const f of g.files) {
-      if (x + 13 > 340) { x = 0; row++; }
-      const t = el(b, "tile"); t.style.left = x + "px"; t.style.top = 18 + row * 16 + "px";
-      tiles.push({ el: t, ...f });
-      x += 16;
-    }
-    x += 6;
+// ---- The tree: the walk's own nodes, best first, each shown when its level is judged. A closed branch is one row,
+// with a tile for each file under it that is never opened. ----
+const S = (k, d = 0) => STARTS[k] + d;
+const TREE = [  // id, parent, depth, glyph, label, detail, score, kept, level step, text score, place, tiles, more
+  ["root", null, 0, "▾", "psf/requests", "111 files", null, true, -1],
+  ["src", "root", 1, "▾", "src/requests/", "18 files", 0.96, true, 0],
+  ["sessions", "src", 2, "▪", "sessions.py", "", 0.97, true, 1, null, 0, 0, "30 parts"],
+  ["rebuild", "sessions", 3, "ƒ", "rebuild_auth", "", 0.97, true, 2, 0.96, 1],
+  ["strip", "sessions", 3, "ƒ", "should_strip_auth", "", 0.76, true, 2, 0.91],
+  ["send", "sessions", 3, "ƒ", "send", "", 0.73, true, 2, 0.41],
+  ["utils", "src", 2, "▪", "utils.py", "", 0.41, true, 1, null, 0, 0, "40 parts"],
+  ["defrag", "utils", 3, "ƒ", "urldefragauth", "", 0.95, true, 2, 0.86, 2],
+  ["auth", "src", 2, "▪", "auth.py", "", 0.41, true, 1, null, 0, 0, "19 parts"],
+  ["redirect", "auth", 3, "ƒ", "handle_redirect", "", 0.72, true, 2, 0.54, 4],
+  ["srcmore", "src", 2, "▸", "15 more files", "", null, false, 1, null, 0, 15],
+  ["docs", "root", 1, "▾", "docs/", "25 files", 0.27, true, 0],
+  ["authrst", "docs", 2, "▪", "user/authentication.rst", "", 0.94, true, 1, null, 0, 0, "2 parts"],
+  ["basic", "authrst", 3, "§", "Basic Authentication", "", 0.74, true, 2, 0.73, 3],
+  ["faq", "docs", 2, "▪", "community/faq.rst", "", 0.92, true, 1],
+  ["docsmore", "docs", 2, "▸", "23 more files", "", null, false, 1, null, 0, 23],
+  ["tests", "root", 1, "▸", "tests/", "39 files", 0.23, false, 0, null, 0, 39],
+  ["github", "root", 1, "▸", ".github/", "14 files", 0.01, false, 0, null, 0, 14],
+  ["rootf", "root", 1, "▸", "root files", "15 files", 0.01, false, 0, null, 0, 15],
+].map(([id, parent, depth, glyph, label, detail, score, kept, step, text, place, tiles, more]) =>
+  ({ id, parent, depth, glyph, label, detail, score, kept, step, text: text ?? null, place: place || 0, tiles: tiles || 0, more }));
+const tree = $("tree"), links = $("links"), ROWH = 18, TOP0 = 36, INDENT = 18, X0T = 16;
+const nodeOf = Object.fromEntries(TREE.map((n) => [n.id, n]));
+TREE.forEach((n, i) => {
+  const r = el(tree, "tr mono", `<span class="hl"></span><span class="g">${n.glyph}</span><span class="lb">${n.label}<span class="d">${n.detail}</span></span>` +
+    `<span class="sc"></span><span class="tag"></span>` + (n.tiles ? `<span class="tl">${"<i></i>".repeat(n.tiles)}</span>` : "") + `<span class="pin">${n.place || ""}</span>`);
+  r.style.paddingLeft = X0T + n.depth * INDENT + "px";
+  Object.assign(n, { r, sc: r.querySelector(".sc"), tag: r.querySelector(".tag"), pin: r.querySelector(".pin"), hl: r.querySelector(".hl"), i });
+  // When it shows, is scored and is decided: with its level's step, a little after the rows above it.
+  const k = TREE.filter((m) => m.step === n.step && m.i < i).length;
+  n.show = n.step < 0 ? 0 : S(n.step, -0.06 + 0.03 * k);
+  n.judge = n.step < 0 ? 0 : S(n.step, FILL0 + 0.03 * k);
+  n.decide = n.step < 0 ? 0 : S(n.step, VERDICT);
+  if (n.parent) {
+    n.link = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    n.link.setAttribute("fill", "none"); n.link.setAttribute("stroke-width", "1.2");
+    links.appendChild(n.link);
   }
-  const fr = el(b, "frame"); Object.assign(fr.style, { height: (row + 1) * 16 + 7 + "px" });
-  y += 18 + (row + 1) * 16 + 10;
-  return { el: b, sc: b.querySelector(".sc"), score: blockScore, fr };
-}
-const files = (list, judged, closed) => list.map(([name, s, c]) => ({ name, score: s, chosen: !!c, judged, closed: c ? null : closed }));
-const blank = (n, closed) => Array.from({ length: n }, () => ({ score: null, chosen: false, judged: null, closed }));
-const L1 = STARTS[0] + VERDICT, L2 = STARTS[1] + VERDICT, END_T = STARTS[5] + 0.3;
-const blocks = [
-  block("src/requests/", [{ files: files(SRC, STARTS[1] + FILL0, L2) }], 0.96),
-  block("docs/", DOCS.map(([g, s, fl]) => ({ files: Array.isArray(fl) ? files(fl, STARTS[1] + FILL0, L2) : blank(fl, L2) })), 0.27),
-  block("tests/", [{ files: blank(39, L1) }], 0.23),
-  block(".github/", [{ files: blank(14, L1) }], 0.01),
-  block("root files", [{ files: blank(15, L1) }], 0.01),
-];
-const placesTiles = new Set(["sessions.py", "utils.py", "authentication.rst", "auth.py"]);
+});
+const L1 = S(0, VERDICT), L2 = S(1, VERDICT), END_T = S(5, 0.3);
 
 // ---- The stage: the track Drex runs, and one scene a step. ----
-const stage = $("stage"), rail = $("rail"), railW = 732 - 104;
+const stage = $("stage"), rail = $("rail"), railW = 620 - 104;
 const stopX = (i) => (railW * i) / (STEPS.length - 1);
 const stops = STEPS.map((s, i) => {
   const d = el(rail, "stop"); d.style.left = stopX(i) + "px";
@@ -277,23 +296,23 @@ const scenes = STEPS.map((s, i) => {
   const sc = el(stage, "scene", `<div class="q">${s.q}</div><div class="qs">${s.qs}</div>`);
   s.el = sc; s.t0 = STARTS[i]; s.t1 = STARTS[i + 1] ?? Infinity;
   if (s.read) {
-    const code = el(sc, "code mono", `<div class="ttl">reading <b>rebuild_auth</b> · src/requests/sessions.py</div>`), lns = el(code, "lns");
+    const code = el(sc, "code mono", `<div class="ttl">reading <b>rebuild_auth</b> · sessions.py</div>`), lns = el(code, "lns");
     s.lines = CODE.map(([n, text]) => ({ n, el: el(lns, "ln", `<i>${n}</i>${text.replace(/</g, "&lt;")}`) }));
     s.scan = el(code, "scan");
     s.items = s.rows.map(([name, card, text], k) => {
-      const r = el(sc, "row mono", `<span class="lb" style="width:150px;font-size:12px">${name}</span><span class="sc" style="width:40px">${card.toFixed(2)}</span>
-        <span class="mut" style="width:20px;text-align:center">→</span><span class="sc nx" style="width:40px">${card.toFixed(2)}</span>`);
-      r.style.left = "424px"; r.style.right = "auto"; r.style.top = 66 + k * 36 + "px";
+      const r = el(sc, "row mono", `<span class="lb" style="width:138px;font-size:11px">${name}</span><span class="sc" style="width:34px">${card.toFixed(2)}</span>
+        <span class="mut" style="width:16px;text-align:center">→</span><span class="sc nx" style="width:34px">${card.toFixed(2)}</span>`);
+      r.style.left = "330px"; r.style.right = "auto"; r.style.top = 66 + k * 36 + "px";
       return { r, card, text, nx: r.querySelector(".nx") };
     });
   } else if (s.vote) {
     s.items = s.rows.map(([name, ps], k) => {
-      const r = el(sc, "row mono", `<span class="lb" style="width:190px">${name}</span>` +
-        ps.map(() => `<span class="br" style="width:120px;margin-right:14px"><span class="fl"></span></span>`).join("") + `<span class="sc"></span>`);
+      const r = el(sc, "row mono", `<span class="lb" style="width:160px">${name}</span>` +
+        ps.map(() => `<span class="br" style="width:104px;margin-right:12px"><span class="fl"></span></span>`).join("") + `<span class="sc"></span>`);
       r.style.top = 66 + k * 42 + "px";
       return { r, ps, fills: [...r.querySelectorAll(".fl")], sc: r.querySelector(".sc") };
     });
-    for (let v = 0; v < 3; v++) { const h = el(sc, "mono mut", `vote ${v + 1}`); Object.assign(h.style, { position: "absolute", left: 190 + v * 134 + "px", top: "48px", fontSize: "11px" }); }
+    for (let v = 0; v < 3; v++) { const h = el(sc, "mono mut", `vote ${v + 1}`); Object.assign(h.style, { position: "absolute", left: 160 + v * 116 + "px", top: "48px", fontSize: "11px" }); }
   } else if (s.places) {
     s.items = s.rows.map(([path, where, score], k) => {
       const r = el(sc, "place mono" + (k ? "" : " top"), `<span class="i">${k + 1}</span><span>${path}</span><span class="where">${where}</span><span class="sc">${score}</span>`);
@@ -337,32 +356,38 @@ function render(t) {
   const q = t > OUT + 0.15 ? "" : `"${QUESTION.slice(0, typed)}${typed === QUESTION.length ? '"' : ""}`;
   $("ask").innerHTML = `<span class="acc">❯</span>&nbsp;<span class="mut">drexhunt search</span>&nbsp;${q}` + (t < STARTS[0] || t > SETTLED ? '<span class="caret"></span>' : "");
 
-  // Map: blocks get their score at level 1; tiles their colour when judged; the closed go dark.
-  for (const b of blocks) {
-    const on = t >= STARTS[0] + FILL0 + FILL;
-    const kept = b.score >= CUT0;
-    b.sc.textContent = on ? b.score.toFixed(2) + (t >= L1 && !kept ? " · closed" : "") : ""; b.sc.className = "sc " + (kept ? "acc" : "mut");
-    b.fr.style.opacity = kept ? 0.8 * out3(seg(t, L1, L1 + 0.25)) * fade : 0;
+  // The tree: rows grow in as their level is judged, and the rows below make room.
+  let yy = TOP0;
+  for (const n of TREE) {
+    const vis = n.step < 0 ? 1 : out3(seg(t, n.show, n.show + 0.24));
+    const decided = t >= n.decide, closed = decided && !n.kept;
+    const p = n.score === null ? 0 : ease(seg(t, n.judge, n.judge + FILL));
+    let score = n.score === null ? null : n.score * p;
+    if (n.text !== null) score = lerp(n.score, n.text, ease(seg(t, S(3, 0.2), S(3, 0.6))));
+    n.sc.textContent = score === null || t < n.judge ? "" : score.toFixed(2);
+    n.tag.textContent = closed ? "closed" : n.more && t >= S(2) ? `${n.more}` : "";
+    const dropped = n.id === "faq" && t >= S(5);  // judged a place below the cut at the end
+    n.r.classList.toggle("kept", decided && n.kept && !dropped);
+    n.r.classList.toggle("closed", closed || dropped);
+    n.r.style.top = yy + "px";
+    n.r.style.opacity = vis * fade * (closed || dropped ? 0.45 : 1);
+    n.r.style.transform = `translateX(${(1 - vis) * -10}px)`;
+    n.y = yy; yy += ROWH * vis;
+    const pin = n.place ? out3(seg(t, S(5, 0.12 + 0.1 * n.place), S(5, 0.32 + 0.1 * n.place))) : 0;
+    n.pin.style.opacity = pin; n.pin.style.transform = `scale(${0.6 + 0.4 * pin})`;
+    n.hl.style.opacity = n.place === 1 ? pin : 0;
   }
-  let inplay = 111;
-  if (t >= L1) inplay = 43;
-  if (t >= L2) inplay = 5;
-  for (const f of tiles) {
-    let bg = "var(--edge)", op = 1, glow = "none";
-    if (f.closed !== null && t >= f.closed) op = lerp(1, 0.22, seg(t, f.closed, f.closed + 0.25));
-    if (f.judged !== null && t >= f.judged && f.score !== null) {
-      const p = ease(seg(t, f.judged, f.judged + FILL));
-      if (f.chosen) { bg = `rgba(var(--rgb), ${0.35 + 0.65 * p})`; if (t >= L2) glow = "0 0 8px rgba(var(--rgb), 0.7)"; }
-    }
-    if (f.chosen && t >= END_T) {
-      const top = placesTiles.has(f.name);
-      bg = top ? "var(--accent)" : "var(--edge)"; op = top ? 1 : 0.22;
-      glow = top ? `0 0 ${f.name === "sessions.py" ? 14 : 7}px rgba(var(--rgb), 0.85)` : "none";
-    }
-    f.el.style.background = bg; f.el.style.opacity = op * fade; f.el.style.boxShadow = glow;
+  for (const n of TREE) {
+    if (!n.link) continue;
+    const pa = nodeOf[n.parent], px = X0T + pa.depth * INDENT + 7, cx = X0T + n.depth * INDENT - 2, cy = n.y + 9;
+    n.link.setAttribute("d", `M${px} ${pa.y + 15} V${cy} H${cx}`);
+    const on = t >= n.decide && n.kept && !(n.id === "faq" && t >= S(5));
+    n.link.setAttribute("stroke", on ? "var(--accent)" : "var(--edge)");
+    n.link.style.opacity = (t < n.show ? 0 : out3(seg(t, n.show, n.show + 0.24))) * fade * (t >= n.decide && !n.kept ? 0.45 : 1);
   }
-  if (t >= END_T) { $("inplay").textContent = "4"; $("inplayw").textContent = "places, the other 107 files never opened"; }
-  else { $("inplay").textContent = inplay; $("inplayw").textContent = inplay === 111 ? "files in play" : "files still in play"; }
+  let inplay = t >= L2 ? 5 : t >= L1 ? 43 : 111;
+  if (t >= END_T) { $("s-play").textContent = "4"; $("s-playk").textContent = "PLACES · 107 FILES NEVER OPENED"; }
+  else { $("s-play").textContent = inplay; $("s-playk").textContent = "FILES IN PLAY"; }
 
   // The step on show, its rows, and the track.
   const step = STEPS.reduce((k, s, i) => (t >= s.t0 - 0.12 ? i : k), 0);
