@@ -1,178 +1,206 @@
 <!doctype html>
 <!--
-  The README hero: the Nace header and a drexhunt search, animated. record_hero.py renders it to
+  The README hero: a real drexhunt search, replayed. record_hero.py renders it to
   docs/assets/drexhunt-hero-{dark,light}.gif. Open it in a browser to watch it loop (?theme=light for the light one,
   &t=<seconds> for one still frame).
 
-  A `drexhunt search` is typed into a terminal panel, and the search walks the repository's tree one level at a time.
-  At each level a scanner sweeps the row and every card is scored as it passes, as System 1 judges a level's cards
-  together. Kept cards light up with a pulse, and a spark runs down the edge into them; closed ones fade, unopened.
-  Drex, the T-rex, follows the scent: one hop a level onto the best card, down to `survivors`, which it pounces on.
-  The six functions it caught fly into the tray as the real run's three places, and Drex hops home.
+  The question is asked of psf/requests (v2.32.3). On the left, the repository's 111 files as tiles, one block a
+  folder: as Drex closes branches, their tiles go dark, never opened. On the right, what Drex is asked at each step,
+  on the track Drex runs along: which folders, which files, which parts of them; then the text of the best parts is
+  read, which moves their scores, three votes compare the top files, and the places come back with the `read` call
+  that opens them.
 
-  The walk is scripted and the tree's scores are illustrative. The three places in the tray, their line ranges and
-  scores, and the 22 asks are a real `drexhunt search` for QUESTION on this repository (0.4.0); the README shows that
-  run. Change them together. The hero carries no benchmark numbers, so that a new Track record doesn't mean
-  rendering it again.
+  Every name, probability, cut and count is the real run's: `drexhunt search --jsonl` (0.5.4, drex-latest) for
+  QUESTION, whose trace events and printed result are hero-trace.jsonl, beside this file. Only the pace is the animation's: the real search took 3.2 s.
+  The grep line is `rg -i -c -e password -e redirect -e site .` over the same checkout. Run it again to change any of it.
 -->
 <html>
 <head>
 <meta charset="utf-8">
 <style>
   :root {
-    --bg: #0d0e0b; --grid: rgba(255, 255, 255, 0.028); --text: #f1f0e9; --muted: #9c9b93; --faint: #55544e;
-    --accent: #2fe0b0; --accent-rgb: 47, 224, 176; --hot: #b9ffe9;
-    --panel: #141511; --bar: #1a1b16; --card: #1b1c17; --line: #2b2c26; --edge: #3a3b34;
-    --glow-a: 0.22; --logo: url(../nace-logo-white.svg);
+    --bg: #0c0d0a; --panel: #121310; --raise: #181915; --line: #25261f; --edge: #34352e; --text: #f0efe8; --muted: #9b9a91;
+    --faint: #4f4e47; --dark: #1b1c18; --accent: #2fe0b0; --rgb: 47, 224, 176; --hot: #c4fff0; --logo: url(../nace-logo-white.svg);
   }
   .light {
-    --bg: #f7f6f1; --grid: rgba(0, 0, 0, 0.035); --text: #131310; --muted: #5d5c55; --faint: #b8b6ad;
-    --accent: #0a9b76; --accent-rgb: 10, 155, 118; --hot: #0a9b76;
-    --panel: #ffffff; --bar: #f1f0ea; --card: #ffffff; --line: #e2e0d7; --edge: #cfcdc3;
-    --glow-a: 0.16; --logo: url(../nace-logo-black.svg);
+    --bg: #f6f5f0; --panel: #ffffff; --raise: #f7f6f1; --line: #e4e2d9; --edge: #d2d0c6; --text: #12120f; --muted: #5d5c55;
+    --faint: #b6b4ab; --dark: #ecebe5; --accent: #0a9a75; --rgb: 10, 154, 117; --hot: #0a9a75; --logo: url(../nace-logo-black.svg);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 1200px; height: 760px; overflow: hidden; }
-  body {
-    background: var(--bg); color: var(--text); position: relative;
-    background-image:
-      radial-gradient(ellipse 700px 380px at 600px 470px, rgba(var(--accent-rgb), 0.07), transparent 70%),
-      linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-    background-size: 100% 100%, 40px 40px, 40px 40px; background-position: 0 0, -1px -1px, -1px -1px;
-    font-family: -apple-system, "Helvetica Neue", sans-serif;
-  }
+  html, body { width: 1200px; height: 700px; overflow: hidden; }
+  body { background: var(--bg); color: var(--text); position: relative; font-family: -apple-system, "Helvetica Neue", sans-serif;
+         background-image: radial-gradient(ellipse 900px 420px at 760px 420px, rgba(var(--rgb), 0.06), transparent 70%); }
   .mono { font-family: "SF Mono", ui-monospace, Menlo, monospace; }
   .abs { position: absolute; }
+  .acc { color: var(--accent); }
+  .mut { color: var(--muted); }
 
-  .brand { left: 44px; top: 30px; display: flex; align-items: center; gap: 12px; font-size: 14px; letter-spacing: 0.2em; color: var(--muted); }
-  .cube { width: 28px; height: 30px; background: var(--logo) center / contain no-repeat; }
-  h1 { left: 40px; top: 66px; font-family: ui-serif, "New York", Georgia, serif; font-weight: 400; font-size: 80px; line-height: 1;
-       letter-spacing: -0.02em; background: linear-gradient(100deg, var(--text) 42%, var(--hot) 50%, var(--text) 58%);
-       background-size: 320% 100%; background-position: 100% 0; -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .tag { left: 44px; top: 158px; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
-  .tag em { font-style: normal; color: var(--accent); }
-  .sub { left: 700px; top: 74px; width: 456px; font-size: 18px; line-height: 1.5; color: var(--muted); }
-  .sub b { color: var(--text); font-weight: 600; }
+  .brand { left: 40px; top: 24px; display: flex; align-items: center; gap: 10px; font-size: 13px; letter-spacing: 0.2em; color: var(--muted); }
+  .cube { width: 24px; height: 26px; background: var(--logo) center / contain no-repeat; }
+  h1 { left: 38px; top: 50px; font-family: ui-serif, "New York", Georgia, serif; font-weight: 400; font-size: 54px; line-height: 1; letter-spacing: -0.02em; }
+  .tag { left: 40px; top: 112px; font-size: 18px; font-weight: 600; }
+  .claim { right: 40px; top: 40px; text-align: right; }
+  .claim .big { font-size: 30px; font-weight: 600; letter-spacing: -0.01em; }
+  .claim .big .arrow { color: var(--muted); font-weight: 400; margin: 0 8px; }
+  .claim .small { font-size: 13px; color: var(--muted); margin-top: 8px; }
 
-  .panel { left: 40px; top: 204px; width: 1120px; height: 540px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
-           box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(var(--accent-rgb), 0.04); overflow: hidden; }
-  .light .panel { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06); }  /* a soft shadow bands in the GIF's palette */
-  .tbar { position: absolute; left: 0; top: 0; right: 0; height: 36px; background: var(--bar); border-bottom: 1px solid var(--line);
-          display: flex; align-items: center; padding: 0 16px; gap: 8px; font-size: 12px; color: var(--muted); }
-  .tbar .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--edge); }
-  .tbar .title { margin-left: 12px; }
-  .stats { margin-left: auto; display: flex; gap: 18px; }
-  .stats b { color: var(--text); font-weight: 600; }
-  .stats .live b { color: var(--accent); }
-  .prompt { left: 64px; top: 254px; font-size: 15px; white-space: pre; }
-  .prompt .p { color: var(--accent); }
-  .prompt .cmd { color: var(--muted); }
+  .ask { left: 40px; top: 142px; width: 1120px; height: 40px; border: 1px solid var(--line); background: var(--panel); border-radius: 8px;
+         display: flex; align-items: center; padding: 0 16px; font-size: 15px; white-space: pre; }
   .caret { display: inline-block; width: 8px; height: 17px; background: var(--accent); vertical-align: -3px; margin-left: 2px; }
 
-  svg.edges { left: 0; top: 0; pointer-events: none; }
-  .card { position: absolute; height: 36px; border: 1px solid var(--edge); background: var(--card); border-radius: 7px;
-          display: flex; align-items: center; gap: 10px; padding: 0 12px 1px; white-space: nowrap; transform-origin: 50% 50%; }
-  .card .n { font-size: 14px; }
-  .card .s { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .card .bar { position: absolute; left: 10px; right: 10px; bottom: 4px; height: 2px; background: var(--line); border-radius: 1px; overflow: hidden; }
-  .card .fill { height: 100%; width: 0; background: var(--muted); border-radius: 1px; }
-  .card.kept { border-color: var(--accent); background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.16), rgba(var(--accent-rgb), 0.06));
-               box-shadow: 0 0 18px rgba(var(--accent-rgb), var(--glow-a)); }
-  .card.kept .s { color: var(--accent); }
-  .card.kept .fill { background: var(--accent); }
-  .card.closed { border-style: dashed; }
-  .ring { position: absolute; inset: -1px; border: 2px solid var(--accent); border-radius: 8px; opacity: 0; pointer-events: none; }
+  .pane { border: 1px solid var(--line); background: var(--panel); border-radius: 10px; }
+  .map { left: 40px; top: 194px; width: 372px; height: 410px; }
+  .map .h { position: absolute; left: 16px; top: 12px; font-size: 12px; color: var(--muted); }
+  .blk { position: absolute; left: 16px; }
+  .blk .l { font-size: 11px; color: var(--muted); height: 16px; white-space: nowrap; }
+  .blk .l b { color: var(--text); font-weight: 600; }
+  .blk .l .sc { margin-left: 6px; }
+  .frame { position: absolute; left: -5px; top: 13px; width: 350px; border: 1px solid var(--accent); border-radius: 6px; opacity: 0;
+           box-shadow: 0 0 12px rgba(var(--rgb), 0.25), inset 0 0 12px rgba(var(--rgb), 0.06); }
+  .tile { position: absolute; width: 13px; height: 13px; border-radius: 3px; background: var(--edge); }
+  .inplay { position: absolute; left: 16px; bottom: 14px; right: 16px; display: flex; align-items: baseline; gap: 10px; }
+  .inplay .n { font-size: 40px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .inplay .w { font-size: 13px; color: var(--muted); }
 
-  .beam { position: absolute; width: 140px; height: 52px; opacity: 0; pointer-events: none;
-          background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.10) 80%, rgba(var(--accent-rgb), 0.22)); }
-  .beam::after { content: ""; position: absolute; right: 0; top: -4px; bottom: -4px; width: 2px; background: var(--hot);
-                 box-shadow: 0 0 10px 2px rgba(var(--accent-rgb), 0.8); border-radius: 1px; }
+  .stage { left: 428px; top: 194px; width: 732px; height: 410px; overflow: hidden; }
+  .rail { position: absolute; left: 52px; right: 52px; top: 58px; height: 2px; background: var(--line); }
+  .rail .lit { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--accent); box-shadow: 0 0 8px rgba(var(--rgb), 0.6); }
+  .stop { position: absolute; top: -5px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--panel); border: 2px solid var(--edge); }
+  .stop.on { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 10px rgba(var(--rgb), 0.7); }
+  .stopl { position: absolute; top: 14px; transform: translateX(-50%); font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .stopl.on { color: var(--text); }
+  .scene { position: absolute; left: 30px; right: 30px; top: 96px; bottom: 14px; }
+  .scene .q { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+  .scene .qs { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .row { position: absolute; left: 0; right: 0; height: 30px; display: flex; align-items: center; font-size: 13px; }
+  .row .lb { width: 318px; white-space: nowrap; overflow: hidden; }
+  .row .lb .d { color: var(--muted); margin-left: 8px; font-size: 12px; }
+  .row .br { position: relative; width: 200px; height: 6px; border-radius: 3px; background: var(--dark); }
+  .row .fl { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 3px; background: var(--muted); }
+  .row .cut { position: absolute; top: -5px; bottom: -5px; width: 0; border-left: 1.5px dashed var(--muted); opacity: 0.8; }
+  .row .sc { width: 52px; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .row .vd { width: 78px; text-align: right; font-size: 12px; color: var(--muted); }
+  .row.kept .fl { background: var(--accent); box-shadow: 0 0 10px rgba(var(--rgb), 0.55); }
+  .row.kept .sc, .row.kept .vd { color: var(--accent); }
+  .row.more { color: var(--muted); font-size: 12px; }
 
-  .tray { left: 64px; top: 660px; width: 1072px; height: 66px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); }
-  .tray .head { position: absolute; left: 14px; top: -9px; padding: 0 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
-                background: var(--panel); color: var(--accent); }
-  .tray .count { position: absolute; right: 14px; top: -8px; padding: 0 8px; font-size: 11px; color: var(--muted); background: var(--panel); }
-  .place { position: absolute; top: 10px; width: 344px; height: 46px; padding: 5px 10px 0 38px; border-radius: 7px; border: 1px solid transparent; }
-  .place .i { position: absolute; left: 10px; top: 8px; width: 20px; height: 20px; border-radius: 5px; background: var(--edge); color: var(--bg);
-              font-size: 12px; font-weight: 700; text-align: center; line-height: 20px; }
-  .place .f { font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--muted); }
-  .place .f .sc { margin-left: 6px; font-weight: 500; }
-  .place .r { font-size: 12px; color: var(--muted); margin-top: 3px; white-space: nowrap; opacity: 0.5; }
-  .place.lit { border-color: rgba(var(--accent-rgb), 0.5); background: rgba(var(--accent-rgb), 0.08); }
-  .place.lit .i { background: var(--accent); }
-  .place.lit .f { color: var(--text); }
-  .place.lit .f .sc { color: var(--accent); }
-  .place.lit .r { opacity: 1; }
+  .code { position: absolute; left: 0; top: 60px; width: 404px; height: 238px; border: 1px solid var(--line); border-radius: 8px;
+          background: var(--raise); overflow: hidden; font-size: 11px; line-height: 14.5px; padding: 30px 0 0; }
+  .code .lns { -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent); mask-image: linear-gradient(90deg, #000 86%, transparent); }
+  .code .ln { white-space: pre; padding: 0 10px; color: var(--muted); }
+  .code .ln i { display: inline-block; width: 28px; color: var(--faint); font-style: normal; }
+  .code .ln.hit { color: var(--text); background: rgba(var(--rgb), 0.14); }
+  .code .scan { position: absolute; left: 0; right: 0; height: 14.5px; background: rgba(var(--rgb), 0.18); border-top: 1px solid rgba(var(--rgb), 0.6); }
+  .code .ttl { position: absolute; left: 0; right: 0; top: 0; height: 22px; padding: 0 10px; line-height: 22px; font-size: 11px; color: var(--muted);
+               border-bottom: 1px solid var(--line); }
+  .code .ttl b { color: var(--accent); font-weight: 600; }
 
-  .chip { position: absolute; left: 0; top: 0; padding: 3px 8px; border-radius: 5px; background: var(--accent); color: var(--bg);
-          font-size: 11px; font-weight: 700; white-space: nowrap; box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.6); opacity: 0; z-index: 6; }
-  .spark { position: absolute; left: 0; top: 0; width: 5px; height: 5px; background: var(--accent); opacity: 0; z-index: 6; }
+  .place { position: absolute; left: 0; right: 0; height: 34px; display: flex; align-items: center; gap: 12px; font-size: 13px; }
+  .place .i { width: 22px; height: 22px; border-radius: 6px; background: var(--edge); color: var(--bg); font-weight: 700; font-size: 12px; text-align: center; line-height: 22px; }
+  .place.top .i { background: var(--accent); }
+  .place .where { color: var(--muted); }
+  .place .sc { margin-left: auto; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .readcall { position: absolute; left: 34px; font-size: 12px; color: var(--accent); }
+  .aha { position: absolute; left: 34px; height: 24px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: 5px;
+         font-size: 12px; background: rgba(var(--rgb), 0.12); border: 1px solid rgba(var(--rgb), 0.45); }
+  .aha i { font-style: normal; color: var(--muted); }
+  .aha span { color: var(--muted); font-family: -apple-system, "Helvetica Neue", sans-serif; margin-left: 6px; }
+
+  .foot { left: 40px; top: 616px; width: 1120px; height: 66px; display: flex; align-items: center; gap: 28px; padding: 0 18px; }
+  .stat .v { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .stat .k { font-size: 11px; color: var(--muted); letter-spacing: 0.04em; }
+  .punch { margin-left: auto; text-align: right; font-size: 14px; color: var(--muted); max-width: 520px; line-height: 1.45; }
+  .punch b { color: var(--text); }
 
   .dino { position: absolute; z-index: 5; left: 0; top: 0; transform-origin: 0 0; }
   .dino rect { fill: var(--accent); }
-  .dino rect.eye { fill: var(--bg); }
-  .dino.ghost rect.eye { fill: var(--accent); }
+  .dino rect.eye { fill: var(--panel); }
+  .spark { position: absolute; left: 0; top: 0; width: 4px; height: 4px; background: var(--accent); opacity: 0; z-index: 6; }
 </style>
 </head>
 <body>
   <div class="abs brand mono"><div class="cube"></div>NACE.AI</div>
-  <h1 class="abs" id="title">Drexhunt</h1>
-  <div class="abs tag">Drex hunts your code, <em>so your agent doesn't have to.</em></div>
-  <div class="abs sub">Ask in words where something happens in a repository. A decision model walks it
-    <b>one level at a time</b>, opens only what matters, and hands your agent the few places that answer.</div>
+  <h1 class="abs">Drexhunt</h1>
+  <div class="abs tag">Drex hunts your code, <span class="acc">so your agent doesn't have to.</span></div>
+  <div class="abs claim">
+    <div class="big mono">111 files<span class="arrow">→</span><span class="acc">4 places</span></div>
+    <div class="small mono">psf/requests · 28 asks · 3.2 s · 45k tokens ≈ $0.002</div>
+  </div>
+  <div class="abs ask mono" id="ask"></div>
 
-  <div class="abs panel" id="panel">
-    <div class="tbar mono"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span class="title">drexhunt · decision search</span>
-      <span class="stats"><span>level <b id="lvl">0</b>/4</span><span class="live">asks <b id="asks">0</b></span><span>places <b id="places">0</b></span></span></div>
+  <div class="abs pane map" id="map">
+    <div class="h mono">psf/requests · every file a card</div>
+    <div class="inplay"><span class="n mono" id="inplay">111</span><span class="w" id="inplayw">files in play</span></div>
   </div>
-  <div class="abs prompt mono" id="prompt"></div>
-  <svg class="abs edges" id="edges" width="1200" height="760">
-    <defs><filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-  </svg>
-  <div id="cards"></div>
-  <div class="abs" id="clip" style="left:41px;top:241px;width:1118px;height:502px;overflow:hidden;pointer-events:none"><div class="beam" id="beam"></div></div>
-  <div class="abs tray" id="tray">
-    <div class="head mono">PLACES FOR THE AGENT</div>
-    <div class="count mono">22 asks · the rest of the repository stays unopened</div>
+  <div class="abs pane stage" id="stage">
+    <div class="rail" id="rail"><div class="lit" id="raillit"></div></div>
   </div>
-  <div id="fx"></div>
+  <div class="abs pane foot" id="foot">
+    <div class="stat"><div class="v mono" id="s-asks">0</div><div class="k mono">ASKS</div></div>
+    <div class="stat"><div class="v mono" id="s-cards">0</div><div class="k mono">CARDS JUDGED</div></div>
+    <div class="stat"><div class="v mono" id="s-files">0</div><div class="k mono">FILES OPENED</div></div>
+    <div class="punch" id="punch"><b>rebuild_auth never says “password”.</b> grep for password, redirect and site
+      returns <b>326 lines in 21 files</b>; Drex hands your agent 4 places.</div>
+  </div>
 <script>
-const QUESTION = "Where does a search decide which branches to keep and which to close unopened?";
-// Cards: id, name, level, x (centre), parent, kept, score (illustrative), sans (a group of files, not a path).
-const ROWS = [300, 374, 448, 522, 596];
-const NODES = [
-  ["repo", "repository · 42 files", 0, 600, null, true, null],
-  ["locate", "drexhunt/locate/", 1, 330, "repo", true, 0.86],
-  ["pkg", "drexhunt/*.py", 1, 650, "repo", true, 0.58],
-  ["tests", "tests/", 1, 860, "repo", false, 0.14],
-  ["root", "./", 1, 1040, "repo", true, 0.44],
-  ["index", "Index", 2, 160, "locate", false, 0.18, true],
-  ["walk", "Walk", 2, 330, "locate", true, 0.91, true],
-  ["treeg", "Tree", 2, 500, "locate", false, 0.31, true],
-  ["entry", "Search, CLI, MCP", 2, 690, "pkg", true, 0.47, true],
-  ["docs", "Docs", 2, 1040, "root", true, 0.52, true],
-  ["report", "report.py", 3, 170, "walk", false, 0.21],
-  ["search", "search.py", 3, 330, "walk", true, 0.94],
-  ["questions", "questions.py", 3, 500, "walk", false, 0.16],
-  ["standalone", "standalone.py", 3, 690, "entry", true, 0.41],
-  ["cli", "cli.py", 3, 860, "entry", false, 0.12],
-  ["readme", "README.md", 3, 1040, "docs", true, 0.49],
-  ["survivors", "survivors", 4, 132, "search", true, 0.92],
-  ["open_node", "open_node", 4, 270, "search", true, 0.71],
-  ["_settle", "_settle", 4, 400, "search", true, 0.66],
-  ["chunks", "chunks", 4, 522, "search", true, 0.48],
-  ["search_code", "search_code", 4, 690, "standalone", true, 0.44],
-  ["hunts", "How it hunts", 4, 1040, "readme", true, 0.46, true],
-].map(([id, name, level, x, parent, kept, score, sans]) => ({id, name, level, x, parent, kept, score, sans}));
-const BEST = ["repo", "locate", "walk", "search", "survivors"];  // the scent Drex follows, one card a level
-const PLACES = [  // the real run's places, as `drexhunt search` printed them, and the leaves that land in each
-  ["src/drexhunt/locate/search.py", "0.95", "survivors 187–194 · open_node · _settle · chunks", ["survivors", "open_node", "_settle", "chunks"]],
-  ["README.md", "0.46", "How it hunts 17–46", ["hunts"]],
-  ["src/drexhunt/standalone.py", "0.27", "search_code 58–91", ["search_code"]],
+const QUESTION = "Where is the password dropped when a redirect goes to another site?";
+// The real run's walk. Folders and their files' scores, in the index's order.
+const SRC = [["__init__.py", 0], ["__version__.py", 0], ["_internal_utils.py", 0.01], ["adapters.py", 0.01], ["api.py", 0.01],
+  ["auth.py", 0.41, 1], ["certs.py", 0], ["compat.py", 0.01], ["cookies.py", 0.01], ["exceptions.py", 0.01], ["help.py", 0.01],
+  ["hooks.py", 0], ["models.py", 0.02], ["packages.py", 0], ["sessions.py", 0.97, 1], ["status_codes.py", 0.01], ["structures.py", 0.08],
+  ["utils.py", 0.41, 1]];
+const DOCS = [  // groups of files: label, score, files [name, score, chosen]
+  ["user", 0.98, [["advanced.rst", 0.1], ["authentication.rst", 0.94, 1], ["install.rst", 0.01], ["quickstart.rst", 0.1]]],
+  ["community", 0.44, [["faq.rst", 0.92, 1], ["out-there.rst", 0.01], ["recommended.rst", 0.02], ["release-process.rst", 0.01],
+    ["support.rst", 0.03], ["updates.rst", 0.01], ["vulnerabilities.rst", 0.05]]],
+  ["files", 0.02, 6], ["_static, _templates", 0.01, 4], ["_themes, dev", 0.01, 4]];
+const BLOCKS = [  // id, label, files, score, kept: the five cards of the first level
+  ["src", "src/requests/", 18, 0.96, true], ["docs", "docs/", 25, 0.27, true], ["tests", "tests/", 39, 0.23, false],
+  [".github", ".github/", 14, 0.01, false], ["root", "root files", 15, 0.01, false]];
+const CUT0 = 0.24;  // the survivor rule: a card below the best one's score × 0.25 is closed
+// Steps: what Drex is asked, and the real answers. Rows: label, detail, score, kept (true/false/null: not decided here).
+const STEPS = [
+  { stop: "folders", q: "Which folders hold the answer?", qs: "Drex scores the repository's five top cards at once.", cut: CUT0,
+    rows: BLOCKS.map(([id, label, n, s, k]) => [label, `${n} files`, s, k]) },
+  { stop: "files", q: "Which files in them?", qs: "All 18 in src/; in docs/, through its groups user/ 0.98 and community/ 0.44.", cut: 0.24,
+    rows: [["sessions.py", "src/requests", 0.97, true], ["authentication.rst", "docs/user", 0.94, true], ["faq.rst", "docs/community", 0.92, true],
+           ["utils.py", "src/requests", 0.41, true], ["auth.py", "src/requests", 0.41, true], ["structures.py", "src/requests", 0.08, false]],
+    more: "26 more files, all under the cut" },
+  { stop: "parts", q: "Which parts of those five files?", qs: "98 classes, functions and sections, each judged by its card.", cut: 0.24,
+    rows: [["rebuild_auth", "sessions.py", 0.97, true], ["urldefragauth", "utils.py", 0.95, true], ["should_strip_auth", "sessions.py", 0.76, true],
+           ["Basic Authentication", "authentication.rst", 0.74, true], ["send", "sessions.py", 0.73, true], ["handle_redirect", "auth.py", 0.72, true]],
+    more: "92 more parts" },
+  { stop: "read", q: "Read the best parts' text.", qs: "Their code, not just their cards: the scores move.", read: true,
+    rows: [["rebuild_auth", 0.97, 0.96], ["should_strip_auth", 0.76, 0.91], ["urldefragauth", 0.95, 0.86], ["Basic Authentication", 0.74, 0.73],
+           ["handle_redirect", 0.72, 0.54], ["send", 0.73, 0.41]] },
+  { stop: "vote", q: "Compare the top files side by side.", qs: "Three votes, the files in a new order each time.", vote: true,
+    rows: [["sessions.py", [0.87, 0.89, 0.91]], ["authentication.rst", [0.06, 0.02, 0.02]], ["auth.py", [0.03, 0.04, 0.03]],
+           ["utils.py", [0.01, 0.01, 0.01]], ["faq.rst", [0.0, 0.01, 0.0]]] },
+  { stop: "places", q: "Places for your agent", qs: "Each with the lines to read: no grep loop, no dozen files opened.", places: true,
+    rows: [["src/requests/sessions.py", "rebuild_auth · 282–300", "0.96"], ["src/requests/utils.py", "urldefragauth · 1064–1078", "0.82"],
+           ["docs/user/authentication.rst", "Basic Authentication · 13–145", "0.77"], ["src/requests/auth.py", "handle_redirect · 236–239", "0.57"]] },
 ];
+const CODE = [  // src/requests/sessions.py, 282-300: what the read step reads
+  [282, "def rebuild_auth(self, prepared_request, response):"],
+  [283, '    """When being redirected we may want to strip authentication'],
+  [284, "    from the request to avoid leaking credentials. This method"],
+  [285, "    intelligently removes and reapplies authentication where"],
+  [286, '    possible to avoid credential loss."""'],
+  [287, "    headers = prepared_request.headers"],
+  [288, "    url = prepared_request.url"],
+  [289, ""],
+  [290, '    if "Authorization" in headers and self.should_strip_auth('],
+  [291, "        response.request.url, url"],
+  [292, "    ):"],
+  [293, "        # If we get redirected to a new host, we should strip"],
+  [294, "        # out any authentication headers."],
+  [295, '        del headers["Authorization"]'],
+];
+const HITS = [290, 295];
+// The real run's progress at each step's end (trace events): asks, cards judged, files whose text was read.
+const PROGRESS = [[0, 0, 0], [5, 43, 0], [8, 60, 0], [17, 158, 0], [26, 167, 4], [28, 170, 4], [28, 170, 4]];
 
-// Drex, in pixels: '#' body, 'e' eye. A head (shut or open), a body, and legs (standing or tucked in a hop).
+// Drex, in pixels: a head (shut or open), a body, and legs (standing or a stride).
 const HEAD = {
   shut: ["..............#########.", ".............##e########", ".............###########", ".............###########",
          ".............######.....", ".............#########..", "#...........######......", "#..........########....."],
@@ -183,263 +211,235 @@ const BODY = ["##........##########....", "###......###########.#..", "####...##
               "..################......", "...##############.......", "....############........", ".....#########.........."];
 const LEGS = {
   stand: ["......###..###..........", "......##....##..........", "......##....##..........", "......###...###........."],
-  tuck: ["......###..###..........", ".....##....##...........", "....##....##............", "........................"],
+  a: ["......###..###..........", "......##....##..........", "......##....###.........", "......###..............."],
+  b: ["......###..###..........", "......##....##..........", "......###...##..........", "............###........."],
 };
-const U = 2.1, DW = 24 * U, DH = 20 * U;  // px a pixel; Drex's size
+const U = 1.6, DW = 24 * U, DH = 20 * U;
 
 // The clock, in seconds.
-const TYPE0 = 0.25, TYPE_RATE = 85;                // chars a second
-const TYPED = TYPE0 + QUESTION.length / TYPE_RATE;
-const ROOT = TYPED + 0.2;                           // the root card shows; Drex hops onto it
-const LEVEL0 = ROOT + 0.5, LEVEL_STEP = 0.92;       // when each level below the root starts
-const SCAN0 = 0.16, SCAN = 0.4, FILL = 0.2, DECIDE = 0.7;  // within a level: the sweep, each score's fill, the verdict
-const HOP = 0.36;                                   // s, one hop
-const LAST = LEVEL0 + (ROWS.length - 2) * LEVEL_STEP;
-const POUNCE = LAST + DECIDE + 0.14;
-const CHOMPS = [POUNCE, POUNCE + 0.2];
-const FLY0 = POUNCE + 0.3, FLY = 0.5, FLY_STEP = 0.07;
-const SETTLED = FLY0 + 5 * FLY_STEP + FLY + 0.35;
-const OUT = SETTLED + 2.4, END = OUT + 0.5;         // the tree fades out while Drex hops home
+const TYPE0 = 0.12, TYPED = TYPE0 + QUESTION.length / 80;
+const STARTS = [1.05, 2.0, 2.95, 3.9, 5.0, 5.85];  // each step's start
+const ROWS_IN = 0.2, FILL0 = 0.1, FILL = 0.38, VERDICT = 0.55, RUN = 0.26;
+const SETTLED = STARTS[5] + 0.85;
+const OUT = SETTLED + 2.0, END = OUT + 0.3;
 const POSTER = END - SETTLED;
-const TRAIL = 1.2, TRAIL_EDGE = 0.17;               // the hold: a spark down the best branch every TRAIL s
-const BOUNCES = [SETTLED + 0.15, SETTLED + 0.5];    // Drex's victory bounces
-const BLINKS = [1.0, 2.2, 3.4, 4.6, 5.8, 7.0, 8.2, 9.4].map((b) => b);                       // the GIF starts at the finished search, the reduced-motion frame
 
 const clamp = (v) => Math.max(0, Math.min(1, v));
 const seg = (t, a, b) => clamp((t - a) / (b - a));
 const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
 const out3 = (p) => 1 - Math.pow(1 - p, 3);
-const outBack = (p) => 1 + 2.2 * Math.pow(p - 1, 3) + 1.2 * Math.pow(p - 1, 2);
 const lerp = (a, b, p) => a + (b - a) * p;
-const ns = "http://www.w3.org/2000/svg";
 const $ = (id) => document.getElementById(id);
-
+const el = (parent, cls, html = "") => { const e = document.createElement("div"); e.className = cls; e.innerHTML = html; parent.appendChild(e); return e; };
 if (new URLSearchParams(location.search).get("theme") === "light") document.body.classList.add("light");
-const byId = Object.fromEntries(NODES.map((n) => [n.id, n]));
-const cardsEl = $("cards"), edgesEl = $("edges"), fx = $("fx");
 
+// ---- The map: one tile a file, one block a folder. A tile's state: when it is judged, its score, when it is closed. ----
+const map = $("map"), tiles = [];
+let y = 40;
+function block(label, groups, blockScore) {
+  const b = el(map, "blk mono", `<div class="l"><b>${label}</b><span class="sc"></span></div>`);
+  b.style.top = y + "px";
+  let x = 0, row = 0;
+  for (const g of groups) {
+    for (const f of g.files) {
+      if (x + 13 > 340) { x = 0; row++; }
+      const t = el(b, "tile"); t.style.left = x + "px"; t.style.top = 18 + row * 16 + "px";
+      tiles.push({ el: t, ...f });
+      x += 16;
+    }
+    x += 6;
+  }
+  const fr = el(b, "frame"); Object.assign(fr.style, { height: (row + 1) * 16 + 7 + "px" });
+  y += 18 + (row + 1) * 16 + 10;
+  return { el: b, sc: b.querySelector(".sc"), score: blockScore, fr };
+}
+const files = (list, judged, closed) => list.map(([name, s, c]) => ({ name, score: s, chosen: !!c, judged, closed: c ? null : closed }));
+const blank = (n, closed) => Array.from({ length: n }, () => ({ score: null, chosen: false, judged: null, closed }));
+const L1 = STARTS[0] + VERDICT, L2 = STARTS[1] + VERDICT, END_T = STARTS[5] + 0.3;
+const blocks = [
+  block("src/requests/", [{ files: files(SRC, STARTS[1] + FILL0, L2) }], 0.96),
+  block("docs/", DOCS.map(([g, s, fl]) => ({ files: Array.isArray(fl) ? files(fl, STARTS[1] + FILL0, L2) : blank(fl, L2) })), 0.27),
+  block("tests/", [{ files: blank(39, L1) }], 0.23),
+  block(".github/", [{ files: blank(14, L1) }], 0.01),
+  block("root files", [{ files: blank(15, L1) }], 0.01),
+];
+const placesTiles = new Set(["sessions.py", "utils.py", "authentication.rst", "auth.py"]);
+
+// ---- The stage: the track Drex runs, and one scene a step. ----
+const stage = $("stage"), rail = $("rail"), railW = 732 - 104;
+const stopX = (i) => (railW * i) / (STEPS.length - 1);
+const stops = STEPS.map((s, i) => {
+  const d = el(rail, "stop"); d.style.left = stopX(i) + "px";
+  const l = el(rail, "stopl mono", `${i + 1} ${s.stop}`); l.style.left = stopX(i) + "px";
+  return { d, l };
+});
+const scenes = STEPS.map((s, i) => {
+  const sc = el(stage, "scene", `<div class="q">${s.q}</div><div class="qs">${s.qs}</div>`);
+  s.el = sc; s.t0 = STARTS[i]; s.t1 = STARTS[i + 1] ?? Infinity;
+  if (s.read) {
+    const code = el(sc, "code mono", `<div class="ttl">reading <b>rebuild_auth</b> · src/requests/sessions.py</div>`), lns = el(code, "lns");
+    s.lines = CODE.map(([n, text]) => ({ n, el: el(lns, "ln", `<i>${n}</i>${text.replace(/</g, "&lt;")}`) }));
+    s.scan = el(code, "scan");
+    s.items = s.rows.map(([name, card, text], k) => {
+      const r = el(sc, "row mono", `<span class="lb" style="width:150px;font-size:12px">${name}</span><span class="sc" style="width:40px">${card.toFixed(2)}</span>
+        <span class="mut" style="width:20px;text-align:center">→</span><span class="sc nx" style="width:40px">${card.toFixed(2)}</span>`);
+      r.style.left = "424px"; r.style.right = "auto"; r.style.top = 66 + k * 36 + "px";
+      return { r, card, text, nx: r.querySelector(".nx") };
+    });
+  } else if (s.vote) {
+    s.items = s.rows.map(([name, ps], k) => {
+      const r = el(sc, "row mono", `<span class="lb" style="width:190px">${name}</span>` +
+        ps.map(() => `<span class="br" style="width:120px;margin-right:14px"><span class="fl"></span></span>`).join("") + `<span class="sc"></span>`);
+      r.style.top = 66 + k * 42 + "px";
+      return { r, ps, fills: [...r.querySelectorAll(".fl")], sc: r.querySelector(".sc") };
+    });
+    for (let v = 0; v < 3; v++) { const h = el(sc, "mono mut", `vote ${v + 1}`); Object.assign(h.style, { position: "absolute", left: 190 + v * 134 + "px", top: "48px", fontSize: "11px" }); }
+  } else if (s.places) {
+    s.items = s.rows.map(([path, where, score], k) => {
+      const r = el(sc, "place mono" + (k ? "" : " top"), `<span class="i">${k + 1}</span><span>${path}</span><span class="where">${where}</span><span class="sc">${score}</span>`);
+      r.style.top = (k ? 116 + k * 36 : 62) + "px";
+      return { r };
+    });
+    s.call = el(sc, "readcall mono", `read src/requests/sessions.py offset=267 limit=49`); s.call.style.top = "98px";
+    s.line = el(sc, "aha mono", `<i>295</i>del headers["Authorization"]<span>the password goes in this header</span>`); s.line.style.top = "120px";
+  } else {
+    s.items = s.rows.map(([label, detail, score, kept], k) => {
+      const r = el(sc, "row mono", `<span class="lb">${label}<span class="d">${detail}</span></span><span class="br"><span class="fl"></span><span class="cut"></span></span>
+        <span class="sc">0.00</span><span class="vd"></span>`);
+      r.style.top = 62 + k * 36 + "px";
+      r.querySelector(".cut").style.left = s.cut * 100 + "%";
+      return { r, score, kept, fl: r.querySelector(".fl"), sc: r.querySelector(".sc"), vd: r.querySelector(".vd") };
+    });
+    if (s.more) { s.moreEl = el(sc, "row more mono", s.more); s.moreEl.style.top = 62 + s.rows.length * 36 + "px"; }
+  }
+  return sc;
+});
+
+// ---- Drex runs the track, a stop a step, and pounces at the places. ----
+const dino = el(stage, "dino");
 function pixels(rows, y0, cls) {
   let s = "";
-  rows.forEach((row, y) => [...row].forEach((c, x) => {
-    if (c === "#") s += `<rect x="${x}" y="${y + y0}" width="1.02" height="1.02"/>`;
-    if (c === "e") s += `<rect class="eye" x="${x}" y="${y + y0}" width="1" height="1"/>`;
+  rows.forEach((row, yy) => [...row].forEach((c, x) => {
+    if (c === "#") s += `<rect x="${x}" y="${yy + y0}" width="1.02" height="1.02"/>`;
+    if (c === "e") s += `<rect class="eye" x="${x}" y="${yy + y0}" width="1" height="1"/>`;
   }));
   return `<g class="${cls}">${s}</g>`;
 }
-const SPRITE = `<svg viewBox="0 0 24 20" width="${DW}" height="${DH}" shape-rendering="crispEdges">` +
-  pixels(HEAD.shut, 0, "h-shut") + pixels(HEAD.open, 0, "h-open") + pixels(BODY, 8, "body") +
-  pixels(LEGS.stand, 16, "l-stand") + pixels(LEGS.tuck, 16, "l-tuck") + `</svg>`;
-// Drex and three afterimages that trail it in a hop.
-const drexes = [0, 1, 2, 3].map((k) => {
-  const el = document.createElement("div");
-  el.className = "dino" + (k ? " ghost" : ""); el.innerHTML = SPRITE; document.body.appendChild(el);
-  const part = Object.fromEntries(["h-shut", "h-open", "l-stand", "l-tuck"].map((c) => [c, el.querySelector("." + c)]));
-  return { el, part, k, eyes: [...el.querySelectorAll(".eye")] };
-});
-
-for (const n of NODES) {
-  const el = document.createElement("div");
-  el.className = "card";
-  el.style.top = ROWS[n.level] + "px";
-  el.innerHTML = `<span class="n${n.sans ? "" : " mono"}">${n.name}</span>` +
-    (n.score === null ? "" : `<span class="s mono">0.00</span><div class="bar"><div class="fill"></div></div>`) + `<div class="ring"></div>`;
-  cardsEl.appendChild(el);
-  n.el = el; n.s = el.querySelector(".s"); n.fill = el.querySelector(".fill"); n.ring = el.querySelector(".ring");
-}
-// Centre each card on its x, then push apart any in a row that would touch.
-for (let level = 0; level < ROWS.length; level++) {
-  let right = -Infinity;
-  for (const n of NODES.filter((m) => m.level === level).sort((a, b) => a.x - b.x)) {
-    n.w = n.el.getBoundingClientRect().width;
-    n.left = Math.max(n.x - n.w / 2, right + 14);
-    right = n.left + n.w;
-    n.el.style.left = n.left + "px";
-  }
-}
-for (const n of NODES) {
-  const r = n.el.getBoundingClientRect();
-  Object.assign(n, { top: r.top, bottom: r.bottom, left: r.left, right: r.right, cx: r.left + r.width / 2, cy: r.top + r.height / 2 });
-}
-// Each edge, parent's bottom to child's top with rounded corners: grey when the child shows; for a kept child, a spark
-// runs down it and leaves it lit.
-for (const n of NODES) {
-  if (!n.parent) continue;
-  const p = byId[n.parent], mid = (p.bottom + n.top) / 2, dx = n.cx - p.cx, r = Math.min(7, Math.abs(dx) / 2), sx = Math.sign(dx);
-  const d = Math.abs(dx) < 1 ? `M${p.cx} ${p.bottom} V${n.top}`
-    : `M${p.cx} ${p.bottom} V${mid - r} Q${p.cx} ${mid} ${p.cx + sx * r} ${mid} H${n.cx - sx * r} Q${n.cx} ${mid} ${n.cx} ${mid + r} V${n.top}`;
-  const mk = (stroke, width, dash, glow) => {
-    const e = document.createElementNS(ns, "path");
-    e.setAttribute("d", d); e.setAttribute("fill", "none"); e.setAttribute("stroke", stroke); e.setAttribute("stroke-width", width);
-    e.setAttribute("stroke-linecap", "round"); e.setAttribute("pathLength", "1"); e.setAttribute("stroke-dasharray", dash);
-    e.setAttribute("stroke-dashoffset", "1"); if (glow) e.setAttribute("filter", "url(#glow)");
-    edgesEl.appendChild(e); return e;
-  };
-  // Dash gaps longer than the edge, so no second dash shows at its end as a dot.
-  n.base = mk("var(--edge)", "1.3", "1 2"); n.lit = mk("var(--accent)", "2", "1 2", true); n.spark = mk("var(--hot)", "3.2", "0.14 2", true);
-}
-
-// When each card shows, is scored (as the sweep passes it) and is decided.
-const X0 = 64, X1 = 1136;
-const levelStart = (level) => LEVEL0 + (level - 1) * LEVEL_STEP;
-for (const n of NODES) {
-  if (n.level === 0) { n.show = ROOT; n.judge = ROOT; n.decide = ROOT + 0.22; continue; }
-  const s = levelStart(n.level);
-  n.show = s + 0.025 * NODES.filter((m) => m.level === n.level && m.cx < n.cx).length;
-  n.judge = s + SCAN0 + SCAN * (n.cx - X0) / (X1 - X0) - 0.04;
-  n.decide = s + DECIDE;
-}
-
-// Drex's route: home by the wordmark, a hop onto each best card as it is decided, home again at the end.
-const title = $("title").getBoundingClientRect();
-const HOME = { x: title.right + 14, y: title.top + 66 - DH };
-const perch = (n) => ({ x: n.left + 8, y: n.top - DH + 2 });
-const hops = [{ t: ROOT - HOP + 0.18, from: HOME, to: perch(byId.repo) }];
-for (let i = 1; i < BEST.length; i++) {
-  const from = byId[BEST[i - 1]], f = perch(from), to = perch(byId[BEST[i]]);
-  // Down to a card under the one it stands on, Drex leaps out past that card's left edge instead of through it.
-  const side = Math.min(0, from.left - DW - 6 - lerp(f.x, to.x, ease(0.65)));
-  hops.push({ t: byId[BEST[i]].decide - HOP + 0.05, from: f, to, side, lift: 16 });  // a step off the side, not a leap
-}
-hops.push({ t: OUT, from: perch(byId[BEST[BEST.length - 1]]), to: HOME });
-
-function drexAt(t) {
-  let x = HOME.x, y = HOME.y, air = false, facing = 1, land = Infinity;
-  for (const h of hops) {
-    if (t < h.t) break;
-    const p = seg(t, h.t, h.t + HOP), e = ease(p), lift = h.lift ?? 46 + Math.abs(h.to.y - h.from.y) * 0.3;
-    x = lerp(h.from.x, h.to.x, e) + (h.side || 0) * Math.sin(Math.PI * p); y = lerp(h.from.y, h.to.y, e) - lift * 4 * p * (1 - p);
-    air = p > 0 && p < 1; facing = h.to.x >= h.from.x ? 1 : -1; land = t - (h.t + HOP);
-  }
-  for (const b0 of BOUNCES) {  // a small hop in place, landing with the same squash
-    const p = seg(t, b0, b0 + 0.22);
-    if (p > 0 && p < 1) { y -= 14 * 4 * p * (1 - p); air = true; }
-    else if (t >= b0 + 0.22 && t - (b0 + 0.22) < land) land = t - (b0 + 0.22);
-  }
-  return { x, y, air, facing, land };
-}
-function drawDrex(d, s, opacity, chomp, blink) {
-  for (const e of s.eyes) e.style.fill = blink ? "var(--accent)" : "";
-  s.part["h-open"].style.display = chomp ? "" : "none"; s.part["h-shut"].style.display = chomp ? "none" : "";
-  s.part["l-tuck"].style.display = d.air ? "" : "none"; s.part["l-stand"].style.display = d.air ? "none" : "";
-  // A squash as it lands: wider and lower for a moment, feet on the card.
-  const sq = !d.air && d.land >= 0 && d.land < 0.12 ? Math.sin(Math.PI * d.land / 0.12) : 0;
-  const sxv = 1 + 0.14 * sq, syv = 1 - 0.16 * sq;
-  const flip = d.facing < 0 ? `translateX(${DW * sxv}px) scale(${-sxv}, ${syv})` : `scale(${sxv}, ${syv})`;
-  s.el.style.transform = `translate(${d.x - (sxv - 1) * DW / 2}px, ${d.y + (1 - syv) * DH}px) ${flip}`;
-  s.el.style.opacity = opacity;
-}
-
-// The pounce's pixel sparks, and the caught functions' chips flying to the tray.
-const sparks = Array.from({ length: 14 }, (_, i) => {
-  const el = document.createElement("div"); el.className = "spark"; fx.appendChild(el);
-  const a = (i / 14) * Math.PI * 2 + 0.3, r = 26 + (i % 3) * 14;
-  return { el, dx: Math.cos(a) * r, dy: Math.sin(a) * r * 0.7, at: CHOMPS[i % 2] };
-});
-const tray = $("tray");
-const places = PLACES.map(([file, score, where, leaves], i) => {
-  const el = document.createElement("div");
-  el.className = "place"; el.style.left = 10 + i * 352 + "px";
-  el.innerHTML = `<div class="i">${i + 1}</div><div class="f mono">${file}<span class="sc">${score}</span></div><div class="r">${where}</div>`;
-  tray.appendChild(el);
-  return { el, leaves };
-});
-const trayBox = tray.getBoundingClientRect();
-const chips = [];
-places.forEach((pl, i) => pl.leaves.forEach((id) => {
-  const n = byId[id], el = document.createElement("div");
-  el.className = "chip mono"; el.textContent = n.name; fx.appendChild(el);
-  const k = chips.length;
-  chips.push({ el, n, place: pl, at: FLY0 + k * FLY_STEP, to: { x: trayBox.left + 10 + i * 352 + 38 + (pl.leaves.indexOf(id)) * 16, y: trayBox.top + 14 } });
-}));
-places.forEach((pl) => (pl.lit = Math.min(...chips.filter((c) => c.place === pl).map((c) => c.at)) + FLY - 0.05));
+dino.innerHTML = `<svg viewBox="0 0 24 20" width="${DW}" height="${DH}" shape-rendering="crispEdges">` + pixels(HEAD.shut, 0, "h-shut") +
+  pixels(HEAD.open, 0, "h-open") + pixels(BODY, 8, "body") + pixels(LEGS.stand, 16, "l-stand") + pixels(LEGS.a, 16, "l-a") + pixels(LEGS.b, 16, "l-b") + `</svg>`;
+const part = Object.fromEntries(["h-shut", "h-open", "l-stand", "l-a", "l-b"].map((c) => [c, dino.querySelector("." + c)]));
+const sparks = Array.from({ length: 12 }, (_, i) => ({ el: el(stage, "spark"), a: (i / 12) * Math.PI * 2, r: 22 + (i % 3) * 10 }));
+const CHOMPS = [STARTS[5] + 0.12, STARTS[5] + 0.32];
 
 function render(t) {
-  const fade = 1 - seg(t, OUT, OUT + 0.25);
+  const fade = 1 - seg(t, OUT, END);
   const typed = Math.floor(seg(t, TYPE0, TYPED) * QUESTION.length);
-  const blank = t > OUT + 0.25;
-  const caret = t < ROOT || blank || t > SETTLED ? '<span class="caret"></span>' : "";
-  $("prompt").innerHTML = `<span class="p">❯</span> <span class="cmd">drexhunt search</span> ` + (blank ? "" : `"${QUESTION.slice(0, typed)}${typed === QUESTION.length ? '"' : ""}`) + caret;
-  $("title").style.backgroundPosition = `${lerp(100, 0, ease(seg(t, TYPE0, TYPED)))}% 0`;
+  const q = t > OUT + 0.15 ? "" : `"${QUESTION.slice(0, typed)}${typed === QUESTION.length ? '"' : ""}`;
+  $("ask").innerHTML = `<span class="acc">❯</span>&nbsp;<span class="mut">drexhunt search</span>&nbsp;${q}` + (t < STARTS[0] || t > SETTLED ? '<span class="caret"></span>' : "");
 
-  let asks = 0, level = 0;
-  for (const n of NODES) {
-    const shown = out3(seg(t, n.show, n.show + 0.26));
-    const decided = t >= n.decide;
-    if (t >= (n.level === 0 ? n.judge : levelStart(n.level) + SCAN0 + SCAN)) asks++;
-    if (t >= n.show && n.level > level) level = n.level;
-    n.el.classList.toggle("kept", decided && n.kept);
-    n.el.classList.toggle("closed", decided && !n.kept);
-    const close = decided && !n.kept ? seg(t, n.decide, n.decide + 0.2) : 0;
-    const pop = decided && n.kept ? Math.sin(Math.PI * seg(t, n.decide, n.decide + 0.22)) : 0;
-    n.el.style.opacity = shown * lerp(1, 0.3, close) * fade;
-    n.el.style.transform = `translateY(${(1 - shown) * 8}px) scale(${(0.94 + 0.06 * shown) * (1 - 0.03 * close) * (1 + 0.05 * pop)})`;
-    let ring = decided && n.kept ? seg(t, n.decide, n.decide + 0.42) : 0;
-    if (n.id === BEST[BEST.length - 1] && t > SETTLED) ring = seg((t - SETTLED) % TRAIL, 4 * TRAIL_EDGE - 0.04, 4 * TRAIL_EDGE + 0.42);
-    n.ring.style.opacity = ring > 0 && ring < 1 ? 0.8 * (1 - ring) : 0;
-    n.ring.style.transform = `scale(${1 + 0.18 * out3(ring)}, ${1 + 0.5 * out3(ring)})`;
-    if (n.score !== null) {
-      const f = ease(seg(t, n.judge, n.judge + FILL)) * n.score;
-      n.fill.style.width = f * 100 + "%"; n.s.textContent = f.toFixed(2);
+  // Map: blocks get their score at level 1; tiles their colour when judged; the closed go dark.
+  for (const b of blocks) {
+    const on = t >= STARTS[0] + FILL0 + FILL;
+    const kept = b.score >= CUT0;
+    b.sc.textContent = on ? b.score.toFixed(2) + (t >= L1 && !kept ? " · closed" : "") : ""; b.sc.className = "sc " + (kept ? "acc" : "mut");
+    b.fr.style.opacity = kept ? 0.8 * out3(seg(t, L1, L1 + 0.25)) * fade : 0;
+  }
+  let inplay = 111;
+  if (t >= L1) inplay = 43;
+  if (t >= L2) inplay = 5;
+  for (const f of tiles) {
+    let bg = "var(--edge)", op = 1, glow = "none";
+    if (f.closed !== null && t >= f.closed) op = lerp(1, 0.22, seg(t, f.closed, f.closed + 0.25));
+    if (f.judged !== null && t >= f.judged && f.score !== null) {
+      const p = ease(seg(t, f.judged, f.judged + FILL));
+      if (f.chosen) { bg = `rgba(var(--rgb), ${0.35 + 0.65 * p})`; if (t >= L2) glow = "0 0 8px rgba(var(--rgb), 0.7)"; }
     }
-    if (n.base) {
-      const drawn = ease(seg(t, n.show - 0.08, n.show + 0.22)), lit = n.kept ? ease(seg(t, n.decide - 0.2, n.decide + 0.04)) : 0;
-      n.base.setAttribute("stroke-dashoffset", 1 - drawn);
-      n.base.style.opacity = drawn > 0 ? (decided && !n.kept ? 0.35 : 1) * fade : 0;
-      n.lit.setAttribute("stroke-dashoffset", 1 - lit);
-      n.lit.style.opacity = lit > 0 ? fade : 0;
-      let sp = n.kept ? seg(t, n.decide - 0.22, n.decide + 0.06) : 0;
-      const bi = BEST.indexOf(n.id);
-      if (bi > 0 && t > SETTLED) {  // the scent, still flowing down the branch Drex took
-        const c = (t - SETTLED) % TRAIL, a0 = (bi - 1) * TRAIL_EDGE;
-        sp = seg(c, a0, a0 + TRAIL_EDGE);
-      }
-      n.spark.setAttribute("stroke-dashoffset", lerp(0.14, -1, sp));
-      n.spark.style.opacity = sp > 0 && sp < 1 ? fade : 0;
+    if (f.chosen && t >= END_T) {
+      const top = placesTiles.has(f.name);
+      bg = top ? "var(--accent)" : "var(--edge)"; op = top ? 1 : 0.22;
+      glow = top ? `0 0 ${f.name === "sessions.py" ? 14 : 7}px rgba(var(--rgb), 0.85)` : "none";
     }
+    f.el.style.background = bg; f.el.style.opacity = op * fade; f.el.style.boxShadow = glow;
   }
-  $("asks").textContent = asks; $("lvl").textContent = level;
-  $("places").textContent = places.filter((pl) => t >= pl.lit).length;
+  if (t >= END_T) { $("inplay").textContent = "4"; $("inplayw").textContent = "places, the other 107 files never opened"; }
+  else { $("inplay").textContent = inplay; $("inplayw").textContent = inplay === 111 ? "files in play" : "files still in play"; }
 
-  // The sweep across the row being judged.
-  const beam = $("beam");
-  let shownBeam = false;
-  for (let level = 1; level < ROWS.length; level++) {
-    const s = levelStart(level) + SCAN0, p = seg(t, s, s + SCAN);
-    if (t >= s - 0.05 && t <= s + SCAN + 0.08) {
-      beam.style.left = lerp(X0, X1, ease(p)) - 140 - 41 + "px"; beam.style.top = ROWS[level] - 8 - 241 + "px";
-      beam.style.opacity = Math.min(seg(t, s - 0.05, s + 0.05), 1 - seg(t, s + SCAN - 0.04, s + SCAN + 0.08)) * fade;
-      shownBeam = true;
+  // The step on show, its rows, and the track.
+  const step = STEPS.reduce((k, s, i) => (t >= s.t0 - 0.12 ? i : k), 0);
+  STEPS.forEach((s, i) => {
+    const vis = i === step && t >= (i ? s.t0 - 0.12 : 0) ? out3(seg(t, s.t0 - 0.12, s.t0 + 0.08)) : 0;
+    const leaving = i === step - 1 ? 1 - seg(t, STEPS[step].t0 - 0.12, STEPS[step].t0) : 0;
+    const shown = Math.max(vis, leaving);
+    s.el.style.opacity = (i === 0 && t < s.t0 - 0.12 ? 0 : shown) * fade;
+    s.el.style.transform = `translateX(${(1 - vis) * (leaving ? -24 : 24) * (shown ? 1 : 0)}px)`;
+    const lt = t - s.t0;
+    if (s.read) {
+      const sp = seg(lt, 0.05, 0.75);
+      s.scan.style.top = 30 + sp * (CODE.length - 1) * 14.5 + "px";
+      s.scan.style.opacity = sp > 0 && sp < 1 ? 1 : 0;
+      s.lines.forEach((l) => l.el.classList.toggle("hit", HITS.includes(l.n) && lt > 0.05 + (CODE.findIndex((c) => c[0] === l.n) / CODE.length) * 0.7));
+      s.items.forEach((it, k) => {
+        const p = ease(seg(lt, 0.2 + k * 0.08, 0.5 + k * 0.08));
+        it.nx.textContent = lerp(it.card, it.text, p).toFixed(2);
+        it.nx.style.color = p > 0.5 ? (it.text >= it.card ? "var(--accent)" : "var(--text)") : "";
+        it.r.style.opacity = out3(seg(lt, k * 0.03, 0.15 + k * 0.03));
+      });
+    } else if (s.vote) {
+      s.items.forEach((it, k) => {
+        it.fills.forEach((f, v) => { const p = ease(seg(lt, 0.08 + v * 0.12, 0.4 + v * 0.12)); f.style.width = it.ps[v] * p * 100 + "%";
+          f.style.background = k === 0 ? "var(--accent)" : ""; f.style.boxShadow = k === 0 ? "0 0 10px rgba(var(--rgb), 0.55)" : ""; });
+        const m = it.ps.reduce((a, b) => a + b) / 3;
+        it.sc.textContent = lt > 0.6 ? m.toFixed(2) : ""; it.sc.style.color = k === 0 ? "var(--accent)" : "";
+        it.r.style.opacity = out3(seg(lt, k * 0.03, 0.15 + k * 0.03));
+      });
+    } else if (s.places) {
+      s.items.forEach((it, k) => { const p = out3(seg(lt, 0.15 + k * 0.1, 0.4 + k * 0.1)); it.r.style.opacity = p; it.r.style.transform = `translateY(${(1 - p) * 8}px)`; });
+      s.call.style.opacity = out3(seg(lt, 0.3, 0.5));
+      const a = out3(seg(lt, 0.4, 0.6)); s.line.style.opacity = a; s.line.style.transform = `translateX(${(1 - a) * -8}px)`;
+    } else {
+      s.items.forEach((it, k) => {
+        const p = ease(seg(lt, FILL0 + k * 0.03, FILL0 + FILL + k * 0.03)), decided = lt >= VERDICT;
+        it.fl.style.width = it.score * p * 100 + "%"; it.sc.textContent = (it.score * p).toFixed(2);
+        it.r.classList.toggle("kept", decided && it.kept);
+        it.vd.textContent = decided ? (it.kept ? "kept" : "closed") : "";
+        it.r.style.opacity = out3(seg(lt, k * 0.025, ROWS_IN + k * 0.025)) * (decided && !it.kept ? lerp(1, 0.4, seg(lt, VERDICT, VERDICT + 0.2)) : 1);
+      });
+      if (s.moreEl) s.moreEl.style.opacity = out3(seg(lt, 0.2, 0.4));
     }
-  }
-  if (!shownBeam) beam.style.opacity = 0;
+  });
+  const reached = STEPS.reduce((k, s, i) => (t >= s.t0 ? i : k), -1);
+  stops.forEach((s, i) => { s.d.classList.toggle("on", i <= reached); s.l.classList.toggle("on", i === reached); });
+  const lit = reached < 0 ? 0 : stopX(reached) + (reached < STEPS.length - 1 ? 0 : 0);
+  $("raillit").style.width = lit + "px";
 
-  const ta = out3(seg(t, LAST + 0.2, LAST + 0.6));
-  tray.style.opacity = ta * fade; tray.style.transform = `translateY(${(1 - ta) * 10}px)`;
-  for (const pl of places) {
-    pl.el.classList.toggle("lit", t >= pl.lit);
-    const flash = seg(t, pl.lit, pl.lit + 0.3);
-    pl.el.style.boxShadow = flash > 0 && flash < 1 ? `0 0 ${24 * (1 - flash)}px rgba(var(--accent-rgb), ${0.6 * (1 - flash)})` : "none";
+  // Drex: runs to each stop as its step starts, stands while Drex is asked, pounces at the places.
+  let x = 0, air = 0, running = false;
+  for (let i = 0; i < STEPS.length; i++) {
+    const a = STEPS[i].t0 - RUN, p = seg(t, a, STEPS[i].t0);
+    if (t >= a) { x = lerp(i ? stopX(i - 1) : -40, stopX(i), ease(p)); running = p > 0 && p < 1; }
   }
-  for (const c of chips) {
-    const p = seg(t, c.at, c.at + FLY), e = ease(p);
-    const sx = c.n.left + 10, sy = c.n.top + 7, cx = lerp(sx, c.to.x, 0.5), cy = Math.min(sy, c.to.y) - 60;
-    const x = (1 - e) * (1 - e) * sx + 2 * (1 - e) * e * cx + e * e * c.to.x, y = (1 - e) * (1 - e) * sy + 2 * (1 - e) * e * cy + e * e * c.to.y;
-    c.el.style.transform = `translate(${x}px, ${y}px) scale(${1 - 0.25 * e})`;
-    c.el.style.opacity = p > 0 && p < 1 ? Math.min(1, p * 6, (1 - p) * 5) * fade : 0;
-  }
-  for (const s of sparks) {
-    const p = seg(t, s.at, s.at + 0.32), n = byId.survivors;
-    s.el.style.transform = `translate(${n.cx + s.dx * out3(p)}px, ${n.top + 6 + s.dy * out3(p)}px)`;
-    s.el.style.opacity = p > 0 && p < 1 ? (1 - p) * fade : 0;
-  }
+  if (t >= OUT) { x = lerp(stopX(5), railW + 60, ease(seg(t, OUT, END))); running = true; }
+  const jump = seg(t, CHOMPS[0] - 0.18, CHOMPS[0] + 0.04);
+  if (jump > 0 && jump < 1) air = 22 * 4 * jump * (1 - jump);
+  const chomp = CHOMPS.some((c) => t >= c && t < c + 0.1);
+  const stride = running ? (Math.floor(t / 0.06) % 2 ? "l-a" : "l-b") : "l-stand";
+  ["l-stand", "l-a", "l-b"].forEach((c) => (part[c].style.display = c === stride ? "" : "none"));
+  part["h-open"].style.display = chomp ? "" : "none"; part["h-shut"].style.display = chomp ? "none" : "";
+  dino.style.transform = `translate(${52 + x - DW + 10}px, ${58 - DH - air}px)`;
+  dino.style.opacity = fade;
+  sparks.forEach((s, i) => {
+    const p = seg(t, CHOMPS[i % 2], CHOMPS[i % 2] + 0.3);
+    s.el.style.transform = `translate(${52 + stopX(5) + 4 + Math.cos(s.a) * s.r * out3(p)}px, ${50 + Math.sin(s.a) * s.r * 0.7 * out3(p)}px)`;
+    s.el.style.opacity = p > 0 && p < 1 ? 1 - p : 0;
+  });
 
-  const chomp = CHOMPS.some((c) => t >= c && t < c + 0.11);
-  for (const s of drexes) {
-    const d = drexAt(t - s.k * 0.035);
-    const blink = BLINKS.some((b) => t >= b && t < b + 0.1);
-    const ghost = d.air && drexAt(t).air && !BOUNCES.some((b0) => t >= b0 && t < b0 + 0.22);
-    drawDrex(d, s, s.k === 0 ? 1 : (ghost ? 0.34 - s.k * 0.09 : 0), s.k === 0 && chomp, s.k === 0 && blink);
-  }
+  // The counters, at the real run's values for each step.
+  const k = Math.max(0, reached + 1), from = PROGRESS[Math.max(0, k - 1)], to = PROGRESS[Math.min(k, PROGRESS.length - 1)];
+  const pk = reached < 0 ? 0 : seg(t, STEPS[reached].t0, STEPS[reached].t0 + 0.6);
+  $("s-asks").textContent = Math.round(lerp(from[0], to[0], pk));
+  $("s-cards").textContent = Math.round(lerp(from[1], to[1], pk));
+  $("s-files").textContent = Math.round(lerp(from[2], to[2], pk)) + " / 111";
+  $("punch").style.opacity = out3(seg(t, STARTS[5] + 0.45, STARTS[5] + 0.75)) * fade;
 }
 window.render = render; window.END = END; window.POSTER = POSTER;
 const still = new URLSearchParams(location.search).get("t");
