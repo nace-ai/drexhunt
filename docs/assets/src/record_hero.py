@@ -20,9 +20,9 @@ from playwright.sync_api import sync_playwright
 HERE = Path(__file__).resolve().parent
 ASSETS = HERE.parent
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
-WIDTH, HEIGHT = 1200, 700
+WIDTH, HEIGHT = 1200, 760
 SCALE = 4 / 3  # the GIF is 1600 px wide, sharp at the README's width on a dense screen
-FPS = 20
+FPS = 25
 
 
 def frames(page, end: float, poster: float) -> list[tuple[Image.Image, int]]:
@@ -59,7 +59,8 @@ def main() -> None:
                     path = Path(tmp) / f"{i:04d}.png"
                     image.save(path)
                     args += ["-delay", str(delay), str(path)]
-                args += ["+dither", "-colors", "160", "+remap", "-layers", "Optimize", str(out)]
+                # No -fuzz, and no lossy pass after: both leave faint residue where the hero fades.
+                args += ["+dither", "-colors", "192", "+remap", "-layers", "Optimize", str(out)]
                 subprocess.run(args, check=True)
             print(f"{out.name}: {len(shots)} frames, {out.stat().st_size // 1024} KiB")
         browser.close()
