@@ -1,4 +1,4 @@
-"""Render hero.html to the README's animated hero, docs/assets/drexhunt-hero-{dark,light}.gif.
+"""Render hero.html to the README's animated hero, docs/assets/drexhunt-hero-light.gif.
 
     uv run --with playwright --with pillow python docs/assets/src/record_hero.py
 
@@ -46,7 +46,7 @@ def frames(page, end: float, poster: float) -> list[tuple[Image.Image, int]]:
 def main() -> None:
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=CHROME)
-        for theme in ("dark", "light"):
+        for theme in ("light",):  # the README, PyPI and npm show the light hero on every theme
             page = browser.new_page(viewport={"width": WIDTH, "height": HEIGHT}, device_scale_factor=SCALE)
             page.goto(f"{(HERE / 'hero.html').as_uri()}?theme={theme}&t=0")
             page.wait_for_timeout(300)
