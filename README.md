@@ -23,8 +23,8 @@ drexhunt turns a repository into a tree of cards: folders, groups of files that 
 their classes and functions. A search tracks its way down that tree from the top, one level at a time. At each level, a small, fast
 decision model (System 1) is asked which cards hold what the question is about. Only those are opened, and everything
 else stays closed. At the bottom, drexhunt ranks the places it found and gives each one the `read` call that opens it.
-By default System 1 is Drex (`drex-latest`, now Drex Max v2), Nace's decision model and a top-3 decision model in the
-world right now, as [Artificial Analysis](https://x.com/ArtificialAnlys/status/2132500597731676480) ranks it.
+By default System 1 is Drex (`drex-latest`, now Drex Max v2.5), Nace's decision model and the #1 decision model in the
+world right now: first of 42 on the [Artificial Analysis Decision Index](https://artificialanalysis.ai/evaluations/artificial-analysis-decision-index) (24 Dec 2026).
 
 - **Ask in words.** The question's words don't need to appear in the code. The search below finds `rebuild_auth`,
   which never says "password".

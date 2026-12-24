@@ -3,7 +3,7 @@
   "name": "ai.nace/drexhunt",
   "title": "drexhunt",
   "description": "Code search for coding agents: ask where something happens in a repository, get the places to read.",
-  "version": "0.5.5",
+  "version": "0.5.6",
   "websiteUrl": "https://github.com/nace-ai/drexhunt",
   "icons": [
     {
@@ -21,7 +21,7 @@
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "drexhunt",
-      "version": "0.5.5",
+      "version": "0.5.6",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"
