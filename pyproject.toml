@@ -1,6 +1,6 @@
 [project]
 name = "drexhunt"
-version = "0.5.4"
+version = "0.5.5"
 description = "Search a repository by asking a decision model about a tree of cards"
 readme = "README.md"
 license = "LicenseRef-Nace-AI-Open-RAIL-M"
