@@ -1,6 +1,6 @@
 {
   "name": "drexhunt",
-  "version": "0.5.4",
+  "version": "0.5.5",
   "description": "Code search for coding agents: ask where something happens in a repository, get the few places that answer, each with the lines to read. Needs the drexhunt command (uv tool install drexhunt) and SYSTEM1_API_KEY.",
   "author": {
     "name": "Nace AI",
