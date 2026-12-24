@@ -1,6 +1,6 @@
 <a href="https://nace.ai"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/nace-ai/drexhunt/main/docs/assets/drexhunt-hero-dark.gif">
-  <img src="https://raw.githubusercontent.com/nace-ai/drexhunt/main/docs/assets/drexhunt-hero-light.gif" alt="Drexhunt, by Nace.AI: Drexhunt hunts your code so your agent doesn't have to. Drex, a pixel T-rex, sits by the Drexhunt wordmark while drexhunt searches its own repository for where a search decides which branches to keep and which to close unopened. The search walks from the repository to folders, groups, files and functions. Drex tracks it down one level at a time, leaving footprints, and sniffs each card when it reaches it: a card that is kept gives off a green scent and lights up, its branch opens onto the next level, and Drex leaps it; a card that is closed gives off only grey dust and goes cold, unopened. At the bottom, once Drex has the scent of a kept function, a sight locks onto it and Drex pounces on it. It catches six places for the agent: survivors, Cascade.open_node, Cascade._settle and Cascade.chunks in search.py, the How it hunts section of the README, and search_code in standalone.py, after 22 asks. The walk is scripted; the places are the ones a real search returned.">
+  <img src="https://raw.githubusercontent.com/nace-ai/drexhunt/main/docs/assets/drexhunt-hero-light.gif" alt="Drexhunt, by Nace.AI: Drex hunts your code, so your agent doesn't have to. A real drexhunt search, replayed: asked of psf/requests where the password is dropped when a redirect goes to another site. On the left, the tree the search walks, grown a level at a time: folders open onto files and files onto their parts, and each closed branch stays one dimmed row, with a tile for each file under it that is never opened. On the right, what Drex, the decision model, is asked at each step, on a track a pixel T-rex runs along. 1, which folders hold the answer: src/requests 0.96 and docs 0.27 are kept, tests, .github and the root files are closed, 68 files. 2, which files: sessions.py 0.97, authentication.rst 0.94, faq.rst 0.92, utils.py 0.41 and auth.py 0.41 are kept, 5 files still in play. 3, which parts of those files: rebuild_auth 0.97, urldefragauth 0.95, should_strip_auth 0.76 and three more. 4, the best parts' text is read, which moves their scores: should_strip_auth rises to 0.91, send falls to 0.41. 5, three votes compare the top files, and all put sessions.py first, near 0.9. 6, four places for the agent: rebuild_auth in src/requests/sessions.py, lines 282 to 300, 0.96, with its read call and line 295, del headers Authorization; then urldefragauth 0.82, Basic Authentication 0.77 and handle_redirect 0.57. 28 asks, 170 cards judged, 4 of 111 files opened, 3.2 seconds, 45 thousand tokens, about $0.002. rebuild_auth never says password; grep for password, redirect and site returns 326 lines in 21 files.">
 </picture></a>
 
 [![On pi.dev, with its downloads a month](https://img.shields.io/npm/dm/%40nace-ai%2Fdrexhunt?label=pi.dev&labelColor=12120f&color=0c9c78&style=flat-square)](https://pi.dev/packages/@nace-ai/drexhunt)
@@ -29,8 +29,8 @@ else stays closed. At the bottom, drexhunt ranks the places it found and gives e
 By default System 1 is Drex (`drex-latest`, now Drex Max v2), Nace's decision model and a top-3 decision model in the
 world right now, as [Artificial Analysis](https://x.com/ArtificialAnlys/status/2132500597731676480) ranks it.
 
-- **Ask in words.** The question's words don't need to appear in the code. The search below finds `survivors`, a
-  name the question never uses.
+- **Ask in words.** The question's words don't need to appear in the code. The search below finds `rebuild_auth`,
+  which never says "password".
 - **It finds where things live**: where something is defined or done, or where you'd change it. Symbols, sections
   and config keys, not every file that mentions them.
 - **The index is free.** Building it calls no model. Each search refreshes it first, and rereads only the files that
@@ -38,18 +38,21 @@ world right now, as [Artificial Analysis](https://x.com/ArtificialAnlys/status/2
 - **It doesn't chase what it can't catch.** A command (`git log -5`), a path (`src/app.py`) or a folder of PDFs is
   refused with a hint, before any model is asked.
 
-Here is the real run behind the animation at the top, on this repository (42 files, 22 asks). The animation's walk
-and scores are scripted; the places it catches are these:
+The animation at the top replays a real run, on [psf/requests](https://github.com/psf/requests) 2.32.3 (111 files,
+28 asks, 3.2 s): its tree, probabilities, cuts and votes are the run's own trace (`drexhunt search --jsonl`), and
+these are the places it printed:
 
 ```console
-$ drexhunt search "Where does a search decide which branches to keep and which to close unopened?"
-Places for: Where does a search decide which branches to keep and which to close unopened?
-1. src/drexhunt/locate/search.py  def survivors(scored: list[tuple[str, float]], gap: float, keep_max: int) -> list[tuple[str, float]] (187-194); 3 more here: async def Cascade.open_node(self, node: Node, within: set[str]) -> list[tuple[Node, float]] (366-379), async def Cascade._settle(self, frontier: list[tuple[Node, float]]) -> None (508-519), async def Cascade.chunks(self, within: set[str], scope: str | None) -> tuple[list[tuple[str, Chunk, float]], dict[tuple[str, str], float], list[tuple[str, Chunk, float]]] (605-637)  [0.95]
-   read src/drexhunt/locate/search.py offset=172 limit=38
-2. README.md  🐾 How it hunts (17-46)  [0.46, docs]
-   read README.md offset=2 limit=60
-3. src/drexhunt/standalone.py  async def search_code(question: str, root: Path, decider: Decider, *, scope: str | None=None, quiet: bool=False, trace: TraceSink | None=None, progress: wi.ProgressFn | None=None) -> str (58-91)  [0.27]
-   read src/drexhunt/standalone.py offset=43 limit=64
+$ drexhunt search "Where is the password dropped when a redirect goes to another site?"
+Places for: Where is the password dropped when a redirect goes to another site?
+1. src/requests/sessions.py  def SessionRedirectMixin.rebuild_auth(self, prepared_request, response) (282-300); 2 more here: def SessionRedirectMixin.should_strip_auth(self, old_url, new_url) (127-157), def Session.send(self, request, **kwargs) (673-748)  [0.96]
+   read src/requests/sessions.py offset=267 limit=49
+2. src/requests/utils.py  def urldefragauth(url) (1064-1078)  [0.82]
+   read src/requests/utils.py offset=1049 limit=45
+3. docs/user/authentication.rst  Basic Authentication (13-145); 1 more here: Authentication (3-145)  [0.77, docs]
+   read docs/user/authentication.rst offset=1 limit=160
+4. src/requests/auth.py  def HTTPDigestAuth.handle_redirect(self, r, **kwargs) (236-239); 2 more here: class HTTPDigestAuth(AuthBase) (107-314), def HTTPDigestAuth.__call__(self, r) (285-303)  [0.57]
+   read src/requests/auth.py offset=221 limit=34
 ```
 
 ## 📊 Track record
